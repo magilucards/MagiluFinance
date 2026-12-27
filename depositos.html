@@ -542,8 +542,8 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
   <!-- ===== VISTA FACTURACIÓN (recontados pendientes de factura) ===== -->
   <div id="factView" style="display:none;">
     <div class="detail-box">
-      <div class="detail-box-title">Facturar a Holded</div>
-      <p class="fact-intro">Depósitos pendientes de factura. Pulsa <strong>Facturar en Holded</strong> en cada uno para emitir su factura real, o selecciona varios y usa <strong>Emitir seleccionados a Holded</strong>. Se emiten de la <strong>más antigua a la más nueva</strong> (la numeración debe ser correlativa con la fecha). Los de <strong>régimen B</strong> no van a Holded (usa <em>Marcar facturado</em>).</p>
+      <div class="detail-box-title" id="factTitle">Facturar a Holded</div>
+      <p class="fact-intro" id="factIntro">Depósitos pendientes de factura. Pulsa <strong>Facturar en Holded</strong> en cada uno para emitir su factura real, o selecciona varios y usa <strong>Emitir seleccionados a Holded</strong>. Se emiten de la <strong>más antigua a la más nueva</strong> (la numeración debe ser correlativa con la fecha). Los de <strong>régimen B</strong> no van a Holded (usa <em>Marcar facturado</em>).</p>
       <div class="fact-toolbar">
         <button class="btn-secondary" id="factBack">Volver a la lista</button>
         <button class="btn-secondary" id="factSelAll">Marcar / desmarcar todos</button>
@@ -552,6 +552,16 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
       </div>
       <div id="factList"></div>
       <div id="factLog"></div>
+    </div>
+    <div class="detail-box" style="margin-top:14px;">
+      <div class="detail-box-title">Facturas emitidas</div>
+      <p class="fact-intro" id="invIntro"></p>
+      <div class="fact-toolbar">
+        <select id="invYear" aria-label="Año" style="width:auto;min-width:96px;"></select>
+        <button class="btn-secondary" id="invCsv">Exportar libro (CSV)</button>
+        <button class="btn-secondary" id="invIssuer">Mis datos de facturación</button>
+      </div>
+      <div id="invList"></div>
     </div>
   </div>
 
@@ -1142,7 +1152,7 @@ function showDetailView(){ $('listView').classList.add('hidden'); $('detailView'
 function showFacturacionView(){ $('listView').classList.add('hidden'); $('detailView').classList.remove('active'); $('factView').style.display='block'; uiView(false); window.scrollTo({top:0,behavior:'auto'}); }
 
 // ===== FACTURACIÓN A HOLDED (recontados pendientes de factura) =====
-function openFacturacionView(){ $('factLog').innerHTML=''; renderFacturacion(); showFacturacionView(); }
+function openFacturacionView(){ $('factLog').innerHTML=''; uiFactLabels(); renderFacturacion(); renderInvoiceList(); showFacturacionView(); }
 
 function renderFacturacion(){
   // Orden de emisión: SIEMPRE de la fecha más antigua a la más nueva (numeración correlativa por fecha)
@@ -1168,12 +1178,12 @@ function renderFacturacion(){
       <div class="fact-row" data-id="${d.id}">
         <input type="checkbox" class="fact-cb" data-id="${d.id}" ${(esB||sinFirma)?'disabled':'checked'}>
         <div class="fact-info">
-          <div class="dep-client">${d.deposit_number!=null?`#${d.deposit_number} `:''}${escapeHtml(name)}${d.location_id?` <span class="dep-store">· ${escapeHtml(locName(d.location_id))}</span>`:''}${esB?' <span class="fact-warn">rég. B · no va a Holded</span>':''}${sinFirma?' <span class="fact-warn">exige el recuento firmado</span>':''}</div>
+          <div class="dep-client">${d.deposit_number!=null?`#${d.deposit_number} `:''}${escapeHtml(name)}${d.location_id?` <span class="dep-store">· ${escapeHtml(locName(d.location_id))}</span>`:''}${esB?' <span class="fact-warn">rég. B · sin factura</span>':''}${sinFirma?' <span class="fact-warn">exige el recuento firmado</span>':''}</div>
           <div class="dep-meta">${escapeHtml(c?(c.nif||''):'')}${c&&c.city?' · '+escapeHtml(c.city):''} · recuento ${fmtDate(dia)} · ${taxStr}</div>
         </div>
         ${esB
           ? `<button class="btn-secondary fact-mark" data-id="${d.id}">Marcar facturado</button>`
-          : `<button class="btn-primary fact-emit-one" data-id="${d.id}" ${sinFirma?'disabled title="Este cliente exige el recuento firmado antes de facturar."':''}>Facturar en Holded</button>`}
+          : `<button class="btn-primary fact-emit-one" data-id="${d.id}" ${sinFirma?'disabled title="Este cliente exige el recuento firmado antes de facturar."':''}>${facturaPropia()?'Emitir factura':'Facturar en Holded'}</button>`}
       </div>`;
   }).join('');
   cont.querySelectorAll('.fact-mark').forEach(b=>b.addEventListener('click',guarded(()=>markFacturado(b.dataset.id))));
@@ -1184,7 +1194,7 @@ function renderFacturacion(){
 
 function updateFactCount(){
   const n = document.querySelectorAll('#factList .fact-cb:checked').length;
-  $('factCount').textContent = n + ' seleccionado(s) para Holded';
+  $('factCount').textContent = n + (facturaPropia() ? ' seleccionado(s)' : ' seleccionado(s) para Holded');
 }
 
 async function markFacturado(id){
@@ -1203,6 +1213,7 @@ async function markFacturado(id){
 }
 
 async function emitSelectedHolded(){
+  if (facturaPropia()) return emitSelectedPropia();
   if (busyHolded){ showToast('Espera, hay una operación de Holded en curso…'); return; }
   let ids = [...document.querySelectorAll('#factList .fact-cb:checked')].map(cb=>cb.dataset.id);
   if (!ids.length){ showToast('No has seleccionado ningún depósito', true); return; }
@@ -1251,6 +1262,7 @@ async function facturarUnoHolded(id){
     if (confirm('Régimen B no se factura en Holded. ¿Marcarlo como facturado solo en la app?')) await markFacturado(id);
     return;
   }
+  if (facturaPropia()) return facturarUnoPropia(id);
   if (dep.holded_invoice_id){ showToast('Este depósito ya tiene factura en Holded',true); return; }
   if (invoiceBlockedBySig(dep)){ showToast('Este cliente exige el recuento firmado antes de facturar.',true); return; }
   const dia = String(depDayKey(dep)||'9999-12-31');
@@ -1275,6 +1287,14 @@ async function facturarUnoHolded(id){
 
 // Enviar por email la factura oficial (desde Holded) al cliente, con confirmación de correo.
 async function enviarFacturaEmail(){
+  // Factura propia: se comparte su PDF (Mail, WhatsApp…). La de Holded se sigue enviando desde Holded.
+  if (editing && editing.invoice_id){
+    const ya = invCache[editing.invoice_id];
+    if (ya){ shareInvoice(ya); return; }
+    const inv = await loadInvoice(editing.invoice_id);
+    if (inv) shareInvoice(inv); else showToast('No se ha podido cargar la factura', true);
+    return;
+  }
   if (!editing || !editing.holded_invoice_id){ showToast('Este depósito no tiene factura en Holded',true); return; }
   if (busyHolded){ showToast('Espera, hay una operación de Holded en curso…'); return; }
   const c = clients.find(x=>x.id===editing.client_id);
@@ -1301,6 +1321,311 @@ async function enviarFacturaEmail(){
     if (error || !(data && data.ok)){ showToast('No se pudo enviar: '+(error?error.message:'error'),true); return; }
     showToast('Factura enviada a '+email);
   } finally { busyHolded = false; }
+}
+
+// ===================================================================
+// FACTURACIÓN PROPIA (desde el 1 de enero de 2027; hasta entonces, Holded)
+// El servidor numera, calcula y guarda la factura (emit_invoice). Una factura emitida no se
+// puede cambiar: el PDF sale siempre de la foto guardada, y un error se corrige con una rectificativa.
+// ===================================================================
+const FACTURA_PROPIA_DESDE = '2027-01-01';
+function hoyMadrid(){ return new Intl.DateTimeFormat('en-CA',{ timeZone:'Europe/Madrid' }).format(new Date()); }
+function facturaPropia(){ return hoyMadrid() >= FACTURA_PROPIA_DESDE; }
+const invCache = {};
+async function loadInvoice(id){
+  if (!id) return null;
+  if (invCache[id]) return invCache[id];
+  const { data, error } = await sb.from('invoices').select('*').eq('id', id).maybeSingle();
+  if (error || !data){ if (error) console.error('loadInvoice', error); return null; }
+  invCache[id] = data;
+  return data;
+}
+
+function invAddr(p){
+  const l2 = [p.postal_code, p.city].filter(Boolean).join(' ') + (p.province && p.province !== p.city ? ` (${p.province})` : '');
+  return [p.address, l2.trim()].filter(Boolean);
+}
+function pct(n){ return String(Number(n)).replace('.', ',') + ' %'; }
+
+function buildInvoicePdf(inv){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'mm', format:'a4', compress:true });
+  const pageW = doc.internal.pageSize.getWidth(), pageH = doc.internal.pageSize.getHeight(), M = 16;
+  const rect = inv.kind === 'R';
+  const em = inv.issuer || {}, cl = inv.customer || {};
+
+  let textX = M;
+  try { doc.addImage(LOGO_MAGILU, 'PNG', M, 12, 20, 20); textX = M + 24; } catch(e){ console.warn('logo', e); }
+  doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.setTextColor(26,77,110);
+  doc.text(EMISOR.nombre, textX, 20);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(90,90,90);
+  doc.text(EMISOR.tagline, textX, 25);
+  doc.setFontSize(8); doc.setTextColor(70,70,70);
+  doc.text(`Tel: ${EMISOR.tel}  ·  ${EMISOR.email}`, textX, 30);
+  doc.text(EMISOR.web, textX, 34);
+
+  doc.setFont('helvetica','bold'); doc.setFontSize(rect ? 15 : 22); doc.setTextColor(192,100,31);
+  doc.text(rect ? 'FACTURA RECTIFICATIVA' : 'FACTURA', pageW-M, 20, { align:'right' });
+  doc.setFontSize(11); doc.setTextColor(26,26,26);
+  doc.text('N.º ' + inv.full_number, pageW-M, 27, { align:'right' });
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(40,40,40);
+  doc.text('Fecha de expedición: ' + fmtDate(inv.issue_date), pageW-M, 33, { align:'right' });
+  if (inv.operation_date && inv.operation_date !== inv.issue_date)
+    doc.text('Fecha de la operación: ' + fmtDate(inv.operation_date), pageW-M, 38, { align:'right' });
+
+  doc.setDrawColor(26,77,110); doc.setLineWidth(0.5); doc.line(M, 43, pageW-M, 43);
+
+  // Emisor y cliente, en dos columnas
+  const colW = (pageW - 2*M - 8) / 2;
+  function bloque(x, titulo, p, extra){
+    let y = 51;
+    doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.setTextColor(130,130,130); doc.text(titulo, x, y);
+    doc.setFontSize(10.5); doc.setTextColor(26,26,26);
+    const nombre = doc.splitTextToSize(String(p.name || '—'), colW); y += 5; doc.text(nombre, x, y); y += nombre.length * 4.6;
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(60,60,60);
+    const filas = ['NIF: ' + (p.nif || '—')].concat(invAddr(p)).concat(extra || []);
+    filas.forEach(f => { const t = doc.splitTextToSize(String(f), colW); doc.text(t, x, y); y += t.length * 4.3; });
+    return y;
+  }
+  const extraCli = [];
+  if (cl.commercial_name && cl.commercial_name !== cl.name) extraCli.push(cl.commercial_name);
+  if (cl.store) extraCli.push('Tienda: ' + cl.store);
+  const yFin = Math.max(bloque(M, 'EMISOR', em), bloque(M + colW + 8, 'CLIENTE', cl, extraCli));
+
+  let y = yFin + 3;
+  if (rect){
+    doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(192,100,31);
+    const t = doc.splitTextToSize((inv.notes || 'Factura rectificativa') + '. Motivo: ' + (inv.rectify_reason || '—'), pageW - 2*M);
+    doc.text(t, M, y + 3); y += t.length * 4.3 + 3;
+  }
+
+  doc.autoTable({
+    startY: y + 2,
+    head: [['Cód.','Concepto','Uds.','Precio','IVA','Base']],
+    body: (inv.lines || []).map(l => [l.code || '', l.name || '', String(Number(l.units)), fmtMoney(Number(l.price)), pct(l.vat_rate), fmtMoney(Number(l.base))]),
+    theme:'striped',
+    headStyles:{ fillColor:[26,77,110], textColor:[255,255,255], fontSize:8, fontStyle:'bold' },
+    bodyStyles:{ fontSize:9, textColor:[40,40,40] },
+    columnStyles:{ 0:{ cellWidth:22 }, 2:{ halign:'right', cellWidth:16 }, 3:{ halign:'right', cellWidth:22 }, 4:{ halign:'right', cellWidth:16 }, 5:{ halign:'right', cellWidth:26 } },
+    didParseCell: h => { if (h.section === 'head' && h.column.index >= 2) h.cell.styles.halign = 'right'; },
+    margin:{ left:M, right:M, bottom:26 }
+  });
+  y = doc.lastAutoTable.finalY + 8;
+
+  // Resumen de impuestos y total
+  const filas = [];
+  (inv.taxes || []).forEach(t => {
+    filas.push(['Base imponible (' + pct(t.vat_rate) + ')', fmtMoney(Number(t.base))]);
+    filas.push(['IVA ' + pct(t.vat_rate), fmtMoney(Number(t.iva))]);
+    if (Number(t.re_rate) > 0) filas.push(['Recargo de equivalencia ' + pct(t.re_rate), fmtMoney(Number(t.re))]);
+  });
+  if (y + filas.length * 5.5 + 26 > pageH - 26){ doc.addPage(); y = 24; }
+  const xL = pageW - M - 82, xR = pageW - M;
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(40,40,40);
+  filas.forEach(f => { doc.text(f[0], xL, y); doc.text(f[1], xR, y, { align:'right' }); y += 5.5; });
+  doc.setDrawColor(26,77,110); doc.setLineWidth(0.4); doc.line(xL, y - 1.5, xR, y - 1.5);
+  doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor(26,77,110);
+  doc.text('TOTAL', xL, y + 5); doc.text(fmtMoney(Number(inv.total)), xR, y + 5, { align:'right' });
+  y += 14;
+
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(60,60,60);
+  if (inv.payment_method){ doc.text('Forma de pago: ' + (payLabel(inv.payment_method) || inv.payment_method), M, y); y += 5; }
+  if (!rect && inv.notes){ doc.text(doc.splitTextToSize(inv.notes, pageW - 2*M), M, y); }
+
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++){
+    doc.setPage(i);
+    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(130,130,130);
+    doc.text(`${em.name || ''} · NIF ${em.nif || ''} · Factura ${inv.full_number}`, M, pageH - 10);
+    doc.text(`Página ${i} de ${n}`, pageW - M, pageH - 10, { align:'right' });
+  }
+  return doc;
+}
+
+// Compartir (Mail, WhatsApp…) el PDF de una factura. Sin await antes: Safari exige que vaya pegado al toque.
+function shareInvoice(inv){
+  sharePdfs([{ doc: buildInvoicePdf(inv), fname: `Factura_${inv.full_number}.pdf`, tipo:'factura' }]);
+}
+
+// Tras emitir: aviso con el número y botón para compartir el PDF (un toque nuevo = Safari deja compartir)
+function invoiceDoneSheet(inv){
+  const el = MFUI.sheet('Factura emitida', `<div class="add-sheet"><h2>Factura ${escapeHtml(inv.full_number)}</h2>
+    <p>Emitida el ${fmtDate(inv.issue_date)} a ${escapeHtml((inv.customer||{}).name||'')} por <strong>${fmtMoney(Number(inv.total))}</strong>.</p>
+    <div class="add-acts"><button data-x>Cerrar</button><button class="go" data-share>Compartir PDF</button></div></div>`);
+  el.querySelector('[data-x]').addEventListener('click', () => MFUI.closeSheet());
+  el.querySelector('[data-share]').addEventListener('click', () => shareInvoice(inv));
+}
+
+// Datos fiscales del emisor (obligatorios en la factura). El NIF y el domicilio no van en el código.
+async function openIssuerSheet(then){
+  const { data } = await sb.from('settings').select('company_legal_name,company_cif,company_address,company_postal_code,company_city,company_province').eq('user_id', currentUser.id).maybeSingle();
+  const s = data || {};
+  const f = (id, label, val, extra) => `<label class="add-field"><span>${label}</span><input type="text" id="${id}" value="${escapeHtml(val||'')}" ${extra||''}></label>`;
+  const el = MFUI.sheet('Mis datos de facturación', `<div class="add-sheet"><h2>Mis datos de facturación</h2>
+    <p>Salen en todas tus facturas. Una factura ya emitida conserva los datos que tenías ese día.</p>
+    ${f('isName','Nombre y apellidos o razón social', s.company_legal_name, 'autocomplete="name"')}
+    ${f('isNif','NIF', s.company_cif, 'autocapitalize="characters"')}
+    ${f('isAddr','Domicilio fiscal (calle y número)', s.company_address, 'autocomplete="street-address"')}
+    ${f('isCp','Código postal', s.company_postal_code, 'inputmode="numeric" autocomplete="postal-code"')}
+    ${f('isCity','Población', s.company_city)}
+    ${f('isProv','Provincia', s.company_province)}
+    <div class="add-acts"><button data-x>Cancelar</button><button class="go" data-ok>Guardar</button></div></div>`);
+  const v = id => el.querySelector('#'+id).value.trim();
+  el.querySelector('[data-x]').addEventListener('click', () => MFUI.closeSheet());
+  el.querySelector('[data-ok]').addEventListener('click', guarded(async () => {
+    if (!v('isName') || !v('isNif') || !v('isAddr') || !v('isCp') || !v('isCity')){ showToast('Faltan datos: nombre, NIF, domicilio, código postal y población', true); return; }
+    const { error } = await sb.from('settings').update({ company_legal_name:v('isName'), company_cif:v('isNif').toUpperCase(), company_address:v('isAddr'),
+      company_postal_code:v('isCp'), company_city:v('isCity'), company_province:v('isProv')||null, updated_at:new Date().toISOString() }).eq('user_id', currentUser.id);
+    if (error){ showToast('No se pudo guardar: ' + error.message, true); return; }
+    emisorNif = v('isNif').toUpperCase();
+    MFUI.closeSheet(); showToast('Datos de facturación guardados');
+    if (then) then();
+  }));
+}
+
+// Emite la factura de un depósito. Devuelve la factura o null (y avisa del motivo).
+async function emitOwnInvoice(id){
+  const { data, error } = await sb.rpc('emit_invoice', { p_deposit_id: id });
+  if (error || !(data && data.ok)){
+    const msg = error ? error.message : 'no se pudo emitir';
+    if (/FALTAN_DATOS_EMISOR/.test(msg)){ showToast(msg.replace('FALTAN_DATOS_EMISOR: ', 'Antes de facturar '), true); openIssuerSheet(); return { fatal:true }; }
+    return { error: msg };
+  }
+  const inv = await loadInvoice(data.invoice_id);
+  return { inv, num: data.invoiceNum };
+}
+
+async function facturarUnoPropia(id){
+  if (busyHolded){ showToast('Espera, hay una factura en curso…'); return; }
+  const dep = allDeposits.find(d=>d.id===id);
+  if (!dep) return;
+  if (dep.invoice_id || dep.holded_invoice_id){ showToast('Este depósito ya tiene factura', true); return; }
+  if (invoiceBlockedBySig(dep)){ showToast('Este cliente exige el recuento firmado antes de facturar.', true); return; }
+  const c = clients.find(x=>x.id===dep.client_id);
+  const name = c ? (c.commercial_name||c.legal_name) : 'este cliente';
+  if (!confirm(`¿Emitir la factura de ${name}?\n\nTendrá número fiscal y fecha de hoy, y ya no se podrá modificar (solo rectificar).`)) return;
+  busyHolded = true;
+  try {
+    showToast('Emitiendo factura…');
+    const before = depSnapshot(id);
+    const r = await emitOwnInvoice(id);
+    if (!r || r.fatal) return;
+    if (r.error){ showToast('Error al emitir: ' + r.error, true); return; }
+    await loadAll();
+    await afterDepositWrite(id, before);
+    if ($('factView').style.display !== 'none'){ renderFacturacion(); renderInvoiceList(); }
+    if ($('detailView').classList.contains('active')) await openDeposit(id);
+    if (r.inv) invoiceDoneSheet(r.inv); else showToast('Factura emitida: ' + r.num);
+  } finally { busyHolded = false; }
+}
+
+async function emitSelectedPropia(){
+  if (busyHolded){ showToast('Espera, hay una factura en curso…'); return; }
+  const ids = [...document.querySelectorAll('#factList .fact-cb:checked')].map(cb=>cb.dataset.id);
+  if (!ids.length){ showToast('No has seleccionado ningún depósito', true); return; }
+  const fechaDe = id => { const d = allDeposits.find(x=>x.id===id); return (d && depDayKey(d)) ? depDayKey(d) : '9999-12-31'; };
+  ids.sort((a,b)=> fechaDe(a).localeCompare(fechaDe(b)));
+  if (!confirm(`Vas a emitir ${ids.length} factura(s) con fecha de hoy, de la más antigua a la más nueva. No se podrán modificar (solo rectificar). ¿Continuar?`)) return;
+  busyHolded = true;
+  const log = $('factLog'); log.innerHTML = '';
+  let ok = 0, fail = 0;
+  const hechos = [];
+  for (const id of ids){
+    const dep = allDeposits.find(d=>d.id===id);
+    const c = dep ? clients.find(x=>x.id===dep.client_id) : null;
+    const name = c ? (c.commercial_name||c.legal_name) : id;
+    const before = depSnapshot(id);
+    const r = await emitOwnInvoice(id);
+    if (r && r.fatal){ fail++; break; }
+    if (!r || r.error){ fail++; log.innerHTML += `<div style="color:var(--bad);">Error · ${escapeHtml(name)}: ${escapeHtml(r ? r.error : 'no se pudo emitir')}</div>`; }
+    else { ok++; hechos.push([id, before]); log.innerHTML += `<div style="color:var(--up);">Hecho · ${escapeHtml(name)}: factura ${escapeHtml(r.num||'')}</div>`; }
+  }
+  busyHolded = false;
+  showToast(`${ok} factura(s) emitida(s)${fail?`, ${fail} con error`:''}`, !!fail && !ok);
+  await loadAll();
+  for (const h of hechos) await afterDepositWrite(h[0], h[1]);
+  renderFacturacion(); renderInvoiceList();
+}
+
+// ---- Facturas emitidas: listado, PDF, rectificar y libro para la gestoría ----
+let invRows = [];
+async function renderInvoiceList(){
+  const box = $('invList'); if (!box) return;
+  $('invIntro').textContent = facturaPropia()
+    ? 'Tus facturas, de la más reciente a la más antigua. No se pueden modificar: un error se corrige con una rectificativa.'
+    : `La facturación propia empieza el ${fmtDate(FACTURA_PROPIA_DESDE)}. Hasta ese día las facturas se siguen emitiendo en Holded y aquí no aparece nada.`;
+  box.innerHTML = '<div class="dep-meta">Cargando…</div>';
+  const { data, error } = await sb.from('invoices').select('*').order('issue_date',{ascending:false}).order('created_at',{ascending:false}).limit(200);
+  if (error){ box.innerHTML = `<div class="dep-meta">No se han podido cargar las facturas: ${escapeHtml(error.message)}</div>`; return; }
+  invRows = data || [];
+  invRows.forEach(i => { invCache[i.id] = i; });
+  const rectificadas = new Set(invRows.filter(i=>i.rectifies_id).map(i=>i.rectifies_id));
+  const years = [...new Set(invRows.map(i=>i.year))].sort((a,b)=>b-a);
+  const ySel = $('invYear'); const cur = ySel.value;
+  ySel.innerHTML = (years.length ? years : [new Date().getFullYear()]).map(y=>`<option value="${y}">${y}</option>`).join('');
+  if (cur && years.includes(+cur)) ySel.value = cur;
+  if (!invRows.length){ box.innerHTML = '<div class="dep-meta">Todavía no has emitido ninguna factura desde la app.</div>'; return; }
+  box.innerHTML = invRows.map(i => {
+    const rec = rectificadas.has(i.id);
+    return `<div class="fact-row" data-inv="${i.id}">
+      <div class="fact-info">
+        <div class="dep-client">${escapeHtml(i.full_number)} · ${escapeHtml((i.customer||{}).commercial_name || (i.customer||{}).name || '')}
+          ${i.kind==='R' ? '<span class="ui-tag warn">Rectificativa</span>' : rec ? '<span class="ui-tag neutral">Rectificada</span>' : ''}</div>
+        <div class="dep-meta">${fmtDate(i.issue_date)} · ${escapeHtml((i.customer||{}).nif||'')} · Base ${fmtMoneyP(Number(i.base))} · Total <strong>${fmtMoneyP(Number(i.total))}</strong>${i.deposit_number!=null?` · depósito ${i.deposit_number}`:''}</div>
+      </div>
+      <button class="btn-secondary inv-pdf" data-id="${i.id}">PDF</button>
+      ${(i.kind==='F' && !rec && mfSpaceCan('todo')) ? `<button class="btn-secondary inv-rect" data-id="${i.id}">Rectificar</button>` : ''}
+    </div>`;
+  }).join('');
+  box.querySelectorAll('.inv-pdf').forEach(b => b.addEventListener('click', () => { const i = invCache[b.dataset.id]; if (i) shareInvoice(i); }));
+  box.querySelectorAll('.inv-rect').forEach(b => b.addEventListener('click', guarded(() => rectifyInvoiceFlow(b.dataset.id))));
+}
+
+async function rectifyInvoiceFlow(id){
+  const inv = invCache[id]; if (!inv) return;
+  const motivo = (prompt(`Rectificar la factura ${inv.full_number}\n\nSe emitirá una factura rectificativa por el total (${fmtMoney(Number(inv.total))}) y el depósito volverá a «recontado» para que puedas corregirlo y facturarlo de nuevo.\n\nEscribe el motivo:`) || '').trim();
+  if (!motivo) return;
+  if (!confirm(`¿Emitir la rectificativa de ${inv.full_number}? No se puede deshacer.`)) return;
+  const before = inv.deposit_id ? depSnapshot(inv.deposit_id) : null;
+  const { data, error } = await sb.rpc('rectify_invoice', { p_invoice_id: id, p_reason: motivo });
+  if (error || !(data && data.ok)){ showToast('No se pudo rectificar: ' + (error ? error.message : 'error'), true); return; }
+  showToast('Rectificativa emitida: ' + data.invoiceNum);
+  await loadAll();
+  if (inv.deposit_id) await afterDepositWrite(inv.deposit_id, before);
+  renderFacturacion(); await renderInvoiceList();
+}
+
+// Libro de facturas expedidas del año elegido, en CSV que abre Excel (punto y coma y coma decimal)
+async function exportInvoicesCsv(){
+  const year = parseInt($('invYear').value, 10) || new Date().getFullYear();
+  const res = await fetchAllPages(()=>sb.from('invoices').select('*',{count:'exact'}).eq('year', year).order('issue_date').order('series').order('number'));
+  if (res.error){ showToast('No se pudo exportar: ' + res.error.message, true); return; }
+  const rows = res.data || [];
+  if (!rows.length){ showToast('No hay facturas de ' + year, true); return; }
+  const byId = new Map(rows.map(r=>[r.id, r]));
+  const num = n => String(Number(n).toFixed(2)).replace('.', ',');
+  const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  const head = ['Número','Fecha expedición','Fecha operación','Tipo','Cliente','NIF','Base','IVA','Recargo equivalencia','Total','Forma de pago','Depósito','Rectifica a','Motivo'];
+  const out = [head.map(q).join(';')].concat(rows.map(r => [
+    r.full_number, fmtDate(r.issue_date), r.operation_date ? fmtDate(r.operation_date) : '', r.kind==='R' ? 'Rectificativa' : 'Factura',
+    (r.customer||{}).name, (r.customer||{}).nif, num(r.base), num(r.iva), num(r.re), num(r.total),
+    payLabel(r.payment_method) || '', r.deposit_number != null ? r.deposit_number : '',
+    r.rectifies_id ? ((byId.get(r.rectifies_id)||invCache[r.rectifies_id]||{}).full_number || '') : '', r.rectify_reason || ''
+  ].map(q).join(';')));
+  const blob = new Blob(['\ufeff' + out.join('\r\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Facturas_expedidas_${year}.csv`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+}
+
+// Textos de la pantalla según quién factura hoy (Holded hasta fin de año; después, la app)
+function uiFactLabels(){
+  const p = facturaPropia();
+  $('btnFacturar').textContent = p ? 'Facturar' : 'Facturar a Holded';
+  $('factTitle').textContent = p ? 'Facturar' : 'Facturar a Holded';
+  $('factEmit').textContent = p ? 'Emitir seleccionadas' : 'Emitir seleccionados a Holded';
+  $('factIntro').innerHTML = p
+    ? 'Depósitos recontados pendientes de factura. Pulsa <strong>Emitir factura</strong> en cada uno, o selecciona varios y usa <strong>Emitir seleccionadas</strong>. La factura lleva la fecha de hoy y el siguiente número de tu serie.'
+    : 'Depósitos pendientes de factura. Pulsa <strong>Facturar en Holded</strong> en cada uno para emitir su factura real, o selecciona varios y usa <strong>Emitir seleccionados a Holded</strong>.';
 }
 
 function openNew(){
@@ -1493,7 +1818,8 @@ function configureForStatus(status){
   $('btnRecount').style.display = (editing && isAbierto) ? 'inline-flex' : 'none';
   $('btnLiquidar').style.display = (editing && isRecontado) ? 'inline-flex' : 'none';
   $('btnInvoice').style.display = (editing && isRecontado) ? 'inline-flex' : 'none';
-  $('btnSendEmail').style.display = (editing && editing.holded_invoice_id) ? 'inline-flex' : 'none';
+  $('btnSendEmail').style.display = (editing && (editing.holded_invoice_id || editing.invoice_id)) ? 'inline-flex' : 'none';
+  if (editing && editing.invoice_id) loadInvoice(editing.invoice_id);   // lista para compartir al primer toque
   $('btnInvoice').textContent = (editing && editing.regime==='B') ? 'Marcar facturado' : 'Facturar';
   // Tras liquidar/facturar, ofrecer crear el siguiente depósito de la misma tienda
   $('btnNextDeposit').style.display = (editing && (isRecontado||isFacturado)) ? 'inline-flex' : 'none';
@@ -2211,7 +2537,8 @@ function generatePDF(tipo){
 const FIRMA_EMAIL = '\n\nMuchas gracias.\nUn saludo.\nEl equipo de Santofímia Group.';
 const SHARE_TEXT = {
   entrega: 'Estimado cliente,\n\nEn este correo adjuntamos la copia del depósito correspondiente a la nueva cantidad de productos Magilu que dejamos en tienda.' + FIRMA_EMAIL,
-  liquidacion: 'Estimado cliente,\n\nEn este correo adjuntamos la copia de la liquidación del depósito de productos Magilu.' + FIRMA_EMAIL
+  liquidacion: 'Estimado cliente,\n\nEn este correo adjuntamos la copia de la liquidación del depósito de productos Magilu.' + FIRMA_EMAIL,
+  factura: 'Estimado cliente,\n\nEn este correo adjuntamos la factura correspondiente a la liquidación del depósito de productos Magilu.' + FIRMA_EMAIL
 };
 
 // Abre el menú de compartir con los PDF adjuntos y el texto del correo. Antes el PDF se abría
@@ -2220,7 +2547,7 @@ const SHARE_TEXT = {
 // Sin await antes de share(): Safari exige que vaya pegado al toque del botón.
 async function sharePdfs(pdfs){
   const files = pdfs.map(p=>new File([p.doc.output('blob')], p.fname, { type:'application/pdf' }));
-  const text = pdfs.every(p=>p.tipo==='entrega') ? SHARE_TEXT.entrega : SHARE_TEXT.liquidacion;
+  const text = pdfs.every(p=>p.tipo==='entrega') ? SHARE_TEXT.entrega : pdfs.every(p=>p.tipo==='factura') ? SHARE_TEXT.factura : SHARE_TEXT.liquidacion;
   if (navigator.canShare && navigator.share && navigator.canShare({ files })){
     try { await navigator.share({ files, text }); return; }
     catch(e){ if (e && e.name==='AbortError') return; console.warn('share', e); }
@@ -3076,6 +3403,9 @@ function bindEvents(){
   $('btnNextDeposit').addEventListener('click', ()=>{ const cid = editing ? editing.client_id : null; openNewForClient(cid, editing ? editing.location_id : null); });
   $('btnSyncCal').addEventListener('click', guarded(syncAllCalendarDays));
   $('btnFacturar').addEventListener('click', openFacturacionView);
+  $('invCsv').addEventListener('click', guarded(exportInvoicesCsv));
+  $('invIssuer').addEventListener('click', guarded(()=>openIssuerSheet()));
+  uiFactLabels();
   $('factBack').addEventListener('click', showListView);
   $('factEmit').addEventListener('click', guarded(emitSelectedHolded));
   $('factSelAll').addEventListener('click', ()=>{
