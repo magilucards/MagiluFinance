@@ -167,10 +167,28 @@ a.tienda-row:active{ transform:scale(0.997); }
   .periodo-big { font-size:17px; margin:2px 0; }
   .periodo-sub { font-size:10px; }
 }
+
+/* ===================== Nuevo aspecto (ui.css) ===================== */
+.resumen-grid, .periodo-grid { grid-template-columns:minmax(0,1fr) !important; gap:12px !important; }
+.total-general { background:var(--cta) !important; border:0 !important; border-radius:24px !important; padding:16px 20px !important; box-shadow:0 8px 20px var(--cta-glow); }
+.total-general .lbl { color:#fff !important; font-style:normal !important; font-size:15px !important; }
+.total-general .val { color:#fff !important; font-size:26px !important; font-weight:700 !important; }
+.bloque-b .card-title, .bloque-b .line.total .val { color:var(--warn) !important; }
+.matrix tr { border:0 !important; border-radius:18px !important; background:var(--elev) !important; padding:10px 14px !important; }
+.matrix tr.total-row { background:var(--soft) !important; }
+.matrix .cobrado { color:var(--up) !important; } .matrix .pendiente { color:var(--warn) !important; }
+.matrix td::before { font-size:13px !important; color:var(--dim) !important; }
+.tienda-row { background:var(--card) !important; border:0 !important; border-radius:22px !important; padding:14px 16px !important; box-shadow:var(--card-shadow); margin-bottom:10px !important; }
+.tienda-name { font-size:16px !important; font-weight:600 !important; color:var(--ink) !important; }
+.periodo-card { background:var(--card) !important; border:0 !important; border-radius:24px !important; box-shadow:var(--card-shadow); }
+.periodo-big { font-weight:700 !important; color:var(--ink) !important; }
+.periodo-sub { font-size:13px !important; color:var(--dim) !important; }
+.day-nav-meta { font-size:12px !important; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; }
+.section-label { padding:0 4px; margin:18px 0 8px !important; }
 </style>
 <link rel="stylesheet" href="./ui.css">
 </head>
-<body>
+<body class="ui-kit">
 <script src="./ui.js"></script>
 
 <div class="loading-screen" id="loadingScreen">cargando recaudación...</div>
@@ -194,7 +212,7 @@ a.tienda-row:active{ transform:scale(0.997); }
   <div class="header-inner">
     <a href="./" class="back-link">← Inicio</a>
     <div>
-      <h1>Recau<em>dación</em></h1>
+      <h1>Recaudación</h1>
       <div class="subtitle" id="headerStats">cálculo en vivo · v2</div>
     </div>
     <div class="ml-auto" data-privacy-slot></div>
@@ -208,13 +226,13 @@ a.tienda-row:active{ transform:scale(0.997); }
 
   <!-- Navegador de día -->
   <div class="day-nav">
-    <button class="day-nav-btn" id="btnDayPrev">←<span class="hide-sm"> día anterior</span></button>
+    <button class="day-nav-btn" id="btnDayPrev" aria-label="Día anterior"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="day-nav-center">
       <div class="day-nav-date" id="dayDateLabel">—</div>
       <div class="day-nav-meta" id="dayMeta">—</div>
       <input type="date" id="dayDatePicker" class="day-nav-input" style="margin-top:4px;font-size:11px;">
     </div>
-    <button class="day-nav-btn" id="btnDayNext"><span class="hide-sm">día siguiente </span>→</button>
+    <button class="day-nav-btn" id="btnDayNext" aria-label="Día siguiente"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
 
   <!-- Bloques A y B -->

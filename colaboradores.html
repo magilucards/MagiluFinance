@@ -115,10 +115,12 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
   .main > .half { grid-column:span 2; }
 }
 @media (max-width:899px) { .main > .half { grid-column:1 / -1; } }
+
+.card .month-bar { box-shadow:none !important; background:var(--elev) !important; }
 </style>
 <link rel="stylesheet" href="./ui.css">
 </head>
-<body>
+<body class="ui-kit">
 <script src="./ui.js"></script>
 
 <div id="loadingScreen" class="loading-screen">cargando colaboradores…</div>
@@ -127,7 +129,7 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
 <header class="app-header">
   <div class="header-inner">
     <a href="./index.html" class="back-link">← Inicio</a>
-    <h1>Colabo<em>radores</em></h1>
+    <h1>Colaboradores</h1>
     <div data-privacy-slot></div>
   </div>
 </header>
@@ -136,12 +138,12 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
 
   <section class="card full">
     <div class="month-bar">
-      <button class="month-btn" id="mPrev" type="button" aria-label="Mes anterior">‹</button>
+      <button class="month-btn" id="mPrev" type="button" aria-label="Mes anterior"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div style="flex:1;">
         <div class="month-label" id="mLabel">—</div>
         <div class="month-note" id="mNote">facturas con fecha de este mes</div>
       </div>
-      <button class="month-btn" id="mNext" type="button" aria-label="Mes siguiente">›</button>
+      <button class="month-btn" id="mNext" type="button" aria-label="Mes siguiente"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="chips" id="colabChips" style="justify-content:center;"></div>
   </section>
@@ -299,7 +301,7 @@ function render(){
 
   const g = pagoGuardado(mes);
   const si = $('savedInfo');
-  if (g && n(g.pct) === pct && n(g.irpf_pct) === irpfPct) { si.textContent = '✓ Guardado: ' + nombre + ' ve ' + pctTxt(pct) + ' en su plan'; si.className = 'saved ok'; }
+  if (g && n(g.pct) === pct && n(g.irpf_pct) === irpfPct) { si.textContent = 'Guardado: ' + nombre + ' ve ' + pctTxt(pct) + ' en su plan'; si.className = 'saved ok'; }
   else if (g) { si.textContent = 'Guardado ' + pctTxt(n(g.pct)) + ' (IRPF ' + pctTxt(n(g.irpf_pct)) + '). Estás probando otro.'; si.className = 'saved'; }
   else { si.textContent = 'Sin guardar: ' + nombre + ' aún no ve ningún % de este mes.'; si.className = 'saved'; }
 

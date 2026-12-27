@@ -568,7 +568,7 @@
       emitStatus();
       if (done) {
         try { window.dispatchEvent(new CustomEvent('mf:synced', { detail: { n: done } })); } catch (e) { /* noop */ }
-        showNote('✓ ' + done + (done === 1 ? ' cambio subido' : ' cambios subidos') + ' al servidor');
+        showNote(done + (done === 1 ? ' cambio subido' : ' cambios subidos') + ' al servidor');
       }
       if (outboxN === 0) { if (done || MIRROR_REFRESH_ON) refreshMirror(true); }
       else scheduleSync(20000);
@@ -655,9 +655,9 @@
     var b = el(); if (!b) return;
     var off = isOffline(), cls = '', txt = '';
     var pend = outboxN ? ' · ' + outboxN + (outboxN === 1 ? ' cambio por subir' : ' cambios por subir') : '';
-    if (failedN) { cls = 'fail'; txt = '⚠ ' + failedN + (failedN === 1 ? ' cambio no se pudo subir' : ' cambios no se pudieron subir') + ' · toca para ver'; }
-    else if (off) { cls = 'off'; txt = '📴 Sin conexión' + (M.at ? ' · datos de las ' + hhmm(M.at) : '') + pend; }
-    else if (outboxN) { cls = 'sync'; txt = '↻ Subiendo ' + outboxN + (outboxN === 1 ? ' cambio…' : ' cambios…'); }
+    if (failedN) { cls = 'fail'; txt = failedN + (failedN === 1 ? ' cambio no se pudo subir' : ' cambios no se pudieron subir') + ' · toca para ver'; }
+    else if (off) { cls = 'off'; txt = 'Sin conexión' + (M.at ? ' · datos de las ' + hhmm(M.at) : '') + pend; }
+    else if (outboxN) { cls = 'sync'; txt = 'Subiendo ' + outboxN + (outboxN === 1 ? ' cambio…' : ' cambios…'); }
     b.className = cls; b.textContent = txt; b.style.display = cls ? 'flex' : 'none';
     try { window.dispatchEvent(new CustomEvent('mf:net', { detail: { offline: off, pending: outboxN, failed: failedN } })); } catch (e) { /* noop */ }
   }

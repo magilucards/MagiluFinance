@@ -122,7 +122,7 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
 </style>
 <link rel="stylesheet" href="./ui.css">
 </head>
-<body>
+<body class="ui-kit">
 <script src="./ui.js"></script>
 
 <div id="loadingScreen" class="loading-screen">cargando plan financiero…</div>
@@ -131,7 +131,7 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
 <header class="app-header">
   <div class="header-inner">
     <a href="./index.html" class="back-link">← Inicio</a>
-    <h1>Plan <em>financiero</em></h1>
+    <h1>Plan financiero</h1>
     <div data-privacy-slot></div>
   </div>
 </header>
@@ -449,7 +449,7 @@ function render(){
   const perUnit = sales && sales.porTarjeta > 0 ? sales.porTarjeta : null;   // venta neta media por tarjeta (3 meses)
   [[t.v1, 'tFalta1', 'tFalta1s'], [t.v2, 'tFalta2', 'tFalta2s']].forEach(([v, id, ids]) => {
     const falta = Math.max(0, v - (ventas || 0));
-    $(id).textContent = falta > 0 ? 'faltan ' + money0(falta) : '✓ cubierto';
+    $(id).textContent = falta > 0 ? 'faltan ' + money0(falta) : 'cubierto';
     $(id).style.color = falta > 0 ? '' : 'var(--primary-bright)';
     let s = 'necesitas ' + money0(v) + ' al mes';
     if (falta > 0 && dias > 0) {
@@ -535,7 +535,7 @@ function render(){
     + '. Revisa si es así (valor residual, renovación de póliza) o si la cuota cambiará.');
   if (sinTae.length) issues.push((sinTae.length === 1 ? '1 deuda no tiene' : sinTae.length + ' deudas no tienen') + ' TAE ni TIN: se calculan sin intereses.');
   if (issues.length) {
-    const box = el('div', 'warn'); box.appendChild(el('strong', '', '⚠ Revisa tus deudas'));
+    const box = el('div', 'warn'); box.appendChild(el('strong', '', 'Revisa tus deudas'));
     const ul = el('ul'); issues.forEach(x => ul.appendChild(el('li', '', x))); box.appendChild(ul); w.appendChild(box);
   }
 
@@ -556,7 +556,7 @@ function render(){
     li.appendChild(el('span', 'm', [typeLabel(d.debt_type), scopeLabel(d.scope), rate].filter(Boolean).join(' · ')));
     li.appendChild(el('span', 'a2', money(d.monthly_payment) + '/mes'));
     const fin = d.end_date ? (vencida ? 'fin ' + dmy(d.end_date) + ' ya pasado' : 'fin ' + dmy(d.end_date)) : '';
-    const ritmo = !viva ? 'pagada' : months === Infinity ? '⚠ con esta cuota no baja' : 'a este ritmo acaba en ' + fmtMonthShort(addMonths(balDate(d), months));
+    const ritmo = !viva ? 'pagada' : months === Infinity ? 'con esta cuota no baja' : 'a este ritmo acaba en ' + fmtMonthShort(addMonths(balDate(d), months));
     const saldoA = viva && d.updated_at && (now - new Date(d.updated_at)) / 864e5 > STALE_DAYS ? 'saldo del ' + dmy(d.updated_at) : '';
     li.appendChild(el('span', 'm2', [ritmo, fin, saldoA].filter(Boolean).join(' · ')));
     li.addEventListener('click', () => openDebt(d));
@@ -620,7 +620,7 @@ function renderSim(){
 let modalSave = null, modalDel = null;
 function blockedByPrivacy(){
   if (!MF_PRIVACY) return false;
-  showToast('Modo oculto activo: pulsa 🙈 arriba para ver y editar cifras', true);
+  showToast('Modo oculto activo: pulsa el ojo de arriba para ver y editar cifras', true);
   return true;
 }
 function field(f, val){

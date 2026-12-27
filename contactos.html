@@ -566,6 +566,67 @@ tbody tr.generic td { font-style: italic; color: var(--text-dim); }
   .toggle-bar { padding:4px 12px; }
   .toggle-bar .inner { gap:4px 14px; font-size:12px; }
 }
+
+/* ===================== Nuevo aspecto (ui.css) ===================== */
+.header-inner .btn-primary { display:none !important; }
+.filters, .toggle-bar { background:none !important; border:0 !important; padding:0 !important; position:static !important; }
+.filters-inner, .toggle-bar > .inner, .toggle-bar .inner { max-width:760px !important; margin:0 auto !important; padding:8px 16px 0 !important; display:grid !important; grid-template-columns:minmax(0,1fr) 120px; gap:10px !important; align-items:center; }
+.filters-inner > .filter-group { grid-column:1 / -1; }
+.toggle-bar > .inner, .toggle-bar .inner { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.search-box, .cp-box { display:flex !important; align-items:center; gap:8px; background:var(--card) !important; border:0 !important; border-radius:24px !important; padding:0 6px 0 16px !important; height:48px; color:var(--dim); box-shadow:var(--card-shadow); margin:0 !important; min-width:0 !important; width:auto !important; }
+.search-box input, .cp-box input { flex:1; min-width:0; width:100%; background:transparent !important; border:0 !important; outline:0 !important; padding:0 !important; min-height:46px; }
+.search-icon { color:var(--dim) !important; font-size:13px; font-weight:600; }
+.filter-group { display:flex !important; align-items:center; gap:8px !important; overflow-x:auto; scrollbar-width:none; margin:0 -16px !important; padding:2px 16px 6px !important; flex-wrap:nowrap !important; }
+.filter-group::-webkit-scrollbar { display:none; }
+.filter-label { font-size:13px !important; font-weight:600; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; flex:none; min-width:64px; }
+.filter-btn { flex:none; height:44px; padding:0 17px !important; border:0 !important; background-color:var(--card) !important; color:var(--ink) !important; font:600 15px/1 var(--font) !important; white-space:nowrap; box-shadow:var(--card-shadow); }
+select.filter-btn { padding-right:34px !important; font-size:16px !important; }
+.filter-btn.active { background:var(--cta) !important; color:#fff !important; box-shadow:0 6px 16px var(--cta-glow); }
+.toggle-bar label { display:flex; align-items:center; gap:10px; min-height:44px; font-size:14px !important; color:var(--ink) !important; }
+.main-content { max-width:760px !important; margin:0 auto !important; padding:12px 16px 0 !important; }
+.table-wrap { background:var(--card) !important; border:0 !important; border-radius:26px !important; box-shadow:var(--card-shadow); overflow:hidden; }
+.table-wrap tbody tr[data-id] { border-color:var(--line) !important; padding:14px 16px !important; background:none !important; }
+.table-wrap tbody tr.flagged { box-shadow:inset 4px 0 0 var(--warn); }
+th { font-size:12px !important; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; background:var(--elev) !important; border-color:var(--line) !important; }
+td { border-color:var(--line) !important; }
+.legal { font-size:16px !important; font-weight:600 !important; color:var(--ink) !important; }
+.commercial, .cell-muted, .nif, .cell-cp { font-size:14px !important; color:var(--dim) !important; }
+.badge, .sig-chip { border:0 !important; border-radius:99px !important; padding:4px 10px !important; font-size:12px !important; font-weight:600 !important; letter-spacing:0 !important; text-transform:none !important; background:var(--line) !important; color:var(--ink) !important; }
+.badge-client, .badge-gen { background:var(--soft) !important; color:var(--blue) !important; }
+.badge-re, .badge-pend, .badge-supplier { background:var(--warnbg) !important; color:var(--warn) !important; }
+.badge-dep, .sig-ok { background:var(--upbg) !important; color:var(--up) !important; }
+.badge-both { background:var(--ic-violet-bg) !important; color:var(--ic-violet) !important; }
+.sig-pend.required { background:var(--badbg) !important; color:var(--bad) !important; }
+.iban-yes { color:var(--up) !important; background:var(--upbg) !important; border:0 !important; border-radius:99px !important; padding:4px 10px !important; font-size:12px !important; }
+.iban-no { color:var(--dim) !important; }
+.pager { border:0 !important; background:none !important; padding:14px 16px !important; }
+.pager-count { font-size:13px !important; color:var(--dim) !important; }
+.pager-btn { min-width:44px; height:44px; border:0 !important; background:var(--soft) !important; color:var(--ink) !important; font-weight:600; }
+.pager-btn.active { background:var(--cta) !important; color:#fff !important; }
+.empty-state-title { font-size:17px !important; font-weight:600; color:var(--ink) !important; }
+.empty-state-sub { font-size:14px !important; color:var(--dim) !important; }
+/* Ficha del contacto: hoja inferior */
+.modal-overlay { align-items:flex-end !important; padding:10px 10px calc(10px + env(safe-area-inset-bottom)) !important; }
+.modal { border-radius:30px !important; padding:20px !important; max-height:calc(100vh - 40px); overflow-y:auto; }
+.modal-header { border:0 !important; margin-bottom:12px !important; padding-bottom:0 !important; }
+.modal-title { font-size:20px !important; font-weight:700 !important; letter-spacing:-.015em; color:var(--ink) !important; }
+.modal-title em { font-style:normal !important; color:inherit !important; font-weight:inherit !important; }
+.modal-subtitle { font-size:13px !important; color:var(--dim) !important; letter-spacing:0 !important; }
+.modal-close { width:44px; height:44px; background:var(--soft) !important; color:var(--ink) !important; border:0 !important; }
+.form-field label, .sub-section-title { font-size:13px !important; font-weight:600 !important; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; }
+.form-field input, .form-field select { width:100%; border-radius:24px !important; }
+.form-field textarea { width:100%; }
+.checkbox-row { min-height:44px; border:0 !important; background:var(--elev) !important; border-radius:18px !important; padding:8px 14px !important; }
+.checkbox-row label { font-size:15px !important; color:var(--ink) !important; text-transform:none !important; letter-spacing:0 !important; }
+.sub-section { border:0 !important; background:var(--elev) !important; border-radius:20px !important; padding:14px !important; }
+.loc-row { border-color:var(--line) !important; min-height:48px; }
+.loc-name { font-weight:600; color:var(--ink) !important; } .loc-meta, .sub-empty { font-size:13px !important; color:var(--dim) !important; font-style:normal !important; }
+.loc-actions button { min-height:44px; border:0 !important; background:var(--soft) !important; color:var(--ink) !important; padding:0 14px !important; }
+.btn-primary, .btn-secondary, .btn-danger { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 18px !important; border:0 !important; font:600 15px/1.2 var(--font) !important; }
+.btn-primary { background:var(--cta) !important; color:#fff !important; }
+.btn-secondary { background:var(--soft) !important; color:var(--ink) !important; }
+.btn-danger { background:var(--badbg) !important; color:var(--bad) !important; }
+.modal-actions { border:0 !important; flex-wrap:wrap; gap:10px !important; }
 </style>
 <link rel="stylesheet" href="./ui.css">
 </head>
@@ -582,18 +643,18 @@ tbody tr.generic td { font-style: italic; color: var(--text-dim); }
   <div class="header-inner">
     <a href="./index.html" class="back-link">← Inicio</a>
     <div>
-      <h1>Cont<em>actos</em></h1>
+      <h1>Contactos</h1>
       <div class="subtitle" id="headerStats" data-version="ok">— · —</div>
     </div>
     <div data-privacy-slot style="margin-left:auto;display:flex;align-items:center;"></div>
-    <button class="btn-primary" id="btnNewContact" title="Nuevo contacto">+ Nuevo</button>
+    <button class="btn-primary" id="btnNewContact" data-ui-proxy title="Nuevo contacto">+ Nuevo</button>
   </div>
 </header>
 
 <div class="filters">
   <div class="filters-inner">
     <div class="search-box">
-      <span class="search-icon">⌕</span>
+      <span class="search-icon" aria-hidden="true"><svg class="ui-i sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>
       <input type="text" id="searchInput" placeholder="buscar: nif, nombre, dirección, ciudad, cp, email, teléfono..." autocomplete="off">
     </div>
     <div class="search-box cp-box" title="Código postal: 46021 = ese CP · 46 = toda la provincia">
@@ -876,7 +937,7 @@ function escapeHtml(s) {
 function showToast(msg, isError = false) {
   const t = $('toast');
   t.className = 'toast' + (isError ? ' error' : '');
-  t.innerHTML = (isError ? '<span class="toast-icon">⚠</span>' : '<span class="toast-icon">✓</span>') + escapeHtml(msg);
+  t.innerHTML = escapeHtml(msg);
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2800);
 }
@@ -991,7 +1052,7 @@ function updateHeaderStats() {
   const total = allContacts.length;
   const active = allContacts.filter(c => c.is_active).length;
   const iban = allContacts.filter(c => c.iban && c.iban.trim()).length;
-  $('headerStats').textContent = `${total} contactos · ${active} activos · ${iban} con iban · v13`;
+  $('headerStats').textContent = `${total} contactos · ${active} activos · ${iban} con iban`;
 }
 
 // ====== FILTROS ======
