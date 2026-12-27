@@ -174,6 +174,24 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
 .evo-col.sel { background:var(--soft); color:var(--ink); font-weight:700; }
 .evo-detail { margin-top:12px; display:flex; justify-content:space-between; gap:12px; font-size:15px; flex-wrap:wrap; }
 .evo-detail b { font-weight:700; }
+
+/* Foto del ticket */
+.exp-photo { grid-column:1 / -1; display:flex; align-items:center; gap:8px; }
+.exp-photo-btn { flex:1; min-width:0; min-height:48px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:999px; background:var(--soft); color:var(--ink); font:600 15px/1.2 var(--font); cursor:pointer; padding:0 16px; }
+.exp-photo-btn .ui-i { color:var(--blue); }
+.exp-photo-btn:focus-within { outline:2px solid var(--cta-solid); outline-offset:2px; }
+.exp-photo-thumb { width:48px; height:48px; padding:0; border:0; border-radius:14px !important; overflow:hidden; background:var(--line); flex:none; }
+.exp-photo-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+.exp-photo-x { width:44px; height:44px; padding:0; border:0; background:var(--badbg) !important; color:var(--bad) !important; display:grid; place-items:center; flex:none; }
+.exp-photo [hidden] { display:none !important; }
+.exp-list li { grid-template-columns:52px 1fr auto 44px 44px !important; }
+.exp-list .tk { width:44px; height:44px; display:grid; place-items:center; border:0; background:var(--soft) !important; color:var(--blue) !important; padding:0; }
+.exp-list .tk-no { width:44px; }
+.tk-view { display:grid; gap:12px; padding:0 4px; }
+.tk-view h2 { margin:0; font-size:20px; font-weight:700; }
+.tk-view p { margin:0; font-size:14px; color:var(--dim); }
+.tk-view img { width:100%; max-height:60vh; object-fit:contain; border-radius:18px; background:var(--elev); }
+.tk-view button { min-height:50px; border:0; background:var(--soft); color:var(--ink); font:600 16px/1.2 var(--font); }
 </style>
 <link rel="stylesheet" href="./ui.css">
 </head>
@@ -237,7 +255,13 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
       <input type="date" id="expDate" aria-label="Fecha" required>
       <input type="text" id="expConcept" placeholder="concepto (gasoil…)" maxlength="80" aria-label="Concepto" required>
       <input type="text" id="expAmount" inputmode="decimal" placeholder="€" aria-label="Importe" required>
-      <button type="submit" class="btn-primary" id="expAdd">+ Añadir gasto</button>
+      <div class="exp-photo">
+        <label class="exp-photo-btn" id="expPhotoBtn"><span data-ui-icon="camara"></span><span id="expPhotoTxt">Foto del ticket</span>
+          <input type="file" id="expPhoto" accept="image/*" hidden></label>
+        <button type="button" class="exp-photo-thumb" id="expPhotoThumb" hidden aria-label="Ver la foto del ticket" data-ui-square><img alt=""></button>
+        <button type="button" class="exp-photo-x" id="expPhotoX" hidden aria-label="Quitar la foto"><span data-ui-icon="cerrar"></span></button>
+      </div>
+      <button type="submit" class="btn-primary" id="expAdd">Añadir gasto</button>
     </form>
     <div class="chips" id="expChips"></div>
     <div class="donut-wrap" id="gastosDonutWrap" style="margin-top:8px;"></div>
@@ -583,6 +607,11 @@ function renderGastosList(){
     li.appendChild(el('span', 'd', p[2] + '/' + p[1]));
     li.appendChild(el('span', '', g.concept));
     li.appendChild(el('span', 'a', money(g.amount)));
+    if (g.receipt_path){
+      const t = el('button', 'tk'); t.type = 'button'; t.innerHTML = MFUI.icon('camara'); t.setAttribute('aria-label', 'Ver el ticket de ' + g.concept);
+      t.addEventListener('click', ()=>verTicket(g));
+      li.appendChild(t);
+    } else li.appendChild(el('span', 'tk-no'));
     const b = el('button', '', '×'); b.type = 'button'; b.title = 'Borrar gasto'; b.setAttribute('aria-label', 'Borrar gasto ' + g.concept);
     b.addEventListener('click', ()=>deleteGasto(g));
     li.appendChild(b);
@@ -654,9 +683,7 @@ async function load(){
   const [desde, hasta] = monthRange();
   const [rRes, gRes] = await Promise.all([
     sb.rpc('dashboard_resumen', { p_mes: desde }),
-    fetchAllPages(()=>sb.from('expenses').select('id,expense_date,concept,amount', { count:'exact' })
-      .gte('expense_date', desde).lte('expense_date', hasta)
-      .order('expense_date', { ascending:false }).order('created_at', { ascending:false }).order('id'))
+    gastosDelMes(desde, hasta)
   ]);
   main.classList.remove('reloading');
   if (rRes.error){ showToast('Error cargando el dashboard: ' + rRes.error.message, true); console.error(rRes.error); return; }
@@ -664,6 +691,67 @@ async function load(){
   data = rRes.data || {};
   gastosMes = gRes.data || [];
   render();
+}
+
+// ===== Foto del ticket =====
+// La foto se reduce en el móvil (lado mayor 1280 px, JPEG) antes de guardarse.
+// Producción: va al almacén privado «tickets» y en el gasto queda su ruta (receipt_path).
+// Demo: no hay almacén, así que la propia imagen se guarda en el gasto, en este navegador.
+let ticketFoto = null;   // { blob, url }
+function reducirFoto(file){
+  return new Promise((ok, ko)=>{
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = ()=>{
+      const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      c.toBlob(b => b ? ok(b) : ko(new Error('No se pudo preparar la foto')), 'image/jpeg', 0.62);
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(u); ko(new Error('Ese archivo no es una imagen que se pueda leer')); };
+    img.src = u;
+  });
+}
+function pintarFoto(){
+  const hay = !!ticketFoto;
+  $('expPhotoThumb').hidden = !hay; $('expPhotoX').hidden = !hay;
+  $('expPhotoTxt').textContent = hay ? 'Cambiar la foto' : 'Foto del ticket';
+  if (hay) $('expPhotoThumb').querySelector('img').src = ticketFoto.url;
+}
+function quitarFoto(){ if (ticketFoto) URL.revokeObjectURL(ticketFoto.url); ticketFoto = null; $('expPhoto').value = ''; pintarFoto(); }
+async function elegirFoto(e){
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  try { const blob = await reducirFoto(f); if (ticketFoto) URL.revokeObjectURL(ticketFoto.url); ticketFoto = { blob, url: URL.createObjectURL(blob) }; pintarFoto(); }
+  catch(err){ showToast(err.message, true); quitarFoto(); }
+}
+function blobADataUrl(b){ return new Promise((ok, ko)=>{ const r = new FileReader(); r.onload = ()=>ok(r.result); r.onerror = ()=>ko(r.error); r.readAsDataURL(b); }); }
+// Devuelve lo que se guarda en receipt_path, o lanza un error si la foto no se pudo guardar
+async function guardarFoto(blob){
+  const ruta = currentUser.id + '/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2)) + '.jpg';
+  const up = await sb.storage.from('tickets').upload(ruta, blob, { contentType:'image/jpeg', upsert:false });
+  if (!up.error) return ruta;
+  if (window.MAGILU_DEMO_HOOKS) return await blobADataUrl(blob);
+  throw new Error(up.error.message || 'no se pudo subir la foto');
+}
+async function verTicket(g){
+  let src = g.receipt_path;
+  if (!/^data:/.test(src)){
+    const r = await sb.storage.from('tickets').createSignedUrl(src, 300);
+    if (r.error || !r.data){ showToast('No se pudo abrir la foto: ' + (r.error ? r.error.message : ''), true); return; }
+    src = r.data.signedUrl;
+  }
+  const box = MFUI.sheet('Ticket', `<div class="tk-view"><h2>${MFUI.esc(g.concept)}</h2><p>${g.expense_date.split('-').reverse().join('/')} · ${MFUI.esc(money(g.amount))}</p><img alt="Foto del ticket"><button type="button" data-autofocus>Cerrar</button></div>`);
+  box.querySelector('img').src = src;
+  box.querySelector('button').addEventListener('click', MFUI.closeSheet);
+}
+
+// Si la base de datos aún no tiene la columna de la foto, la lista se carga igual, sin ella
+async function gastosDelMes(desde, hasta){
+  const q = cols => fetchAllPages(()=>sb.from('expenses').select(cols, { count:'exact' })
+    .gte('expense_date', desde).lte('expense_date', hasta)
+    .order('expense_date', { ascending:false }).order('created_at', { ascending:false }).order('id'));
+  const r = await q('id,expense_date,concept,amount,receipt_path');
+  return r.error ? q('id,expense_date,concept,amount') : r;
 }
 
 async function addGasto(ev){
@@ -677,10 +765,15 @@ async function addGasto(ev){
   if (!(importe > 0) || importe >= 100000){ showToast('Importe no válido', true); $('expAmount').focus(); return; }
   writeBusy = true; $('expAdd').disabled = true;
   try {
-    const { error } = await sb.from('expenses').insert({ user_id: currentUser.id, expense_date: fecha, concept: concepto, amount: Math.round(importe * 100) / 100 });
+    const fila = { user_id: currentUser.id, expense_date: fecha, concept: concepto, amount: Math.round(importe * 100) / 100 };
+    if (ticketFoto){
+      try { fila.receipt_path = await guardarFoto(ticketFoto.blob); }
+      catch(e){ showToast('La foto no se pudo guardar (' + e.message + '). El gasto no se ha apuntado: quita la foto o inténtalo otra vez.', true); return; }
+    }
+    const { error } = await sb.from('expenses').insert(fila);
     if (error){ showToast('No se pudo guardar: ' + error.message, true); return; }
-    showToast('Gasto apuntado · ' + concepto);
-    $('expConcept').value = ''; $('expAmount').value = '';
+    showToast('Gasto apuntado · ' + concepto + (fila.receipt_path ? ' · con foto' : ''));
+    $('expConcept').value = ''; $('expAmount').value = ''; quitarFoto();
     // Si el gasto es de otro mes, se salta a ese mes para verlo
     const f = new Date(fecha + 'T00:00:00');
     if (f.getFullYear() !== mes.getFullYear() || f.getMonth() !== mes.getMonth()){ mes = new Date(f.getFullYear(), f.getMonth(), 1); }
@@ -714,6 +807,9 @@ async function deleteGasto(g){
     chips.appendChild(b);
   });
   $('expForm').addEventListener('submit', addGasto);
+  $('expPhoto').addEventListener('change', elegirFoto);
+  $('expPhotoX').addEventListener('click', quitarFoto);
+  $('expPhotoThumb').addEventListener('click', ()=>{ if (!ticketFoto) return; const b = MFUI.sheet('Ticket', '<div class="tk-view"><h2>Foto del ticket</h2><img alt="Foto del ticket"><button type="button" data-autofocus>Cerrar</button></div>'); b.querySelector('img').src = ticketFoto.url; b.querySelector('button').addEventListener('click', MFUI.closeSheet); });
   // Teclado del iPhone: la coma decimal se convierte en punto
   $('expAmount').addEventListener('input', e=>{ const v = e.target.value.replace(/[^0-9.,]/g, ''); if (v !== e.target.value) e.target.value = v; });
   $('mPrev').addEventListener('click', ()=>{ mes = new Date(mes.getFullYear(), mes.getMonth() - 1, 1); load(); });
