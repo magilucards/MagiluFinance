@@ -127,6 +127,53 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
   .hero { font-size:36px; }
   .donut { width:104px; height:104px; }
 }
+
+/* ===================== Nuevo aspecto (ui.css) ===================== */
+.main { max-width:760px !important; padding:8px 16px 0 !important; gap:12px !important; }
+.month-bar { background:var(--card); border-radius:26px; padding:4px; box-shadow:var(--card-shadow); }
+.month-btn { width:44px !important; height:44px !important; border:0 !important; background:none !important; color:var(--ink) !important; display:inline-grid; place-items:center; }
+.month-label { font-size:17px !important; font-weight:700; color:var(--ink); }
+.month-note { font-size:13px !important; color:var(--dim) !important; margin-top:8px !important; }
+.card { background:var(--card) !important; border:0 !important; border-radius:26px !important; padding:16px 18px !important; box-shadow:var(--card-shadow); }
+.card h2 { font-size:17px !important; font-weight:700 !important; text-transform:none !important; letter-spacing:-.01em !important; color:var(--ink) !important; margin-bottom:8px !important; }
+.card h2 .when { font-size:13px !important; color:var(--dim) !important; font-weight:500 !important; }
+.sub { font-size:13px !important; color:var(--dim) !important; }
+.hero { font-size:clamp(34px,11.5vw,44px) !important; font-weight:700 !important; letter-spacing:-.025em !important; color:var(--ink); }
+.hero.neg { color:var(--bad) !important; }
+.tiles { gap:10px !important; }
+.tile { background:var(--elev) !important; border:0 !important; border-radius:18px !important; padding:12px 14px !important; }
+.tile-label { font-size:13px !important; color:var(--dim) !important; }
+.tile-value { font-size:19px !important; font-weight:700 !important; color:var(--ink); }
+.tile-sub { font-size:12px !important; color:var(--dim) !important; }
+.split, .meter, .hbar .track { border-radius:99px !important; overflow:hidden; background:var(--track) !important; }
+.legend, .dlegend, .hbar { font-size:13px !important; }
+.exp-form { grid-template-columns:1fr 110px !important; gap:8px !important; }
+.exp-form #expDate { grid-column:1 / -1; }
+.exp-form input { background-color:var(--elev) !important; border:1px solid var(--line-strong) !important; padding:10px 14px !important; border-radius:24px !important; }
+.btn-primary { background:var(--cta) !important; border:0 !important; color:#fff !important; min-height:50px; font-size:16px !important; font-weight:650 !important; box-shadow:0 6px 16px var(--cta-glow); }
+.chips { gap:8px !important; margin:12px 0 4px !important; }
+.chip { min-height:44px; padding:0 16px !important; border:0 !important; background:var(--soft) !important; color:var(--ink) !important; font-size:14px !important; font-weight:600; }
+.exp-list { font-size:15px !important; }
+.exp-list li { grid-template-columns:52px 1fr auto 44px !important; border-color:var(--line) !important; padding:4px 0 !important; }
+.exp-list .d { font-size:13px !important; color:var(--dim) !important; }
+.exp-list button { width:44px; height:44px; background:var(--badbg) !important; color:var(--bad) !important; font-size:20px !important; }
+.empty { color:var(--dim) !important; font-size:14px !important; }
+/* Evolución: ventas y beneficio */
+.evo-head { display:flex; flex-direction:column; align-items:stretch; gap:10px; margin-bottom:12px; }
+.evo-head h2 { margin:0 !important; }
+.evo-seg { box-shadow:none !important; background:var(--elev) !important; height:52px !important; border-radius:26px !important; }
+.evo-seg button { min-height:44px; height:44px; }
+.evo-seg button.on { background:var(--cta); color:#fff; box-shadow:0 4px 12px var(--cta-glow); }
+.evo-legend { display:flex; gap:16px; font-size:13px; color:var(--ink); margin-bottom:10px; }
+.evo-legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+.evo-bars { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:6px; align-items:end; height:190px; }
+.evo-col { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:0; gap:6px; background:none; border:0; border-radius:14px !important; padding:4px 0 2px; color:var(--dim); font:500 12px/1 var(--font); }
+.evo-col .pair { flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center; gap:3px; }
+.evo-col .pair span { width:38%; max-width:22px; min-height:3px; border-radius:6px 6px 2px 2px; }
+.evo-col .v { background:var(--bar-v); } .evo-col .b { background:var(--bar-b); } .evo-col .b.neg { background:var(--bad); }
+.evo-col.sel { background:var(--soft); color:var(--ink); font-weight:700; }
+.evo-detail { margin-top:12px; display:flex; justify-content:space-between; gap:12px; font-size:15px; flex-wrap:wrap; }
+.evo-detail b { font-weight:700; }
 </style>
 <link rel="stylesheet" href="./ui.css">
 </head>
@@ -139,7 +186,7 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
 <header class="app-header">
   <div class="header-inner">
     <a href="./index.html" class="back-link">← Inicio</a>
-    <h1>Dash<em>board</em></h1>
+    <h1>Análisis</h1>
     <div data-privacy-slot></div>
   </div>
 </header>
@@ -149,9 +196,9 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
   <!-- Filtro de mes: afecta a todo lo marcado "del mes" -->
   <div class="full">
     <div class="month-bar">
-      <button class="month-btn" id="mPrev" aria-label="Mes anterior">◀</button>
+      <button class="month-btn" id="mPrev" aria-label="Mes anterior"><span data-ui-icon="atras"></span></button>
       <div class="month-label" id="mLabel">—</div>
-      <button class="month-btn" id="mNext" aria-label="Mes siguiente">▶</button>
+      <button class="month-btn" id="mNext" aria-label="Mes siguiente"><span data-ui-icon="chev"></span></button>
     </div>
     <div class="month-note">Lo marcado «hoy» es el estado actual, no depende del mes.</div>
   </div>
@@ -169,6 +216,18 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
       <div class="tile"><div class="tile-label">Coste de lo vendido</div><div class="tile-value" id="tCoste">—</div><div class="tile-sub">coste de fábrica</div></div>
       <div class="tile"><div class="tile-label">Gastos</div><div class="tile-value" id="tGastos">—</div><div class="tile-sub">gasoil y otros</div></div>
     </div>
+  </section>
+
+  <!-- Evolución de ventas y beneficio (los mismos datos del resumen, mes a mes) -->
+  <section class="card full" id="secEvo">
+    <div class="evo-head"><h2>Ventas y beneficio</h2>
+      <div class="ui-seg evo-seg" role="group" aria-label="Periodo">
+        <button type="button" data-evo="mes" class="on" aria-pressed="true">Mes</button><button type="button" data-evo="trimestre" aria-pressed="false">Trimestre</button><button type="button" data-evo="anio" aria-pressed="false">Año</button>
+      </div>
+    </div>
+    <div class="evo-legend"><span><i style="background:var(--bar-v)"></i>Ventas netas</span><span><i style="background:var(--bar-b)"></i>Beneficio</span></div>
+    <div class="evo-bars" id="evoBars"><div class="empty">cargando…</div></div>
+    <div class="evo-detail" id="evoDetail"></div>
   </section>
 
   <!-- 2. Gastos -->
@@ -538,7 +597,54 @@ function monthRange(){
   return [isoDate(desde), isoDate(hasta)];
 }
 
+// ================= EVOLUCIÓN (ventas netas y beneficio por mes / trimestre / año) =================
+// Pide el mismo resumen (dashboard_resumen) de cada mes y solo lo dibuja agrupado; no recalcula nada.
+let evoMode = 'mes', evoData = null, evoSel = -1;
+async function loadEvo(){
+  const now = new Date(), meses = [];
+  for (let i = 23; i >= 0; i--) meses.push(new Date(now.getFullYear(), now.getMonth() - i, 1));
+  const res = await Promise.all(meses.map(m => sb.rpc('dashboard_resumen', { p_mes: isoDate(m) })));
+  evoData = meses.map((m, i) => { const d = (res[i] && !res[i].error && res[i].data) || {}; return { m, v: +((d.ventas || {}).neto) || 0, b: +d.ganancia || 0 }; });
+  evoSel = -1; renderEvo();
+}
+function evoGroups(){
+  if (!evoData) return [];
+  const mon = d => new Intl.DateTimeFormat('es-ES', { month:'short' }).format(d).replace('.', '');
+  if (evoMode === 'mes') return evoData.slice(-6).map(x => ({ l: mon(x.m), full: new Intl.DateTimeFormat('es-ES', { month:'long', year:'numeric' }).format(x.m), v: x.v, b: x.b }));
+  const map = new Map();
+  evoData.forEach(x => {
+    const y = x.m.getFullYear(), q = Math.floor(x.m.getMonth() / 3) + 1;
+    const k = evoMode === 'anio' ? String(y) : y + '-T' + q;
+    const g = map.get(k) || { l: evoMode === 'anio' ? String(y) : 'T' + q + ' ' + String(y).slice(2), full: evoMode === 'anio' ? 'Año ' + y : 'Trimestre ' + q + ' de ' + y, v: 0, b: 0 };
+    g.v += x.v; g.b += x.b; map.set(k, g);
+  });
+  const all = [...map.values()];
+  return evoMode === 'anio' ? all.slice(-3) : all.slice(-4);
+}
+function renderEvo(){
+  const box = $('evoBars'), g = evoGroups();
+  if (!g.length){ box.innerHTML = '<div class="empty">Sin datos</div>'; $('evoDetail').textContent = ''; return; }
+  if (evoSel < 0 || evoSel >= g.length) evoSel = g.length - 1;
+  const max = Math.max(1, ...g.map(x => Math.max(x.v, Math.abs(x.b))));
+  box.innerHTML = g.map((x, i) => `<button type="button" class="evo-col${i === evoSel ? ' sel' : ''}" data-i="${i}" aria-pressed="${i === evoSel}" aria-label="${x.full}">
+    <span class="pair"><span class="v" style="height:${Math.max(2, x.v / max * 100)}%"></span><span class="b${x.b < 0 ? ' neg' : ''}" style="height:${Math.max(2, Math.abs(x.b) / max * 100)}%"></span></span>${x.l}</button>`).join('');
+  box.querySelectorAll('.evo-col').forEach(b => b.addEventListener('click', () => { evoSel = +b.dataset.i; renderEvo(); }));
+  const s = g[evoSel];
+  $('evoDetail').innerHTML = `<span>${s.full.charAt(0).toUpperCase() + s.full.slice(1)}</span><span>Ventas <b>${money(s.v)}</b> · Beneficio <b>${money(s.b)}</b></span>`;
+}
+function bindEvo(){
+  document.querySelectorAll('[data-ui-icon]').forEach(e => { e.innerHTML = MFUI.icon(e.getAttribute('data-ui-icon')); });
+  document.querySelectorAll('[data-evo]').forEach(b => b.addEventListener('click', () => {
+    evoMode = b.dataset.evo; evoSel = -1;
+    document.querySelectorAll('[data-evo]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    renderEvo();
+  }));
+  loadEvo().catch(e => { console.error(e); $('evoBars').innerHTML = '<div class="empty">No se ha podido cargar</div>'; });
+}
+let evoBound = false;
+
 async function load(){
+  if (!evoBound){ evoBound = true; bindEvo(); }
   const main = $('main');
   if (data) main.classList.add('reloading');   // se mantiene lo anterior mientras recarga
   const label = new Intl.DateTimeFormat('es-ES', { month:'long', year:'numeric' }).format(mes);

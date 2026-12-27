@@ -366,6 +366,149 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
     .pending-row .pending-amount { align-self: start; }
     .filter-bar { margin-bottom: 10px; }
   }
+
+/* ===================== Nuevo aspecto (colores y componentes de ui.css) ===================== */
+.container { max-width:760px !important; margin:0 auto !important; padding:8px 16px 0 !important; }
+.topnav { display:none !important; }
+header { display:block !important; border:0 !important; padding:2px 4px 0 !important; margin:0 0 14px !important; background:none !important; }
+header .header-logo, header .header-meta .user-info, header .logout-btn { display:none !important; }
+header .header-title h1 { font-size:34px !important; font-weight:700 !important; letter-spacing:-.025em !important; line-height:1.06 !important; color:var(--ink) !important; margin:0 !important; }
+header .header-title .subtitle { font-size:14px !important; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; margin-top:4px !important; }
+header .header-meta { display:block !important; text-align:left !important; font-size:13px !important; color:var(--dim) !important; margin-top:2px !important; }
+h2.main-title, .section-title { font-size:20px !important; font-weight:700 !important; letter-spacing:-.015em !important; color:var(--ink) !important; font-style:normal !important; margin:0 0 4px !important; padding:0 4px !important; border:0 !important; }
+.section-subtitle { font-size:14px !important; color:var(--dim) !important; padding:0 4px !important; margin:0 0 12px !important; }
+.section { margin-top:22px !important; padding:0 !important; border:0 !important; background:none !important; }
+
+/* Selector de sección */
+.tabs { display:grid !important; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:0 !important; height:52px; padding:4px !important; margin:0 0 16px !important; border:0 !important; border-radius:26px !important; background:var(--card) !important; box-shadow:var(--card-shadow); overflow:visible !important; }
+.tab { min-height:0 !important; height:44px; padding:0 4px !important; border:0 !important; background:none !important; color:var(--ink) !important; font:600 15px/1 var(--font) !important; text-align:center; white-space:nowrap; flex:none !important; }
+.tab.active { background:var(--cta) !important; color:#fff !important; box-shadow:0 4px 12px var(--cta-glow); }
+
+/* Cifras */
+.kpi-grid { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; border:0 !important; background:none !important; margin:0 0 14px !important; }
+.kpi { background:var(--card) !important; border:0 !important; border-radius:22px !important; padding:14px 16px !important; box-shadow:var(--card-shadow); min-width:0; }
+.kpi:first-child { grid-column:1 / -1; border-radius:26px !important; padding:18px 20px !important; }
+.kpi-label { font-size:13px !important; font-weight:500 !important; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; margin:0 0 2px !important; }
+.kpi:first-child .kpi-label { font-size:16px !important; color:var(--ink) !important; }
+.kpi-value { font-size:20px !important; font-weight:700 !important; letter-spacing:-.01em; line-height:1.2 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink) !important; }
+.kpi:first-child .kpi-value { font-size:clamp(34px,11.5vw,44px) !important; letter-spacing:-.025em; }
+.kpi-value.green { color:var(--up) !important; } .kpi-value.amber { color:var(--warn) !important; } .kpi-value.red { color:var(--bad) !important; } .kpi-value.primary { color:var(--ink) !important; }
+.kpi:first-child .kpi-value.green { color:var(--ink) !important; }
+.kpi-sub { font-size:13px !important; color:var(--dim) !important; margin-top:2px !important; text-transform:none !important; letter-spacing:0 !important; }
+.fin-forecast { background:var(--card); border-radius:26px; padding:16px 18px; box-shadow:var(--card-shadow); margin:0 0 14px; }
+.fin-forecast h3 { font-size:18px; font-weight:700; color:var(--ink); margin:0 0 2px; }
+.fin-forecast .ui-d { margin-bottom:10px; }
+.fin-forecast .row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:9px 0; font-size:16px; }
+.fin-forecast .row + .row { border-top:1px solid var(--line); }
+.fin-forecast .row b { font-weight:700; white-space:nowrap; }
+.fin-forecast .row b.neg { color:var(--bad); }
+.fin-forecast .row small { display:block; font-size:13px; color:var(--dim); font-weight:400; }
+.fin-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 0 14px; }
+.fin-links a { display:flex; flex-direction:column; gap:8px; padding:12px; text-decoration:none; min-width:0; }
+.fin-links .ui-b { font-size:15px; overflow:hidden; text-overflow:ellipsis; }
+html.ui-dep-only .fin-links { display:none; }
+
+.alert { display:flex !important; align-items:flex-start; gap:10px; border:0 !important; border-radius:20px !important; padding:13px 16px !important; margin:0 0 10px !important; font-size:15px !important; background:var(--warnbg) !important; color:var(--warn) !important; }
+.alert.success { background:var(--upbg) !important; color:var(--up) !important; }
+.alert.danger { background:var(--badbg) !important; color:var(--bad) !important; }
+.alert .ui-i { margin-top:1px; }
+.toolbar { display:flex !important; flex-wrap:wrap; gap:8px !important; margin:4px 0 0 !important; }
+.btn { display:inline-flex !important; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 18px !important; border:0 !important; background:var(--card) !important; color:var(--ink) !important; font:600 15px/1.2 var(--font) !important; box-shadow:var(--card-shadow); text-transform:none !important; letter-spacing:0 !important; }
+.btn.btn-primary, .auth-btn { background:var(--cta) !important; color:#fff !important; box-shadow:0 6px 16px var(--cta-glow); }
+.modal .btn:not(.btn-primary) { background:var(--soft) !important; box-shadow:none; }
+
+/* Cuentas */
+.accounts-grid { display:grid !important; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)) !important; gap:10px !important; }
+.account-card, .add-account-card { background:var(--card) !important; border:0 !important; border-radius:24px !important; padding:16px !important; box-shadow:var(--card-shadow); position:relative; overflow:hidden; }
+.account-card::before { content:""; position:absolute; left:0; top:18px; bottom:18px; width:4px; border-radius:0 4px 4px 0; background:var(--blue); }
+.account-card.poliza::before { background:var(--bad); } .account-card.hacienda::before { background:var(--warn); } .account-card.colchon::before, .account-card.efectivo::before { background:var(--up); } .account-card.otro::before { background:var(--faint); }
+.account-label { font-size:12px !important; font-weight:600 !important; color:var(--dim) !important; text-transform:uppercase; letter-spacing:.04em !important; }
+.account-name-input, .account-bank-input, .account-last4-input, .account-kind-input { background:transparent !important; border:1px solid transparent !important; color:var(--ink) !important; min-height:44px !important; padding:4px 8px !important; border-radius:14px !important; }
+.account-name-input { font-weight:600 !important; width:100%; margin-left:-8px; }
+.account-name-input:hover, .account-bank-input:hover, .account-last4-input:hover, .account-kind-input:hover, .account-name-input:focus, .account-bank-input:focus, .account-last4-input:focus, .account-kind-input:focus { border-color:var(--line-strong) !important; background:var(--elev) !important; }
+.account-bank-row { display:flex !important; align-items:center; flex-wrap:wrap; gap:2px; color:var(--dim) !important; margin-left:-8px; }
+.account-bank-input { width:110px !important; } .account-last4-input { width:74px !important; } .account-kind-input { width:auto !important; max-width:150px; }
+.account-balance { font-size:28px !important; font-weight:700 !important; letter-spacing:-.02em; color:var(--ink) !important; padding:6px 0 !important; border-radius:12px; cursor:pointer; }
+.account-balance.negative { color:var(--bad) !important; } .account-balance.zero { color:var(--dim) !important; }
+.account-footer { display:flex !important; justify-content:space-between; align-items:center; font-size:13px !important; color:var(--dim) !important; border:0 !important; padding:0 !important; margin:0 !important; }
+.account-delete, .movement-delete { width:44px; height:44px; border:0 !important; background:var(--badbg) !important; color:var(--bad) !important; font-size:20px !important; opacity:1 !important; }
+.add-account-card { display:flex !important; align-items:center; justify-content:center; min-height:64px !important; color:var(--blue) !important; font-weight:600; font-size:16px !important; border:2px dashed var(--line-strong) !important; box-shadow:none; background:none !important; cursor:pointer; }
+
+/* Movimientos, cobros y listas */
+.movement-log, .pending-table { background:var(--card) !important; border:0 !important; border-radius:24px !important; box-shadow:var(--card-shadow); overflow:hidden; }
+.movement-row, .pending-row { border-color:var(--line) !important; padding:12px 16px !important; font-size:15px !important; background:none !important; }
+.pending-row.header { font-size:12px !important; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; background:var(--elev) !important; }
+.pending-row.selected { background:var(--soft) !important; }
+.pending-row.overdue { box-shadow:inset 4px 0 0 var(--bad); }
+.movement-date, .pending-date, .movement-account { color:var(--dim) !important; font-size:13px !important; }
+.movement-type, .pending-type { border-radius:99px !important; padding:4px 10px !important; font-size:12px !important; font-weight:600 !important; letter-spacing:0 !important; border:0 !important; }
+.movement-amount, .pending-amount { font-weight:700 !important; font-size:16px !important; color:var(--ink) !important; }
+.movement-amount.positive { color:var(--up) !important; } .movement-amount.negative { color:var(--bad) !important; }
+.pending-actions { display:flex; gap:6px; }
+.pending-actions button { width:44px; height:44px; padding:0 !important; border:0 !important; background:var(--soft) !important; color:var(--ink) !important; display:inline-grid; place-items:center; }
+.pending-actions .btn-cobrar { background:var(--upbg) !important; color:var(--up) !important; }
+.pending-actions .btn-incidencia { background:var(--warnbg) !important; color:var(--warn) !important; }
+.pending-metrics, .calendar-metrics { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; margin:0 0 14px !important; }
+.cal-metric { background:var(--card) !important; border:0 !important; border-radius:22px !important; padding:14px 16px !important; box-shadow:var(--card-shadow); min-width:0; }
+.cal-metric-label { font-size:13px !important; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; }
+.cal-metric-value { font-size:20px !important; font-weight:700 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cal-metric-sub { font-size:13px !important; color:var(--dim) !important; }
+.progress-bar, .day-bar { background:var(--track) !important; border-radius:99px !important; overflow:hidden; }
+.filter-bar { display:flex !important; gap:8px !important; overflow-x:auto; flex-wrap:nowrap !important; scrollbar-width:none; margin:0 -16px 12px !important; padding:2px 16px 8px !important; }
+.filter-bar::-webkit-scrollbar { display:none; }
+.filter-chip { flex:none; height:44px; padding:0 17px !important; border:0 !important; background:var(--card) !important; color:var(--ink) !important; font:600 15px/1 var(--font) !important; white-space:nowrap; box-shadow:var(--card-shadow); }
+.filter-chip.active { background:var(--cta) !important; color:#fff !important; box-shadow:0 6px 16px var(--cta-glow); }
+.select-all { display:flex; align-items:center; gap:10px; min-height:44px; font-size:15px !important; color:var(--ink) !important; padding:0 4px; }
+.bulk-bar { position:fixed !important; z-index:86; left:calc(16px + var(--safe-l)) !important; right:calc(16px + var(--safe-r)) !important; bottom:calc(20px + var(--safe-b)) !important; max-width:520px; margin:0 auto !important; border:0 !important; border-radius:36px !important; padding:8px 8px 8px 20px !important; display:flex; align-items:center; gap:8px; background:var(--glass) !important; -webkit-backdrop-filter:blur(14px) saturate(190%); backdrop-filter:blur(14px) saturate(190%); box-shadow:var(--glass-shadow) !important; color:var(--ink) !important; }
+.bulk-bar .bulk-info { flex:1; min-width:0; font-size:15px !important; color:var(--ink) !important; }
+.bulk-bar .btn { min-height:52px; }
+body.ui-bulk-open .ui-nav { transform:translateY(140%); opacity:0; pointer-events:none; }
+
+/* Calendario */
+.calendar-header { display:flex !important; flex-wrap:wrap; gap:10px !important; align-items:center; justify-content:space-between; margin:0 0 14px !important; }
+.calendar-nav { display:flex !important; align-items:center; gap:6px !important; background:var(--card); border-radius:25px; padding:3px; box-shadow:var(--card-shadow); }
+.calendar-nav button { width:44px; height:44px; border:0 !important; background:none !important; color:var(--ink) !important; display:inline-grid; place-items:center; }
+.calendar-month { font-size:17px !important; font-weight:700 !important; font-style:normal !important; color:var(--ink) !important; min-width:130px; text-align:center; text-transform:capitalize; }
+.calendar-grid { background:var(--card) !important; border:0 !important; border-radius:24px !important; padding:10px !important; gap:4px !important; box-shadow:var(--card-shadow); }
+.day-header { font-size:12px !important; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; background:none !important; border:0 !important; }
+.day-cell { border:0 !important; border-radius:12px !important; background:var(--elev) !important; }
+.day-cell.empty { background:none !important; }
+.day-cell.today { box-shadow:inset 0 0 0 2px var(--blue); }
+.day-number { color:var(--ink) !important; }
+.day-b-badge { color:var(--warn) !important; background:var(--card) !important; border:0 !important; }
+.day-cell.tier-red { background:var(--badbg) !important; } .day-cell.tier-red .day-amount { color:var(--bad) !important; } .day-cell.tier-red .day-bar-fill { background:var(--bad) !important; }
+.day-cell.tier-amber { background:var(--warnbg) !important; } .day-cell.tier-amber .day-amount { color:var(--warn) !important; } .day-cell.tier-amber .day-bar-fill { background:var(--warn) !important; }
+.day-cell.tier-green, .day-cell.tier-aqua { background:var(--upbg) !important; } .day-cell.tier-green .day-amount, .day-cell.tier-aqua .day-amount { color:var(--up) !important; } .day-cell.tier-green .day-bar-fill, .day-cell.tier-aqua .day-bar-fill { background:var(--up) !important; }
+
+/* Pagos */
+#tab-pagos .pagos-total-box { background:var(--card) !important; border:0 !important; border-radius:26px !important; padding:18px 20px !important; box-shadow:var(--card-shadow); }
+#tab-pagos .pagos-total-label { font-size:16px !important; color:var(--ink) !important; text-transform:none !important; letter-spacing:0 !important; }
+#tab-pagos .pagos-total-value { font-size:clamp(34px,11.5vw,44px) !important; font-weight:700 !important; letter-spacing:-.025em; color:var(--ink) !important; }
+#tab-pagos .pagos-total-count { font-size:14px !important; color:var(--dim) !important; }
+#tab-pagos .pagos-table tr { border:0 !important; border-radius:22px !important; background:var(--card) !important; box-shadow:var(--card-shadow); padding:8px 16px !important; }
+#tab-pagos .pagos-table td::before { font-size:13px !important; color:var(--dim) !important; }
+#tab-pagos .pagos-table th, #tab-pagos .pagos-table td { border-color:var(--line) !important; font-size:15px; }
+#tab-pagos .pagos-cnt { font-size:13px !important; color:var(--dim) !important; }
+#tab-pagos .pagos-check { min-height:44px; }
+
+/* Diálogos: hoja inferior */
+.modal-overlay { align-items:flex-end !important; padding:10px 10px calc(10px + env(safe-area-inset-bottom)) !important; }
+.modal { border-radius:30px !important; padding:20px !important; max-height:calc(100vh - 40px) !important; overflow-y:auto; width:100% !important; }
+.modal h3 { font-size:20px !important; font-weight:700 !important; font-style:normal !important; color:var(--ink) !important; letter-spacing:-.015em; margin:0 0 6px !important; }
+.modal p { font-size:15px !important; color:var(--dim) !important; }
+.modal-section { border:0 !important; background:var(--elev) !important; border-radius:20px !important; padding:14px !important; margin:14px 0 !important; }
+.modal-section h4 { font-size:15px !important; font-weight:700 !important; color:var(--ink) !important; text-transform:none !important; letter-spacing:0 !important; margin:0 0 10px !important; }
+.modal-field label, .auth-field label, .pending-line label { font-size:13px !important; font-weight:600 !important; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; }
+.modal-field input, .modal-field select, .pending-line input, .pending-line select { width:100%; background-color:var(--card) !important; }
+.modal-actions { display:flex !important; gap:10px !important; flex-wrap:wrap; border:0 !important; padding:0 !important; }
+.modal-actions .btn { flex:1 1 auto; min-height:52px; }
+.day-summary { background:var(--elev) !important; border:0 !important; border-radius:20px !important; }
+.day-summary-label { font-size:13px !important; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; }
+.day-summary-value { font-weight:700 !important; color:var(--ink) !important; }
+.add-line-btn { border:2px dashed var(--line-strong) !important; background:none !important; color:var(--blue) !important; font-weight:600; min-height:48px; width:100%; }
+.pending-line .line-delete { width:44px; height:44px; border:0 !important; background:var(--badbg) !important; color:var(--bad) !important; }
+.collect-list { border:0 !important; background:var(--elev) !important; border-radius:18px !important; }
+.auth-card h1 { font-size:28px !important; font-weight:700 !important; color:var(--ink) !important; }
 </style>
 <link rel="stylesheet" href="./ui.css">
 </head>
@@ -410,8 +553,8 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
     <header>
       <img src="icon-192.png" alt="" class="header-logo">
       <div class="header-title">
-        <h1>Magilu <em>Finance</em></h1>
-        <div class="subtitle" data-version="ok">Tesorería · Liquidez en tiempo real · <span style="color:var(--primary)">v11 · 2026-05-21</span></div>
+        <h1 id="finTitle">Tesorería</h1>
+        <div class="subtitle" data-version="ok">Liquidez, cobros y pagos</div>
       </div>
       <div class="header-meta">
         <div class="user-info" id="userEmail">—</div>
@@ -420,22 +563,27 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
       </div>
     </header>
 
-    <div class="tabs">
-      <button class="tab active" data-tab="liquidez" onclick="switchTab('liquidez')">💧 Liquidez</button>
-      <button class="tab" data-tab="calendario" onclick="switchTab('calendario')">📅 Calendario A/B</button>
-      <button class="tab" data-tab="pendientes" onclick="switchTab('pendientes')">⏳ Cobros pendientes</button>
-      <button class="tab" data-tab="pagos" onclick="switchTab('pagos')">🧮 Pagos</button>
+    <div class="tabs" role="tablist" aria-label="Sección de Finanzas">
+      <button class="tab active" data-tab="liquidez" onclick="switchTab('liquidez')">Tesorería</button>
+      <button class="tab" data-tab="pendientes" onclick="switchTab('pendientes')">Cobros</button>
+      <button class="tab" data-tab="pagos" onclick="switchTab('pagos')">Pagos</button>
+      <button class="tab" data-tab="calendario" onclick="switchTab('calendario')">Calendario</button>
     </div>
 
     <!-- ===== TAB: LIQUIDEZ ===== -->
     <div class="tab-content active" id="tab-liquidez">
-    <h2 class="main-title">Liquidez actual</h2>
     <div class="kpi-grid" id="kpiGrid"></div>
     <div id="alertsContainer"></div>
+    <div class="fin-forecast" id="finForecast"></div>
+    <div class="fin-links">
+      <a class="ui-card" href="./dashboard.html"><span class="ui-ic" data-ui-icon="grafico"></span><span class="ui-b">Análisis</span></a>
+      <a class="ui-card" href="./recaudacion.html"><span class="ui-ic green" data-ui-icon="dinero"></span><span class="ui-b">Recaudación</span></a>
+      <a class="ui-card" href="./plan_financiero_magilu.html"><span class="ui-ic violet" data-ui-icon="plan"></span><span class="ui-b">Plan</span></a>
+    </div>
     <div class="toolbar">
       <button class="btn btn-primary" onclick="openMovementModal()">+ Registrar movimiento</button>
-      <button class="btn" onclick="toggleHistorial()">📜 Ver historial</button>
-      <button class="btn" onclick="reloadData()">⟲ Recargar</button>
+      <button class="btn" onclick="toggleHistorial()">Ver historial</button>
+      <button class="btn" onclick="reloadData()">Recargar</button>
     </div>
 
     <div class="section">
@@ -457,9 +605,9 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
     <div class="tab-content" id="tab-calendario">
       <div class="calendar-header">
         <div class="calendar-nav">
-          <button onclick="calMonthChange(-1)">◀</button>
+          <button onclick="calMonthChange(-1)" aria-label="Mes anterior"><span data-ui-icon="atras"></span></button>
           <div class="calendar-month" id="calMonthLabel">—</div>
-          <button onclick="calMonthChange(1)">▶</button>
+          <button onclick="calMonthChange(1)" aria-label="Mes siguiente"><span data-ui-icon="chev"></span></button>
         </div>
         <button class="btn btn-primary" onclick="openDayModal(null)">+ Registrar HOY</button>
       </div>
@@ -474,10 +622,9 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 
     <!-- ===== TAB: COBROS PENDIENTES ===== -->
     <div class="tab-content" id="tab-pendientes">
-      <h2 class="main-title">Cobros pendientes</h2>
-
+      
       <div class="toolbar" style="margin-bottom:16px;">
-        <button class="btn btn-primary" onclick="openRemesaModal()">📄 Generar remesa SEPA (XML)</button>
+        <button class="btn btn-primary" onclick="openRemesaModal()">Generar remesa SEPA (XML)</button>
       </div>
 
       <div class="pending-metrics" id="pendingMetrics"></div>
@@ -502,17 +649,16 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
       <div class="bulk-bar" id="pendingBulkBar" style="display:none;">
         <div class="bulk-info"><strong id="bulkCount">0</strong> <span id="bulkWord">seleccionados</span> · <span id="bulkTotal">0,00 €</span></div>
         <button class="btn" onclick="clearPendingSelection()">Quitar</button>
-        <button class="btn btn-primary" onclick="openBulkCollect()">✓ Marcar cobrados</button>
+        <button class="btn btn-primary" onclick="openBulkCollect()">Marcar cobrados</button>
       </div>
     </div>
 
     <!-- ===== TAB: PAGOS (consulta método × estado) ===== -->
     <div class="tab-content" id="tab-pagos">
-      <h2 class="main-title">Consulta de pagos</h2>
-      <p class="section-subtitle">Marca las casillas (forma de pago × estado) que quieras y se irán sumando en el total. Datos en vivo de todos los cobros.</p>
+            <p class="section-subtitle">Marca las casillas (forma de pago × estado) que quieras y se irán sumando en el total. Datos en vivo de todos los cobros.</p>
       <div class="pagos-toolbar">
-        <button class="btn" onclick="pagosSelectAll(true)">✓ Marcar todo</button>
-        <button class="btn" onclick="pagosSelectAll(false)">✕ Limpiar</button>
+        <button class="btn" onclick="pagosSelectAll(true)">Marcar todo</button>
+        <button class="btn" onclick="pagosSelectAll(false)">Limpiar</button>
         <button class="btn" onclick="pagosSelectEstado('pendiente')">Solo pendientes</button>
         <button class="btn" onclick="pagosSelectEstado('cobrado')">Solo cobrados</button>
       </div>
@@ -580,7 +726,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 <!-- MODAL: Remesa SEPA (adeudos directos Cuaderno 19 / pain.008.001.02) -->
 <div class="modal-overlay" id="remesaModal" onclick="if(event.target===this)closeModal('remesaModal')">
   <div class="modal modal-wide">
-    <h3>📄 Remesa SEPA — adeudos directos (Cuaderno 19)</h3>
+    <h3>Remesa SEPA — adeudos directos (Cuaderno 19)</h3>
     <p>Genera el XML <code>pain.008.001.02</code> con los cobros de remesa pendientes para subirlo a la banca electrónica (Sabadell). Los datos que rellenes se guardan para la próxima vez.</p>
 
     <div class="modal-section">
@@ -609,8 +755,8 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 
     <div class="modal-actions" style="margin-top:20px;">
       <button class="btn" onclick="closeModal('remesaModal')">Cancelar</button>
-      <button class="btn" onclick="saveRemesaData()">💾 Guardar datos</button>
-      <button class="btn btn-primary" onclick="downloadRemesaXML()">⬇ Descargar XML SEPA</button>
+      <button class="btn" onclick="saveRemesaData()">Guardar datos</button>
+      <button class="btn btn-primary" onclick="downloadRemesaXML()">Descargar XML SEPA</button>
     </div>
   </div>
 </div>
@@ -665,7 +811,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
     <input type="hidden" id="dayDate" value="">
 
     <div class="modal-section">
-      <h4>📋 Facturación del día (lo emitido)</h4>
+      <h4>Facturación del día (lo emitido)</h4>
       <div class="modal-fields-2">
         <div class="modal-field">
           <label for="dayInvA">Facturación A (con IVA y RE)</label>
@@ -679,7 +825,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
     </div>
 
     <div class="modal-section">
-      <h4>💵 Cobrado HOY en efectivo</h4>
+      <h4>Cobrado HOY en efectivo</h4>
       <div class="modal-fields-2">
         <div class="modal-field">
           <label for="dayCashA">Efectivo recibido de ventas A</label>
@@ -699,7 +845,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
     </div>
 
     <div class="modal-section">
-      <h4>📅 Cobros pendientes (transferencias, bizum, pagarés, remesas)</h4>
+      <h4>Cobros pendientes (transferencias, bizum, pagarés, remesas)</h4>
       <div id="pendingLines"></div>
       <button type="button" class="add-line-btn" onclick="addPendingLine()">+ Añadir línea de cobro pendiente</button>
     </div>
@@ -867,6 +1013,7 @@ function showAuth() {
 }
 
 async function showApp() {
+  document.querySelectorAll('[data-ui-icon]').forEach(e => { e.innerHTML = MFUI.icon(e.getAttribute('data-ui-icon')); });
   document.getElementById('loadingScreen').style.display = 'none';
   document.getElementById('authScreen').style.display = 'none';
   document.getElementById('app').classList.add('visible');
@@ -978,7 +1125,7 @@ function updateSyncTime() {
   document.getElementById('lastSync').textContent = 'sync: ' + new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'});
 }
 
-function renderAll() { renderAccounts(); renderKPIs(); renderAlerts(); renderMovements(); }
+function renderAll() { renderAccounts(); renderKPIs(); renderAlerts(); renderMovements(); renderForecast(); }
 
 function formatMoney(amount) {
   if (MF_PRIVACY) return '**** €';   // modo oculto
@@ -991,7 +1138,7 @@ function formatMoney(amount) {
 // En modo oculto no se abren los campos que enseñarían las cifras al editarlos
 function blockedByPrivacy() {
   if (!MF_PRIVACY) return false;
-  showToast('Modo oculto activo: pulsa 🙈 arriba para ver y editar cifras', true);
+  showToast('Modo oculto activo: pulsa el ojo de arriba para ver y editar cifras', true);
   return true;
 }
 
@@ -1164,6 +1311,36 @@ async function deleteAccount(id) {
   showToast('Cuenta eliminada');
 }
 
+// Fecha más reciente en la que se anotó el saldo de alguna cuenta
+function ultimoSaldoAnotado() {
+  const t = accounts.map(a => a.updated_at ? new Date(a.updated_at).getTime() : 0).filter(Boolean);
+  if (!t.length) return 'sin anotar';
+  const d = new Date(Math.max.apply(null, t)), dias = Math.floor((Date.now() - d.getTime()) / 86400000);
+  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) + (dias === 0 ? ' (hoy)' : dias === 1 ? ' (ayer)' : ' (hace ' + dias + ' días)');
+}
+// Previsión: saldo de hoy (liquidez libre + provisión de Hacienda) + cobros pendientes por su fecha prevista
+// − pagos a Hacienda en su fecha. Solo suma y resta datos que ya están en esta pantalla.
+function renderForecast() {
+  const box = document.getElementById('finForecast'); if (!box) return;
+  const pos = k => accounts.filter(a => k.indexOf(a.kind) >= 0).reduce((s, a) => s + (parseFloat(a.balance) > 0 ? parseFloat(a.balance) : 0), 0);
+  const base = pos(['operativa', 'colchon', 'efectivo']) + pos(['hacienda']);
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const pend = (typeof pendingCollections !== 'undefined' ? pendingCollections : []).filter(p => p.status === 'pendiente');
+  const fmtD = d => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  let html = '<h3>Saldo previsto</h3><div class="ui-d">Liquidez libre y provisión de Hacienda, más los cobros pendientes en su fecha prevista, menos los pagos a Hacienda en su fecha.</div>'
+    + '<div class="row"><span>Hoy</span><b>' + MFUI.esc(formatMoney(base)) + '</b></div>';
+  [30, 60, 90].forEach(n => {
+    const lim = new Date(hoy.getTime() + n * 86400000);
+    const cobros = pend.filter(p => { const d = p.expected_date ? new Date(p.expected_date + 'T00:00:00') : null; return !d || d <= lim; }).reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+    const hac = PAGOS_HACIENDA.filter(f => f.fecha >= hoy && f.fecha <= lim);
+    const pagos = hac.reduce((s, f) => s + f.importe, 0);
+    const saldo = base + cobros - pagos;
+    html += '<div class="row"><span>En ' + n + ' días<small>+ ' + MFUI.esc(formatMoney(cobros)) + ' de cobros'
+      + (hac.length ? ' · − ' + MFUI.esc(formatMoney(pagos)) + ' Hacienda (' + hac.map(f => fmtD(f.fecha)).join(', ') + ')' : ' · sin pagos a Hacienda') + '</small></span>'
+      + '<b class="' + (saldo < 0 ? 'neg' : '') + '">' + MFUI.esc(formatMoney(saldo)) + '</b></div>';
+  });
+  box.innerHTML = html;
+}
 function renderKPIs() {
   const grid = document.getElementById('kpiGrid');
   grid.textContent = '';
@@ -1172,7 +1349,7 @@ function renderKPIs() {
   const provisionHacienda = accounts.filter(a => a.kind === 'hacienda').reduce((s, a) => s + (parseFloat(a.balance) > 0 ? parseFloat(a.balance) : 0), 0);
   const proximoIVA = calcularProximoPagoIVA();
   const kpis = [
-    { label: 'Liquidez libre', value: formatMoney(liquidezLibre), valueClass: liquidezLibre > 2000 ? 'green' : liquidezLibre > 0 ? 'amber' : 'red', sub: 'cuentas positivas' },
+    { label: 'Liquidez libre', value: formatMoney(liquidezLibre), valueClass: liquidezLibre > 2000 ? 'green' : liquidezLibre > 0 ? 'amber' : 'red', sub: 'Último saldo anotado: ' + ultimoSaldoAnotado() },
     { label: 'Deuda pólizas', value: formatMoney(deudaPolizas), valueClass: 'red', sub: accounts.filter(a => a.kind === 'poliza').length + ' pólizas' },
     { label: 'Provisión Hacienda', value: formatMoney(provisionHacienda), valueClass: provisionHacienda >= proximoIVA.importe ? 'green' : 'amber', sub: 'próximo: ' + proximoIVA.fechaCorta },
     { label: 'Cuentas activas', value: String(accounts.length), valueClass: 'primary', sub: accounts.filter(a => a.kind === 'operativa').length + ' operativas' }
@@ -1187,16 +1364,17 @@ function renderKPIs() {
   });
 }
 
+const PAGOS_HACIENDA = [
+  { fecha: new Date(2026, 6, 20), importe: 5432, label: '20-jul' },
+  { fecha: new Date(2026, 9, 20), importe: 7627, label: '20-oct' },
+  { fecha: new Date(2027, 0, 30), importe: 7165, label: '30-ene' },
+  { fecha: new Date(2027, 3, 20), importe: 7000, label: '20-abr' },
+  { fecha: new Date(2027, 6, 20), importe: 7000, label: '20-jul-27' },
+  { fecha: new Date(2027, 9, 20), importe: 7000, label: '20-oct-27' },
+];
 function calcularProximoPagoIVA() {
   const hoy = new Date();
-  const fechas = [
-    { fecha: new Date(2026, 6, 20), importe: 5432, label: '20-jul' },
-    { fecha: new Date(2026, 9, 20), importe: 7627, label: '20-oct' },
-    { fecha: new Date(2027, 0, 30), importe: 7165, label: '30-ene' },
-    { fecha: new Date(2027, 3, 20), importe: 7000, label: '20-abr' },
-    { fecha: new Date(2027, 6, 20), importe: 7000, label: '20-jul-27' },
-    { fecha: new Date(2027, 9, 20), importe: 7000, label: '20-oct-27' },
-  ];
+  const fechas = PAGOS_HACIENDA;
   for (const f of fechas) { if (f.fecha >= hoy) return { fecha: f.fecha, fechaCorta: f.label, importe: f.importe }; }
   return { fecha: null, fechaCorta: '—', importe: 0 };
 }
@@ -1206,27 +1384,27 @@ function renderAlerts() {
   container.textContent = '';
   const alerts = [];
   const liquidezLibre = accounts.filter(a => a.kind === 'operativa' || a.kind === 'colchon').reduce((s, a) => s + (parseFloat(a.balance) > 0 ? parseFloat(a.balance) : 0), 0);
-  if (liquidezLibre < 0) alerts.push({ type: 'danger', icon: '🚨', text: 'Sin liquidez libre. Operando con pólizas.' });
-  else if (liquidezLibre < 2000) alerts.push({ type: 'warning', icon: '⚠️', text: 'Liquidez baja: ' + formatMoney(liquidezLibre) + '. Margen recomendado: 2.000€.' });
-  else if (liquidezLibre > 8000) alerts.push({ type: 'success', icon: '✅', text: 'Posición holgada: ' + formatMoney(liquidezLibre) + ' de liquidez libre.' });
+  if (liquidezLibre < 0) alerts.push({ type: 'danger', text: 'Sin liquidez libre. Operando con pólizas.' });
+  else if (liquidezLibre < 2000) alerts.push({ type: 'warning', text: 'Liquidez baja: ' + formatMoney(liquidezLibre) + '. Margen recomendado: 2.000€.' });
+  else if (liquidezLibre > 8000) alerts.push({ type: 'success', text: 'Posición holgada: ' + formatMoney(liquidezLibre) + ' de liquidez libre.' });
   const proximoIVA = calcularProximoPagoIVA();
   const provisionIVA = accounts.filter(a => a.kind === 'hacienda').reduce((s, a) => s + (parseFloat(a.balance) > 0 ? parseFloat(a.balance) : 0), 0);
   if (proximoIVA.fecha) {
     const dias = Math.ceil((proximoIVA.fecha - new Date()) / 86400000);
     if (dias < 60 && provisionIVA < proximoIVA.importe) {
-      alerts.push({ type: 'warning', icon: '📅', text: 'Pago Hacienda en ' + dias + ' días: necesitas ' + formatMoney(proximoIVA.importe) + ', tienes ' + formatMoney(provisionIVA) + '.' });
+      alerts.push({ type: 'warning', text: 'Pago Hacienda en ' + dias + ' días: necesitas ' + formatMoney(proximoIVA.importe) + ', tienes ' + formatMoney(provisionIVA) + '.' });
     }
   }
   accounts.filter(a => a.kind === 'poliza' && a.credit_limit).forEach(p => {
     const dispuesto = Math.abs(parseFloat(p.balance));
     const limit = parseFloat(p.credit_limit);
-    if (dispuesto > limit) alerts.push({ type: 'danger', icon: '🚨', text: p.label + ' EXCEDIDA: ' + formatMoney(dispuesto) + ' > ' + formatMoney(limit) + '.' });
-    else if (dispuesto > limit * 0.95) alerts.push({ type: 'warning', icon: '⚠️', text: p.label + ' al ' + (dispuesto/limit*100).toFixed(0) + '% del límite.' });
+    if (dispuesto > limit) alerts.push({ type: 'danger', text: p.label + ' EXCEDIDA: ' + formatMoney(dispuesto) + ' > ' + formatMoney(limit) + '.' });
+    else if (dispuesto > limit * 0.95) alerts.push({ type: 'warning', text: p.label + ' al ' + (dispuesto/limit*100).toFixed(0) + '% del límite.' });
   });
   alerts.forEach(a => {
     const div = document.createElement('div');
     div.className = 'alert' + (a.type === 'danger' ? ' danger' : a.type === 'success' ? ' success' : '');
-    const iconSpan = document.createElement('span'); iconSpan.textContent = a.icon; div.appendChild(iconSpan);
+    const iconSpan = document.createElement('span'); iconSpan.innerHTML = MFUI.icon(a.type === 'success' ? 'ok' : 'aviso'); div.appendChild(iconSpan);
     const textSpan = document.createElement('span'); textSpan.textContent = a.text; div.appendChild(textSpan);
     container.appendChild(div);
   });
@@ -1374,6 +1552,9 @@ document.addEventListener('keydown', (e) => {
 // TABS
 // ============================================
 function switchTab(tabName) {
+  if (tabName !== 'pendientes') document.body.classList.remove('ui-bulk-open');
+  if (window.MFUI) MFUI.setTitle({ liquidez:'Tesorería', pendientes:'Cobros', pagos:'Pagos', calendario:'Calendario' }[tabName] || 'Tesorería');
+  var ft = document.getElementById('finTitle'); if (ft) ft.textContent = { liquidez:'Tesorería', pendientes:'Cobros', pagos:'Pagos', calendario:'Calendario' }[tabName] || 'Tesorería';
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
   document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + tabName));
   if (tabName === 'calendario') renderCalendar();
@@ -1869,7 +2050,7 @@ async function downloadRemesaXML(){
   const xml = buildRemesaXML(creditor, incluidos, collectionDate, msgId);
   downloadTextFile('remesa_sepa_' + isoDateLocal(new Date()) + '.xml', xml, 'application/xml');
 
-  let okMsg = '✓ Remesa generada (' + incluidos.length + ' adeudos · ' +
+  let okMsg = 'Remesa generada (' + incluidos.length + ' adeudos · ' +
     formatMoney(incluidos.reduce((s,r)=>s+(parseFloat(r.amount)||0),0)) + '). Archivo: ' + xmlEsc(msgId);
   if (ignorados.length) okMsg += '. Se ignoraron ' + ignorados.length + ' cobro(s) sin IBAN (añade el IBAN en la ficha del cliente para incluirlos la próxima vez).';
   issuesEl.innerHTML = '<div class="rem-ok">' + okMsg + '</div>';
@@ -1919,6 +2100,7 @@ async function loadPendingCollections() {
     .select('*', { count: 'exact' }).order('invoice_date', { ascending: false }).order('id'));
   if (error) { showToast(friendlyErrorMessage(error), true); return; }
   pendingCollections = data || [];
+  renderForecast();
 }
 
 function calMonthChange(delta) {
@@ -2491,21 +2673,21 @@ function renderPending() {
     row.appendChild(exp);
     
     const status = document.createElement('span'); status.className = 'pending-type';
-    if (p.status === 'cobrado') { status.textContent = '✓ COBRADO'; status.style.color = 'var(--primary-bright)'; status.style.background = 'color-mix(in srgb, var(--primary) 15%, transparent)'; }
-    else if (p.status === 'incidencia') { status.textContent = '⚠ INCIDENCIA'; status.style.color = 'var(--red-bright)'; status.style.background = 'color-mix(in srgb, var(--red) 15%, transparent)'; }
+    if (p.status === 'cobrado') { status.textContent = 'COBRADO'; status.style.color = 'var(--primary-bright)'; status.style.background = 'color-mix(in srgb, var(--primary) 15%, transparent)'; }
+    else if (p.status === 'incidencia') { status.textContent = 'INCIDENCIA'; status.style.color = 'var(--red-bright)'; status.style.background = 'color-mix(in srgb, var(--red) 15%, transparent)'; }
     else { status.textContent = 'PENDIENTE'; }
     row.appendChild(status);
     
     const actions = document.createElement('div'); actions.className = 'pending-actions';
     if (p.status === 'pendiente') {
-      const cobBtn = document.createElement('button'); cobBtn.className = 'btn-cobrar'; cobBtn.title = 'Marcar cobrado'; cobBtn.textContent = '✓';
+      const cobBtn = document.createElement('button'); cobBtn.className = 'btn-cobrar'; cobBtn.title = 'Marcar cobrado'; cobBtn.setAttribute('aria-label','Marcar cobrado'); cobBtn.innerHTML = MFUI.icon('check');
       cobBtn.onclick = (e) => { e.stopPropagation(); openCollectModal(p); };
       actions.appendChild(cobBtn);
-      const incBtn = document.createElement('button'); incBtn.className = 'btn-incidencia'; incBtn.title = 'Marcar incidencia'; incBtn.textContent = '⚠';
+      const incBtn = document.createElement('button'); incBtn.className = 'btn-incidencia'; incBtn.title = 'Marcar incidencia'; incBtn.setAttribute('aria-label','Marcar incidencia'); incBtn.innerHTML = MFUI.icon('aviso');
       incBtn.onclick = async (e) => { e.stopPropagation(); await markIncidencia(p.id); };
       actions.appendChild(incBtn);
     } else {
-      const undoBtn = document.createElement('button'); undoBtn.title = 'Volver a pendiente'; undoBtn.textContent = '↺';
+      const undoBtn = document.createElement('button'); undoBtn.title = 'Volver a pendiente'; undoBtn.setAttribute('aria-label','Volver a pendiente'); undoBtn.innerHTML = MFUI.icon('deshacer');
       undoBtn.onclick = async (e) => { e.stopPropagation(); await undoStatus(p); };
       actions.appendChild(undoBtn);
     }
@@ -2527,6 +2709,7 @@ function updatePendingSelectionUI() {
   const total = rows.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
   const bar = document.getElementById('pendingBulkBar');
   bar.style.display = rows.length ? 'flex' : 'none';
+  document.body.classList.toggle('ui-bulk-open', rows.length > 0 && document.getElementById('tab-pendientes').classList.contains('active'));
   document.getElementById('bulkCount').textContent = rows.length;
   document.getElementById('bulkWord').textContent = rows.length === 1 ? 'seleccionado' : 'seleccionados';
   document.getElementById('bulkTotal').textContent = formatMoney(total);
@@ -2639,8 +2822,8 @@ async function confirmCollect() {
       else if (hp && hp.ok && !hp.skipped) okHolded++;
     } catch (e) { fallos.push(c.client_name || 'sin cliente'); }
   }
-  if (okHolded) msg += ' · ✓ ' + (okHolded === 1 ? 'pago registrado' : okHolded + ' pagos registrados') + ' en Holded';
-  if (fallos.length) msg += ' · ⚠ Holded no actualizado (' + fallos.slice(0, 3).join(', ') + (fallos.length > 3 ? '…' : '') + '): regístralo allí a mano';
+  if (okHolded) msg += ' · ' + (okHolded === 1 ? 'pago registrado' : okHolded + ' pagos registrados') + ' en Holded';
+  if (fallos.length) msg += ' · Atención: Holded no actualizado (' + fallos.slice(0, 3).join(', ') + (fallos.length > 3 ? '…' : '') + '): regístralo allí a mano';
 
   ids.forEach(id => pendingSelected.delete(id));
   collectIds = [];

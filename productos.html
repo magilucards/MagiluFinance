@@ -186,6 +186,70 @@ tbody tr.inactive td { opacity:0.45; }
   .table-wrap tbody tr[data-id] { padding:8px 12px; }
   .table-wrap tbody tr[data-id] { grid-template-columns:10px 1fr auto auto; grid-template-areas:"dot name name margin" ". code price cost"; gap:2px 10px; }
 }
+
+/* ===================== Nuevo aspecto (ui.css) ===================== */
+#btnNewProduct { display:none; }
+.filters { background:none !important; border:0 !important; padding:0 !important; position:static !important; }
+.filters-inner { max-width:760px !important; margin:0 auto !important; padding:8px 16px 0 !important; display:grid !important; grid-template-columns:minmax(0,1fr); gap:12px !important; }
+.search-box { display:flex !important; align-items:center; gap:10px; background:var(--card) !important; border:0 !important; border-radius:24px !important; padding:0 6px 0 16px !important; height:48px; color:var(--dim); box-shadow:var(--card-shadow); margin:0 !important; min-width:0 !important; }
+.search-box input { flex:1; min-width:0; background:transparent !important; border:0 !important; outline:0 !important; padding:0 !important; min-height:46px; }
+.filter-group { display:flex !important; align-items:center; gap:8px !important; overflow-x:auto; scrollbar-width:none; margin:0 -16px !important; padding:2px 16px 6px !important; flex-wrap:nowrap !important; }
+.filter-group::-webkit-scrollbar { display:none; }
+.filter-label { font-size:13px !important; font-weight:600; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; flex:none; }
+.filter-btn { flex:none; height:44px; padding:0 17px !important; border:0 !important; background:var(--card) !important; color:var(--ink) !important; font:600 15px/1 var(--font) !important; white-space:nowrap; box-shadow:var(--card-shadow); }
+.filter-btn.active { background:var(--cta) !important; color:#fff !important; box-shadow:0 6px 16px var(--cta-glow); }
+.table-wrap { background:none !important; border:0 !important; border-radius:0 !important; overflow:visible !important; }
+.field input, .field select { border-radius:24px !important; }
+.cat-sort { display:flex; align-items:center; gap:10px; }
+.cat-sort select { flex:1; min-width:0; background-color:var(--card); border:0; box-shadow:var(--card-shadow); }
+.main-content { max-width:760px !important; margin:0 auto !important; padding:12px 16px 0 !important; }
+.cat-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+@media (min-width:640px) { .cat-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.cat-card { display:flex; flex-direction:column; align-items:stretch; gap:4px; text-align:left; background:var(--card); border:0; border-radius:24px !important; padding:10px 10px 12px; box-shadow:var(--card-shadow); color:var(--ink); font:inherit; min-width:0; cursor:pointer; }
+.cat-card.inactive { opacity:.62; }
+.cat-img { position:relative; height:92px; border-radius:16px; display:grid; place-items:center; overflow:hidden; background:hsl(var(--h) 72% 90%); color:hsl(var(--h) 60% 26%); font-weight:700; font-size:20px; letter-spacing:-.01em; margin-bottom:4px; }
+:root[data-theme="dark"] .cat-img { background:hsl(var(--h) 38% 22%); color:hsl(var(--h) 80% 86%); }
+.cat-img img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.cat-img .cat-off { position:absolute; left:8px; top:8px; }
+.cat-code { font-size:15px; font-weight:700; overflow-wrap:anywhere; padding:0 4px; }
+.cat-name { font-size:13px; color:var(--dim); line-height:1.3; padding:0 4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:34px; }
+.cat-row { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:2px 4px 0; }
+.cat-row b { font-size:17px; font-weight:700; white-space:nowrap; }
+.cat-sub { font-size:12px; color:var(--dim); padding:0 4px; }
+.cat-stock { align-self:flex-start; margin:4px 4px 0; }
+.margin { font-size:13px !important; font-weight:600 !important; padding:4px 10px !important; border-radius:99px !important; }
+.margin-high { background:var(--upbg) !important; color:var(--up) !important; }
+.margin-mid { background:var(--soft) !important; color:var(--blue) !important; }
+.margin-low { background:var(--badbg) !important; color:var(--bad) !important; }
+.variants-tag { font-size:12px !important; border:0 !important; background:var(--line) !important; color:var(--ink) !important; border-radius:99px !important; padding:3px 9px !important; margin:0 !important; }
+.pager { display:flex; justify-content:center; gap:12px; padding:16px 0 0; border:0 !important; background:none !important; }
+.pager-count { font-size:13px !important; color:var(--dim) !important; }
+.empty-state { grid-column:1 / -1; padding:36px 20px; text-align:center; color:var(--dim); }
+.empty-state-title { font-size:17px !important; font-weight:600; color:var(--ink) !important; }
+.empty-state-sub { font-size:14px !important; }
+/* Ficha del producto: hoja inferior */
+.modal-overlay { align-items:flex-end !important; padding:10px 10px calc(10px + env(safe-area-inset-bottom)) !important; }
+.modal { border-radius:30px !important; padding:20px !important; max-height:calc(100vh - 40px); overflow-y:auto; }
+.modal-header { border:0 !important; margin-bottom:12px !important; padding-bottom:0 !important; }
+.modal-title { font-size:20px !important; font-weight:700 !important; letter-spacing:-.015em; color:var(--ink) !important; }
+.modal-title em { font-style:normal !important; color:inherit !important; font-weight:inherit !important; }
+.modal-subtitle { font-size:13px !important; color:var(--dim) !important; letter-spacing:0 !important; }
+.modal-close { width:44px; height:44px; background:var(--soft) !important; color:var(--ink) !important; border:0 !important; }
+.field label, .variants-section-title, .margin-preview-label { font-size:13px !important; font-weight:600 !important; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; }
+.field input, .field select, .field textarea { width:100%; }
+.margin-preview, .variant-row { background:var(--elev) !important; border:0 !important; border-radius:18px !important; }
+.margin-preview-detail, .variant-name { font-size:13px !important; color:var(--dim) !important; }
+.variant-row { min-height:48px; grid-template-columns:auto 1fr auto auto !important; }
+.variant-code { font-size:14px !important; font-weight:700; color:var(--ink) !important; }
+.variant-cost { font-size:14px !important; }
+.variant-margin { font-size:12px !important; border-radius:99px !important; }
+.variant-edit-ind { display:none; }
+.variants-empty { font-size:14px !important; color:var(--dim) !important; font-style:normal !important; }
+.btn-primary, .btn-secondary, .btn-danger, .btn-add-variant { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 18px !important; border:0 !important; font:600 15px/1.2 var(--font) !important; }
+.btn-primary { background:var(--cta) !important; color:#fff !important; }
+.btn-secondary, .btn-add-variant { background:var(--soft) !important; color:var(--ink) !important; }
+.btn-danger { background:var(--badbg) !important; color:var(--bad) !important; }
+.modal-actions { border:0 !important; flex-wrap:wrap; }
 </style>
 <link rel="stylesheet" href="./ui.css">
 </head>
@@ -200,20 +264,21 @@ tbody tr.inactive td { opacity:0.45; }
   <div class="header-inner">
     <a href="./index.html" class="back-link">← Inicio</a>
     <div>
-      <h1>Prod<em>uctos</em></h1>
+      <h1>Catálogo</h1>
       <div class="subtitle" id="headerStats">— · —</div>
     </div>
     <div data-privacy-slot style="margin-left:auto;display:flex;align-items:center;"></div>
-    <button class="btn-primary" id="btnNewProduct" title="Nuevo producto">+ Nuevo</button>
+    <button class="btn-primary" id="btnNewProduct" title="Nuevo producto" data-ui-proxy>+ Nuevo</button>
   </div>
 </header>
 
 <div class="filters">
   <div class="filters-inner">
-    <div class="search-box">
-      <span style="color:var(--text-faint)">⌕</span>
-      <input type="text" id="searchInput" placeholder="buscar por código o nombre...">
-    </div>
+    <label class="search-box">
+      <span data-ui-icon="buscar"></span>
+      <input type="search" id="searchInput" placeholder="Buscar por código o nombre…" aria-label="Buscar productos">
+    </label>
+    <div class="filter-group" id="famChips" role="group" aria-label="Familia"></div>
     <div class="filter-group">
       <span class="filter-label">Estado</span>
       <button class="filter-btn active" data-filter="status" data-value="active">Activos</button>
@@ -226,28 +291,21 @@ tbody tr.inactive td { opacity:0.45; }
       <button class="filter-btn" data-filter="margin" data-value="high">Alto &gt;70%</button>
       <button class="filter-btn" data-filter="margin" data-value="low">Bajo &lt;50%</button>
     </div>
+    <label class="cat-sort"><span class="filter-label">Ordenar</span>
+      <select id="catSort" aria-label="Ordenar productos">
+        <option value="margin|desc">Margen, de mayor a menor</option><option value="margin|asc">Margen, de menor a mayor</option>
+        <option value="current_price|desc">Precio, de mayor a menor</option><option value="current_price|asc">Precio, de menor a mayor</option>
+        <option value="current_cost|desc">Coste, de mayor a menor</option><option value="code|asc">Código (A-Z)</option><option value="name|asc">Nombre (A-Z)</option>
+      </select></label>
   </div>
 </div>
 
 <main class="main-content">
   <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th style="width:30px;"></th>
-          <th class="sortable" data-sort="code">Código <span class="sort-ind">↕</span></th>
-          <th class="sortable" data-sort="name">Producto <span class="sort-ind">↕</span></th>
-          <th class="num sortable" data-sort="current_price">Precio venta <span class="sort-ind">↕</span></th>
-          <th class="num sortable" data-sort="current_cost">Coste <span class="sort-ind">↕</span></th>
-          <th class="num sortable sorted" data-sort="margin">Margen <span class="sort-ind">↓</span></th>
-          <th class="num">IVA</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-    </table>
+    <div class="cat-grid" id="tbody"></div>
     <div class="pager">
       <span class="pager-count" id="pagerCount">—</span>
-      <span class="pager-count" id="versionTag">v12</span>
+      <span class="pager-count" id="versionTag" hidden></span>
     </div>
   </div>
 </main>
@@ -403,7 +461,7 @@ function marginClass(m){
 function showToast(msg, isError=false){
   const t = $('toast');
   t.className = 'toast' + (isError ? ' error' : '');
-  t.innerHTML = (isError ? '<span class="toast-icon">⚠</span>' : '<span class="toast-icon">✓</span>') + escapeHtml(msg);
+  t.innerHTML = escapeHtml(msg);
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2800);
 }
@@ -426,7 +484,9 @@ async function loadProducts(){
     p._variants = allProducts.filter(v => v.parent_code === p.code);
   });
   updateHeaderStats();
+  $('famChips').innerHTML = '';
   applyFilters();
+  if (!stockRef) loadStock();
 }
 
 function updateHeaderStats(){
@@ -436,7 +496,7 @@ function updateHeaderStats(){
   // margen medio ponderado simple de los activos con margen válido
   const withMargin = parentProducts.filter(p => p.is_active && p._margin !== null);
   const avg = withMargin.length ? (withMargin.reduce((s,p)=>s+p._margin,0) / withMargin.length) : 0;
-  $('headerStats').textContent = `${total} productos · ${totalAll} con variantes · margen medio ${avg.toFixed(1)}% · v12`;
+  $('headerStats').textContent = `${total} productos · ${totalAll} con variantes · margen medio ${avg.toFixed(1).replace('.',',')} %`;
 }
 
 function applyFilters(){
@@ -465,33 +525,58 @@ function applyFilters(){
   renderTable();
 }
 
+// Familia = prefijo del código (MGE-STD → MGE). Solo para agrupar a la vista y dar color.
+let famSel = 'all', stockRef = null;
+function famOf(p){ return String(p.code||'').split(/[-\s]/)[0].toUpperCase() || 'OTROS'; }
+function famHue(f){ let h = 0; for (const ch of f) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+function renderFamChips(){
+  const fams = [...new Set(parentProducts.map(famOf))].sort();
+  if (famSel !== 'all' && !fams.includes(famSel)) famSel = 'all';
+  $('famChips').innerHTML = '<span class="filter-label">Familia</span>' + ['all', ...fams].map(f =>
+    `<button type="button" class="filter-btn${famSel===f?' active':''}" data-fam="${escapeHtml(f)}" aria-pressed="${famSel===f}">${f==='all'?'Todas':escapeHtml(f)}</button>`).join('');
+  $('famChips').querySelectorAll('[data-fam]').forEach(b => b.addEventListener('click', () => { famSel = b.dataset.fam; renderFamChips(); renderTable(); }));
+}
+// Stock en la calle por referencia: el mismo dato que enseña el Análisis (dashboard_resumen)
+async function loadStock(){
+  try {
+    const d = new Date(), { data, error } = await sb.rpc('dashboard_resumen', { p_mes: d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-01' });
+    if (error || !data || !data.calle) return;
+    stockRef = new Map((data.calle.por_ref || []).map(r => [r.ref, +r.uds || 0]));
+    renderTable();
+  } catch (e) { console.warn('stock', e); }
+}
 function renderTable(){
   const tbody = $('tbody');
-  if (filteredProducts.length === 0){
-    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-state-title">No hay productos que coincidan</div><div class="empty-state-sub">prueba a quitar filtros o limpiar la búsqueda</div></div></td></tr>`;
+  if (!$('famChips').children.length) renderFamChips();
+  const list = famSel === 'all' ? filteredProducts : filteredProducts.filter(p => famOf(p) === famSel);
+  if (list.length === 0){
+    tbody.innerHTML = `<div class="empty-state"><div class="empty-state-title">No hay productos que coincidan</div><div class="empty-state-sub">prueba a quitar filtros o limpiar la búsqueda</div></div>`;
     $('pagerCount').textContent = 'sin resultados';
     return;
   }
-  tbody.innerHTML = filteredProducts.map(p => {
+  tbody.innerHTML = list.map(p => {
     const m = p._margin;
     const nVar = p._variants.length;
     const variantsTag = nVar > 1 ? `<span class="variants-tag">${nVar} variantes</span>` : '';
-    const marginCell = m === null
-      ? '<span class="cost">—</span>'
-      : `<span class="margin ${marginClass(m)}">${m.toFixed(1).replace('.',',')}%</span>`;
+    const marginCell = m === null ? '' : `<span class="margin ${marginClass(m)}">${m.toFixed(1).replace('.',',')}%</span>`;
+    const fam = famOf(p);
+    const img = p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="" loading="lazy">` : escapeHtml(fam);
+    let uds = stockRef ? (stockRef.get(p.code) || 0) : null;
+    if (stockRef) p._variants.forEach(v => { uds += stockRef.get(v.code) || 0; });
+    const stock = uds == null ? '' : `<span class="ui-tag ${uds>0?'up':'neutral'} cat-stock">${uds>0 ? MFUI.int(uds) + ' uds en la calle' : 'Sin stock en la calle'}</span>`;
     return `
-      <tr class="${p.is_active?'':'inactive'}" data-id="${p.id}">
-        <td><span class="dot ${p.is_active?'dot-active':'dot-inactive'}"></span></td>
-        <td class="code">${escapeHtml(p.code)}</td>
-        <td><span class="pname">${escapeHtml(p.name)}</span>${variantsTag}</td>
-        <td class="num price">${fmtPrice(p.current_price)}</td>
-        <td class="num cost">${fmtCost(p.current_cost)}</td>
-        <td class="num">${marginCell}</td>
-        <td class="num vat">${p.vat_rate}%</td>
-      </tr>`;
+      <button type="button" data-ui-square class="cat-card ${p.is_active?'':'inactive'}" data-id="${p.id}">
+        <span class="cat-img" style="--h:${famHue(fam)}">${img}${p.is_active?'':'<span class="ui-tag neutral cat-off">Inactivo</span>'}</span>
+        <span class="cat-code">${escapeHtml(p.code)}</span>
+        <span class="cat-name">${escapeHtml(p.name)}</span>
+        <span class="cat-row"><b>${fmtPrice(p.current_price)}</b>${marginCell}</span>
+        <span class="cat-sub">Coste ${fmtCost(p.current_cost)} · IVA ${p.vat_rate}%</span>
+        ${variantsTag ? `<span class="cat-sub">${variantsTag}</span>` : ''}
+        ${stock}
+      </button>`;
   }).join('');
-  tbody.querySelectorAll('tr[data-id]').forEach(tr => tr.addEventListener('click', () => openModal(tr.dataset.id)));
-  $('pagerCount').textContent = `${filteredProducts.length} producto${filteredProducts.length!==1?'s':''}`;
+  tbody.querySelectorAll('[data-id]').forEach(tr => tr.addEventListener('click', () => openModal(tr.dataset.id)));
+  $('pagerCount').textContent = `${list.length} producto${list.length!==1?'s':''}`;
 }
 
 function updateMarginPreview(){
@@ -656,7 +741,7 @@ async function deleteProduct(){
   const name = p ? (p.name || p.code) : 'este producto';
   const variants = p ? allProducts.filter(v => v.parent_code === p.code) : [];
   let msg = `¿Eliminar "${name}"?\n\nEsta acción no se puede deshacer.`;
-  if (variants.length > 0) msg += `\n\n⚠ Este producto tiene ${variants.length} variantes que quedarán huérfanas.`;
+  if (variants.length > 0) msg += `\n\nAtención: este producto tiene ${variants.length} variantes que quedarán huérfanas.`;
   if (!confirm(msg)) return;
   const { error } = await sb.from('products').delete().eq('id', currentEditId);
   if (error){ showToast('Error eliminando: '+error.message, true); console.error(error); return; }
@@ -691,6 +776,8 @@ function bindEvents(){
       applyFilters();
     });
   });
+  document.querySelectorAll('[data-ui-icon]').forEach(e => { e.outerHTML = MFUI.icon(e.getAttribute('data-ui-icon')); });
+  $('catSort').addEventListener('change', e => { const v = e.target.value.split('|'); state.sortBy = v[0]; state.sortDir = v[1]; applyFilters(); });
   $('btnNewProduct').addEventListener('click', openNewModal);
   $('btnAddVariant').addEventListener('click', () => {
     const pc = $('btnAddVariant').dataset.parentCode;
