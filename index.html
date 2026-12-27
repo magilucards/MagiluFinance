@@ -41,6 +41,15 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 .home-rows { display: flex; flex-direction: column; gap: 8px; }
 .home-rows .ui-li { border-radius: 32px; border: 0; }
 .home-foot { margin: 2px 4px 0; text-align: center; }
+.home-colab { display: block; text-decoration: none; color: var(--ink); }
+.colab-rows { margin-top: 12px; display: grid; }
+.colab-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.colab-rows > div span:first-child { color: var(--dim); min-width: 0; }
+.colab-rows > div span:last-child { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.colab-rows > div.tot { font-size: 17px; }
+.colab-rows > div.tot span:first-child { color: var(--ink); font-weight: 600; }
+.colab-rows > div.tot span:last-child { font-weight: 700; }
+.colab-more { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--blue); font-weight: 600; font-size: 15px; }
 main#home { max-width: 760px; margin: 0 auto; }
 </style>
 <link rel="stylesheet" href="./ui.css">
@@ -70,6 +79,13 @@ main#home { max-width: 760px; margin: 0 auto; }
     <a class="ui-card home-tile" href="./tesoreria.html#cobros"><span class="ui-ic amber" data-ui-icon="dinero"></span><span><span class="ui-d">Cobros pend.</span><span class="ui-b" id="tileCobros">—</span></span></a>
     <a class="ui-card home-tile" href="./productos.html" id="cardStock"><span class="ui-ic" data-ui-icon="caja"></span><span><span class="ui-d">Stock en calle</span><span class="ui-b"><span id="stockN">—</span> uds</span></span></a>
   </div>
+
+  <a class="ui-card pad home-colab" id="cardColab" href="./colaboradores.html" style="display:none" aria-label="Recaudado por tu colaborador: ver detalle">
+    <div class="home-row"><span id="colabTitle">Recaudado</span><span id="colabTotal"></span></div>
+    <div class="ui-d" id="colabSub" style="margin-top:4px"></div>
+    <div class="colab-rows" id="colabRows"></div>
+    <div class="colab-more"><span>Ver facturas y detalle</span><span class="ui-chev" data-ui-icon="chev"></span></div>
+  </a>
 
     <h2 class="ui-h2">Para hoy</h2>
 
@@ -162,10 +178,48 @@ async function fetchAll(make, pageSize = 1000) {
   return rows;
 }
 
+// Recaudado por el colaborador este mes y cómo se reparte. Mismos datos y mismo cálculo que la pantalla
+// Colaboradores: facturas con fecha de este mes que cuentan para él; % e IRPF guardados (o los últimos; si no, 30 %).
+async function loadColab(mes) {
+  const card = $('cardColab');
+  try {
+    const { data, error } = await sb.rpc('colab_panel', { p_colab: null });
+    if (error || !data || !data.colab || !(data.colabs || []).length) { card.style.display = 'none'; return; }
+    const num = v => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
+    const k = mes.getFullYear() + '-' + String(mes.getMonth() + 1).padStart(2, '0');
+    const nombre = ((data.colabs || []).find(c => c.id === data.colab) || {}).nombre || 'tu colaborador';
+    const vs = (data.ventas || []).filter(v => v.cuenta && v.status === 'facturado' && (v.invoice_date || '').slice(0, 7) === k);
+    const base = vs.reduce((s, v) => s + num(v.base), 0), total = vs.reduce((s, v) => s + num(v.total), 0), coste = vs.reduce((s, v) => s + num(v.coste), 0);
+    const pagos = data.pagos || [];
+    const g = pagos.find(p => p.mes === k + '-01') || null;
+    const last = pagos.slice().reverse().find(p => p.mes <= k + '-01') || pagos.slice(-1)[0];
+    const pct = g ? num(g.pct) : (last ? num(last.pct) : 30);
+    const irpf = g ? num(g.irpf_pct) : (last ? num(last.irpf_pct) : (data.irpf_plan != null ? num(data.irpf_plan) : 30));
+    const pago = base * pct / 100, irpfTu = pago * irpf / 100, queda = base - coste - pago - irpfTu;
+    const pc = v => String(Math.round(v * 10) / 10).replace('.', ',') + ' %';
+    $('colabTitle').textContent = 'Recaudado por ' + nombre;
+    $('colabTotal').textContent = fmtMoney2(total);
+    $('colabSub').textContent = MESES[mes.getMonth()] + ' · ' + plural(vs.length, 'factura', 'facturas') + ' · IVA incluido' + (g ? '' : ' · % sin fijar: calculado al ' + pc(pct));
+    const rows = [
+      ['Para ' + nombre + ' (' + pc(pct) + ' de la base)', pago],
+      ['IVA y recargo (para Hacienda)', total - base],
+      ['Coste de las tarjetas vendidas', coste],
+      ['IRPF que pagas tú por su parte (' + pc(irpf) + ')', irpfTu],
+      ['Te queda a ti', queda, 'tot']
+    ];
+    const box = $('colabRows'); box.textContent = '';
+    rows.forEach(r => { const d = document.createElement('div'); if (r[2]) d.className = r[2];
+      const a = document.createElement('span'); a.textContent = r[0]; const b = document.createElement('span'); b.textContent = fmtMoney2(r[1]);
+      d.appendChild(a); d.appendChild(b); box.appendChild(d); });
+    card.style.display = 'block';
+  } catch (e) { console.error(e); card.style.display = 'none'; }
+}
+
 async function loadMetrics() {
   const hoy = new Date();
   const mes = new Date(hoy.getFullYear(), hoy.getMonth(), 1), ant = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
   $('heroLabel').textContent = 'Beneficio de ' + MESES[mes.getMonth()];
+  loadColab(mes);
 
   // Beneficio del mes y stock en la calle: los mismos datos que el Análisis (dashboard_resumen)
   try {

@@ -291,6 +291,10 @@ function render(){
   const r = calc(base, coste, pct, irpfPct);
   const rows = $('calcRows'); rows.textContent = '';
   const add = (l, v, cls) => { const x = el('div', 'row' + (cls ? ' ' + cls : '')); x.appendChild(el('span', 'l', l)); x.appendChild(el('span', 'v', v)); rows.appendChild(x); };
+  const totalIva = vs.reduce((s, v) => s + n(v.total), 0);
+  add('Recaudado (IVA incluido)', money(totalIva));
+  add('IVA y recargo (para Hacienda)', money(totalIva - base));
+  add('Base (sin IVA)', money(base));
   add('Le pagas a ' + nombre + ' (' + pctTxt(pct) + ')', money(r.pago), 'hl');
   add('IRPF que pagas tú por ese pago (' + pctTxt(irpfPct) + ')', money(r.irpfTu), 'neg');
   add('Coste real para ti', money(r.costeTotal) + ' · ' + pctTxt(r.efectivo) + ' de la base', 'total');
