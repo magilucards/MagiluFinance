@@ -12,6 +12,7 @@
   /* Paleta clara: fondo azul muy suave, tarjetas blancas con borde de luz, azul vivo y tinta casi negra */
   --bg: #e8eef8; --bg-grad: linear-gradient(180deg, #eef3fb 0%, #e3ebf7 55%, #dfe8f6 100%);
   --card: #fff; --ink: #0c1424; --dim: #47566e; --line: #e1e8f2;
+  --zebra: #edf3fd;
   --blue: #1558d0; --soft: #e2ecfc; --up: #12733f; --upbg: #d9f4e2; --warn: #8a4b00; --warnbg: #fdefd8;
   --glass: rgb(255 255 255/.62); --rim: rgb(255 255 255/.95); --edge: rgb(40 80 150/.14);
   --cta: linear-gradient(180deg, #2a70ea 0%, #1f5fd6 100%); --cta-solid: #2468e0; --cta-glow: rgb(36 104 224/.34);
@@ -52,6 +53,7 @@
   color-scheme: dark;
   --bg: #060f1c; --bg-grad: linear-gradient(180deg, #081425 0%, #060f1c 100%);
   --card: #0f1c2f; --ink: #eef4fb; --dim: #a2b4ca; --line: #20304a;
+  --zebra: #11223c;
   --blue: #7db0ff; --soft: #162a48; --up: #74e3c8; --upbg: #0d3533; --warn: #ffc27a; --warnbg: #3a2710;
   --glass: rgb(52 72 104/.62); --rim: rgb(255 255 255/.34); --edge: rgb(255 255 255/.14);
   --cta: linear-gradient(180deg, #2a70ea 0%, #1f5fd6 100%); --cta-solid: #2468e0; --cta-glow: rgb(36 104 224/.4);

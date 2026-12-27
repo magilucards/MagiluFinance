@@ -55,6 +55,9 @@ html.ui-dep-only .op-links { display:none; }
 #depList { overflow:hidden; }
 .dep-card { display:flex; align-items:center; gap:12px; padding:13px 16px; cursor:pointer; min-height:64px; }
 .dep-card + .dep-card { border-top:1px solid var(--line); }
+/* Lista a dos tonos: una fila blanca y la siguiente azul muy claro */
+.dep-card:nth-child(even) { background:var(--zebra); }
+.dep-card:nth-child(even) .ui-tag.neutral, .dep-card:nth-child(even) .ui-tag.blue { background:var(--card); }
 .dep-card:active { background:var(--soft); }
 .dep-main { flex:1; min-width:0; }
 .dep-client { font-size:16px; font-weight:600; line-height:1.25; color:var(--ink); }
