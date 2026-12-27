@@ -58,7 +58,7 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
 .day-nav-center { text-align:center; }
 .day-nav-date { font-family:var(--font); font-size:20px; font-weight:500; }
 .day-nav-meta { font-family:var(--font); font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.08em; margin-top:2px; }
-.day-nav-input { background:transparent; border:none; color:var(--text); font-family:inherit; font-size:inherit; text-align:center; cursor:pointer; }
+.day-nav-input { width:170px !important; margin:4px auto 0;  background:transparent; border:none; color:var(--text); font-family:inherit; font-size:inherit; text-align:center; cursor:pointer; }
 
 /* Cards de A/B */
 .resumen-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px; }
@@ -230,7 +230,7 @@ a.tienda-row:active{ transform:scale(0.997); }
     <div class="day-nav-center">
       <div class="day-nav-date" id="dayDateLabel">—</div>
       <div class="day-nav-meta" id="dayMeta">—</div>
-      <input type="date" id="dayDatePicker" class="day-nav-input" style="margin-top:4px;font-size:11px;">
+      <input type="date" id="dayDatePicker" class="day-nav-input" aria-label="Ir a un día">
     </div>
     <button class="day-nav-btn" id="btnDayNext" aria-label="Día siguiente"><svg class="ui-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>

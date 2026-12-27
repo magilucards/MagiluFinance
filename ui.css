@@ -439,3 +439,10 @@ body.ui-sheet-open .ui-nav, body.ui-modal-open .ui-nav { transform: translateY(1
 .ui-kit table th { font-size: 12px !important; color: var(--dim) !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; }
 .ui-kit table td { font-size: 14px !important; border-color: var(--line) !important; }
 .ui-kit input[type="range"] { accent-color: var(--cta-solid); min-height: 44px; }
+
+/* ------------------------------------------------------------------ campos que no se salen de su hueco (Safari de iPhone da ancho propio a las fechas) */
+input, select, textarea { box-sizing: border-box; max-width: 100%; min-width: 0; }
+input[type="date"], input[type="month"], input[type="time"], input[type="datetime-local"] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; text-align: left;
+}
+input[type="date"]::-webkit-date-and-time-value, input[type="month"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; min-height: 1.3em; }

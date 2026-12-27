@@ -445,6 +445,7 @@ html.ui-dep-only .fin-links { display:none; }
 .movement-amount, .pending-amount { font-weight:700 !important; font-size:16px !important; color:var(--ink) !important; }
 .movement-amount.positive { color:var(--up) !important; } .movement-amount.negative { color:var(--bad) !important; }
 .pending-actions { display:flex; gap:6px; }
+@media (max-width:350px) { .pending-row { padding:12px 10px !important; grid-template-columns:64px minmax(0,1fr) auto !important; gap:8px !important; } .pending-row > * { min-width:0; } .pending-row .pending-actions { grid-column:1 / -1; justify-content:flex-end; } }
 .pending-actions button { width:44px; height:44px; padding:0 !important; border:0 !important; background:var(--soft) !important; color:var(--ink) !important; display:inline-grid; place-items:center; }
 .pending-actions .btn-cobrar { background:var(--upbg) !important; color:var(--up) !important; }
 .pending-actions .btn-incidencia { background:var(--warnbg) !important; color:var(--warn) !important; }
