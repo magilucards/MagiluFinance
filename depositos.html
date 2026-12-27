@@ -12,9 +12,8 @@ var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-sc
 h.setAttribute('data-theme',d?'dark':'light');h.style.colorScheme=d?'dark':'light';
 var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#eef3fb'})();
 </script>
-<script src="./lab/lab.js"></script>
 <title>Depósitos · Magilu Finance</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://bgrsjftxwuduvlglfpky.supabase.co wss://bgrsjftxwuduvlglfpky.supabase.co; base-uri 'self'; form-action 'self';">
 <script src="./privacy.js"></script>
 <script src="./localbackup.js"></script>
 <style>
@@ -661,8 +660,7 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
 <div id="toast" class="toast"></div>
 
 <!-- LAB: sin Supabase. Backend de demostración en el navegador -->
-<script src="./lab/demo-data.js"></script>
-<script src="./lab/demo-backend.js"></script>
+<script src="./vendor/supabase-js-2.100.1.js"></script>
 <!-- Modo sin cobertura: copia local, cola de cambios y sincronización -->
 <!-- Espacios (TOMÁS / JP): selector, franja y cabecera x-mf-space -->
 <script src="./space.js"></script>
@@ -682,16 +680,16 @@ const LOGO_MAGILU = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwCAIAA
 const EMISOR = {
   nombre: 'MAGILU',
   tagline: 'Tarjetas de felicitación',
-  persona: 'Equipo Magilu (demo)',
-  tel: '600 000 000',
-  email: 'hola@magilu.demo',
-  web: 'magilu.demo'
+  persona: 'Tomás Santofímia',
+  tel: '640 809 421',
+  email: 'info@magilucards.com',
+  web: 'magilucards.com'
 };
 
 // === Pie de privacidad de los PDF firmados ===
 // El NIF NO va en el código (el repositorio es público): se lee de settings.company_cif.
-const PRIVACIDAD_RESPONSABLE = 'Magilu Demo S.L.';
-const PRIVACIDAD_EMAIL = 'privacidad@magilu.demo';
+const PRIVACIDAD_RESPONSABLE = 'Tomás Santofímia Gómez';
+const PRIVACIDAD_EMAIL = 'santofimiagroup@gmail.com';
 let emisorNif = null;   // settings.company_cif
 
 async function loadEmisorNif(){
@@ -2207,7 +2205,7 @@ function generatePDF(tipo){
 }
 
 // Texto del correo al compartir (Gmail, Mail, WhatsApp…). Sin enlace a la app.
-const FIRMA_EMAIL = '\n\nMuchas gracias.\nUn saludo.\nEl equipo de Magilu (demo).';
+const FIRMA_EMAIL = '\n\nMuchas gracias.\nUn saludo.\nEl equipo de Santofímia Group.';
 const SHARE_TEXT = {
   entrega: 'Estimado cliente,\n\nEn este correo adjuntamos la copia del depósito correspondiente a la nueva cantidad de productos Magilu que dejamos en tienda.' + FIRMA_EMAIL,
   liquidacion: 'Estimado cliente,\n\nEn este correo adjuntamos la copia de la liquidación del depósito de productos Magilu.' + FIRMA_EMAIL
@@ -2869,10 +2867,11 @@ function openVisitNote(){
 function openAddStock(){
   if (!editing) return;
   if (($('statusDisplay').value || 'abierto') !== 'abierto'){ showToast('Este depósito ya está recontado: las tarjetas nuevas van en el siguiente depósito', true); return; }
+  // El servidor no deja cambiar lo entregado de un depósito con la entrega firmada (protege lo que firmó el cliente)
+  if (lockState().entrega){ showToast('La entrega está firmada: para añadir tarjetas anula antes esa firma (abajo, en «Firmas») y vuelve a firmar, o apúntalo como nota de visita', true); return; }
   const rows = lines.filter(l=>l.id).map(l=>({ product_id:l.product_id, code:l.product_code, name:l.product_name, hay:parseFloat(l.qty_delivered)||0, price:parseFloat(l.unit_price)||0, qty:0 }));
   const el = MFUI.sheet('Añadir tarjetas', `<div class="add-sheet"><h2>Añadir tarjetas</h2>
     <p>Suma tarjetas a este depósito sin hacer recuento (un paquete enviado, una reposición rápida).</p>
-    ${lockState().entrega ? '<div class="add-warn">La entrega está firmada: el PDF firmado sigue mostrando lo que firmó el cliente. Lo que añadas queda en el historial y entra en el recuento.</div>' : ''}
     <div class="add-list" id="asList"></div>
     <label>Otro producto<input type="search" id="asSearch" placeholder="código o nombre" autocomplete="off"></label>
     <div class="add-found" id="asFound"></div>

@@ -7,7 +7,7 @@
 //  · Resto (iconos, librerías, estilos): primero la copia guardada.
 //  · Supabase: nunca se guarda aquí (los datos sin conexión los gestiona offline.js).
 
-const CACHE_NAME = 'magilu-finance-v55';  // ← subir este número en cada despliegue importante
+const CACHE_NAME = 'magilu-finance-v60';  // ← subir este número en cada despliegue importante
 const PRECACHE = [
   './',
   './index.html',
@@ -26,11 +26,6 @@ const PRECACHE = [
   './space.js',
   './ui.css',
   './ui.js',
-  // LAB: backend de demostración (no existe en la app oficial)
-  './lab/lab.js',
-  './lab/demo-data.js',
-  './lab/demo-backend.js',
-  './lab/manifest.json',
   './vendor/supabase-js-2.100.1.js',
   './vendor/jspdf-2.5.1.umd.min.js',
   './vendor/jspdf-autotable-3.8.2.min.js',

@@ -34,8 +34,11 @@
   var MIRROR = {
     deposits: 'id', deposit_lines: 'id', clients: 'id', products: 'id',
     client_locations: 'id', deposit_signatures: 'id', pending_collections: 'id', settings: 'user_id',
-    debts: 'id', fixed_expenses: 'id', editable_data: 'id'
+    debts: 'id', fixed_expenses: 'id', editable_data: 'id',
+    deposit_events: 'id'    // visitas y reposiciones (historial de la tienda)
   };
+  // Tablas que pueden no existir todavía en el servidor: su ausencia no rompe la copia
+  var OPTIONAL = { deposit_events: 1 };
   var VIEWS = { v_deposit_totals: true };
   // En los depósitos de otro (rol Depósitos) el servidor no deja leer los costes: se piden las demás columnas
   var NO_COST_COLS = {
@@ -44,7 +47,7 @@
   };
   function mirrorCols(t) { return (SPACE && !SPACE.propio && SPACE.rol === 'depositos' && NO_COST_COLS[t]) || '*'; }
   // Tablas que Depósitos puede escribir sin conexión
-  var WRITE_TABLES = { deposits: 1, deposit_lines: 1, pending_collections: 1, settings: 1 };
+  var WRITE_TABLES = { deposits: 1, deposit_lines: 1, pending_collections: 1, settings: 1, deposit_events: 1 };
   // Funciones del servidor que se pueden dejar en cola (no cambian nada si se repiten)
   var QUEUE_RPC = { recalc_daily_record: 1 };
 
@@ -599,7 +602,10 @@
       if (!s || !s.data || !s.data.session) throw new Error('sin sesión');
       var names = Object.keys(MIRROR), got = {};
       return names.reduce(function (p, n) {
-        return p.then(function () { return fetchTable(n).then(function (rows) { got[n] = rows; }); });
+        return p.then(function () { return fetchTable(n).then(function (rows) { got[n] = rows; }, function (e) {
+          if (OPTIONAL[n] && !NET_RE.test(String((e && e.message) || ''))) { got[n] = []; return; }
+          throw e;
+        }); });
       }, Promise.resolve()).then(function () {
         if (outboxN > 0) return;                           // se guardó algo mientras tanto: no pisarlo
         names.forEach(function (n) { M.tables[n] = got[n]; });
