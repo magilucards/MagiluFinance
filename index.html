@@ -41,15 +41,26 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 .home-rows { display: flex; flex-direction: column; gap: 8px; }
 .home-rows .ui-li { border-radius: 32px; border: 0; }
 .home-foot { margin: 2px 4px 0; text-align: center; }
-.home-colab { display: block; text-decoration: none; color: var(--ink); }
-.colab-rows { margin-top: 12px; display: grid; }
-.colab-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
-.colab-rows > div span:first-child { color: var(--dim); min-width: 0; }
-.colab-rows > div span:last-child { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.colab-rows > div.tot { font-size: 17px; }
-.colab-rows > div.tot span:first-child { color: var(--ink); font-weight: 600; }
-.colab-rows > div.tot span:last-child { font-weight: 700; }
-.colab-more { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--blue); font-weight: 600; font-size: 15px; }
+.home-colab { position: relative; display: block; overflow: hidden; padding: 18px 20px 14px; text-decoration: none; color: var(--ink); }
+.home-colab > svg { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 120px; opacity: .9; }
+.home-colab > *:not(svg) { position: relative; }
+.home-colab .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 28px; }
+.home-colab .top .ui-d { font-size: 16px; color: var(--ink); }
+.home-colab .ui-tag:empty { display: none; }
+.home-colab .big { margin-top: 2px; font-size: clamp(30px, 10vw, 40px); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; white-space: nowrap; }
+.home-colab .sub { margin-top: 2px; font-size: 13px; }
+.colab-bar { display: flex; gap: 3px; height: 14px; margin-top: 18px; }
+.colab-bar i { display: block; min-width: 6px; border-radius: 99px; transition: flex-grow .6s ease; }
+.colab-leg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; margin-top: 14px; }
+.colab-leg > div { display: grid; grid-template-columns: 10px minmax(0, 1fr); column-gap: 8px; align-items: center; }
+.colab-leg i { width: 10px; height: 10px; border-radius: 50%; }
+.colab-leg .l { font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.colab-leg .v { grid-column: 2; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.colab-leg > div.me .v { color: var(--up); }
+.c-me { background: var(--up); } .c-jp { background: var(--blue); } .c-iva { background: #e8a23a; } .c-cost { background: var(--ic-violet); } .c-irpf { background: var(--bad); }
+.colab-pay { margin-top: 14px; padding: 10px 12px; border-radius: 16px; background: var(--soft); font-size: 13.5px; line-height: 1.4; color: var(--ink); }
+.colab-pay b { font-weight: 700; white-space: nowrap; }
+.colab-more { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; color: var(--blue); font-weight: 600; font-size: 15px; }
 main#home { max-width: 760px; margin: 0 auto; }
 </style>
 <link rel="stylesheet" href="./ui.css">
@@ -80,10 +91,17 @@ main#home { max-width: 760px; margin: 0 auto; }
     <a class="ui-card home-tile" href="./productos.html" id="cardStock"><span class="ui-ic" data-ui-icon="caja"></span><span><span class="ui-d">Stock en calle</span><span class="ui-b"><span id="stockN">—</span> uds</span></span></a>
   </div>
 
-  <a class="ui-card pad home-colab" id="cardColab" href="./colaboradores.html" style="display:none" aria-label="Recaudado por tu colaborador: ver detalle">
-    <div class="home-row"><span id="colabTitle">Recaudado</span><span id="colabTotal"></span></div>
-    <div class="ui-d" id="colabSub" style="margin-top:4px"></div>
-    <div class="colab-rows" id="colabRows"></div>
+  <a class="ui-card home-colab" id="cardColab" href="./colaboradores.html" style="display:none" aria-label="Recaudado por tu colaborador: ver detalle">
+    <svg viewBox="0 0 390 120" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="cw" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="var(--ic-violet-bg)"></stop><stop offset="1" stop-color="var(--soft)"></stop></linearGradient></defs>
+      <path d="M0 0 H390 V70 C340 96 300 60 250 78 S160 112 110 88 S40 76 0 100Z" fill="url(#cw)"></path>
+    </svg>
+    <div class="top"><span class="ui-d" id="colabTitle">Recaudado</span><span class="ui-tag blue" id="colabTag"></span></div>
+    <div class="big" id="colabTotal">—</div>
+    <div class="ui-d sub" id="colabSub"></div>
+    <div class="colab-bar" id="colabBar" aria-hidden="true"></div>
+    <div class="colab-leg" id="colabRows"></div>
+    <div class="colab-pay" id="colabPay" style="display:none"></div>
     <div class="colab-more"><span>Ver facturas y detalle</span><span class="ui-chev" data-ui-icon="chev"></span></div>
   </a>
 
@@ -180,6 +198,7 @@ async function fetchAll(make, pageSize = 1000) {
 
 // Recaudado por el colaborador este mes y cómo se reparte. Mismos datos y mismo cálculo que la pantalla
 // Colaboradores: facturas con fecha de este mes que cuentan para él; % e IRPF guardados (o los últimos; si no, 30 %).
+const COLAB_IVA = 21, COLAB_RET = 7;   // factura del colaborador autónomo (desde 2027): IVA y retención de IRPF
 async function loadColab(mes) {
   const card = $('cardColab');
   try {
@@ -201,19 +220,35 @@ async function loadColab(mes) {
     const pago = base * pct / 100, irpfTu = pago * irpf / 100, queda = base - coste - pago - irpfTu;
     const pc = v => String(Math.round(v * 10) / 10).replace('.', ',') + ' %';
     $('colabTitle').textContent = 'Recaudado por ' + nombre;
+    $('colabTag').textContent = plural(vs.length, 'factura', 'facturas');
     $('colabTotal').textContent = fmtMoney2(total);
-    $('colabSub').textContent = MESES[mes.getMonth()] + ' · ' + plural(vs.length, 'factura', 'facturas') + ' · IVA incluido' + (g ? '' : ' · % sin fijar: calculado al ' + pc(pct));
-    const rows = [
-      ['Para ' + nombre + ' (' + pc(pct) + ' de la base)', pago],
-      ['IVA y recargo (para Hacienda)', total - base],
-      ['Coste de las tarjetas vendidas', coste],
-      irpf > 0 ? ['IRPF que pagas tú por su parte (' + pc(irpf) + ')', irpfTu] : null,
-      ['Te queda a ti', queda, 'tot']
-    ];
-    const box = $('colabRows'); box.textContent = '';
-    rows.filter(Boolean).forEach(r => { const d = document.createElement('div'); if (r[2]) d.className = r[2];
-      const a = document.createElement('span'); a.textContent = r[0]; const b = document.createElement('span'); b.textContent = fmtMoney2(r[1]);
-      d.appendChild(a); d.appendChild(b); box.appendChild(d); });
+    $('colabSub').textContent = MESES[mes.getMonth()] + ' · IVA incluido' + (g ? '' : ' · % sin fijar: calculado al ' + pc(pct));
+    const parts = [
+      ['me', 'Te queda a ti', queda],
+      ['jp', 'Para ' + nombre + ' · ' + pc(pct), pago],
+      ['iva', 'IVA y recargo', total - base],
+      ['cost', 'Coste tarjetas', coste],
+      irpf > 0 ? ['irpf', 'Tu IRPF por su parte', irpfTu] : null
+    ].filter(Boolean);
+    const bar = $('colabBar'), box = $('colabRows'); bar.textContent = ''; box.textContent = '';
+    parts.forEach(r => {
+      if (r[2] > 0 && !window.MF_PRIVACY) { const seg = document.createElement('i'); seg.className = 'c-' + r[0]; seg.style.flex = (Math.round(r[2] * 100) || 1) + ' 0 0'; bar.appendChild(seg); }
+      const d = document.createElement('div'); if (r[0] === 'me') d.className = 'me';
+      const dot = document.createElement('i'); dot.className = 'c-' + r[0];
+      const l = document.createElement('span'); l.className = 'l'; l.textContent = r[1];
+      const v = document.createElement('span'); v.className = 'v'; v.textContent = fmtMoney2(r[2]);
+      d.appendChild(dot); d.appendChild(l); d.appendChild(v); box.appendChild(d);
+    });
+    bar.style.display = bar.children.length ? 'flex' : 'none';
+    // Desde 2027 el colaborador te factura: comisión + 21 % de IVA − 7 % de retención
+    const pay = $('colabPay');
+    if (sinIrpf && pago > 0) {
+      const ivaF = pago * COLAB_IVA / 100, ret = pago * COLAB_RET / 100;
+      pay.textContent = '';
+      const t1 = document.createTextNode('Le transfieres '), b1 = document.createElement('b'); b1.textContent = fmtMoney2(pago + ivaF - ret);
+      const t2 = document.createTextNode(' · su factura lleva ' + fmtMoney2(ivaF) + ' de IVA (' + COLAB_IVA + ' %, te lo deduces) y le retienes ' + fmtMoney2(ret) + ' (' + COLAB_RET + ' %, modelo 111).');
+      pay.appendChild(t1); pay.appendChild(b1); pay.appendChild(t2); pay.style.display = 'block';
+    } else pay.style.display = 'none';
     card.style.display = 'block';
   } catch (e) { console.error(e); card.style.display = 'none'; }
 }

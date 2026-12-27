@@ -299,6 +299,12 @@ function render(){
   add('IVA y recargo (para Hacienda)', money(totalIva - base));
   add('Base (sin IVA)', money(base));
   add('Le pagas a ' + nombre + ' (' + pctTxt(pct) + ')', money(r.pago), 'hl');
+  if (sinIrpfTuyo(mes) && r.pago > 0) {
+    const ivaF = r.pago * COLAB_IVA / 100, ret = r.pago * COLAB_RET / 100;
+    add('+ IVA de su factura (' + COLAB_IVA + ' %) · te lo deduces', money(ivaF));
+    add('− Retención de IRPF (' + COLAB_RET + ' %) · la ingresas tú (modelo 111)', money(ret));
+    add('Le transfieres', money(r.pago + ivaF - ret), 'hl');
+  }
   if (irpfPct > 0) add('IRPF que pagas tú por ese pago (' + pctTxt(irpfPct) + ')', money(r.irpfTu), 'neg');
   add('Coste real para ti', money(r.costeTotal) + ' · ' + pctTxt(r.efectivo) + ' de la base', 'total');
   add('Margen de lo que vendió (base − coste de producto)', money(r.margen));
@@ -372,6 +378,7 @@ function renderHist(){
 }
 
 const IRPF_FUERA_DESDE = '2027-01';
+const COLAB_IVA = 21, COLAB_RET = 7;   // factura del colaborador autónomo: IVA y retención de IRPF
 function sinIrpfTuyo(d){ return ym(d) >= IRPF_FUERA_DESDE; }
 
 // ================= DATOS =================
