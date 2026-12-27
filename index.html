@@ -194,7 +194,10 @@ async function loadColab(mes) {
     const g = pagos.find(p => p.mes === k + '-01') || null;
     const last = pagos.slice().reverse().find(p => p.mes <= k + '-01') || pagos.slice(-1)[0];
     const pct = g ? num(g.pct) : (last ? num(last.pct) : 30);
-    const irpf = g ? num(g.irpf_pct) : (last ? num(last.irpf_pct) : (data.irpf_plan != null ? num(data.irpf_plan) : 30));
+    // Desde enero de 2027 el colaborador es autónomo: su IRPF ya no es un coste tuyo (0 salvo que guardes otro)
+    const sinIrpf = k >= '2027-01';
+    const lastIrpf = last && (!sinIrpf || last.mes >= '2027-01-01') ? num(last.irpf_pct) : null;
+    const irpf = g ? num(g.irpf_pct) : (lastIrpf != null ? lastIrpf : (sinIrpf ? 0 : (data.irpf_plan != null ? num(data.irpf_plan) : 30)));
     const pago = base * pct / 100, irpfTu = pago * irpf / 100, queda = base - coste - pago - irpfTu;
     const pc = v => String(Math.round(v * 10) / 10).replace('.', ',') + ' %';
     $('colabTitle').textContent = 'Recaudado por ' + nombre;
@@ -204,11 +207,11 @@ async function loadColab(mes) {
       ['Para ' + nombre + ' (' + pc(pct) + ' de la base)', pago],
       ['IVA y recargo (para Hacienda)', total - base],
       ['Coste de las tarjetas vendidas', coste],
-      ['IRPF que pagas tú por su parte (' + pc(irpf) + ')', irpfTu],
+      irpf > 0 ? ['IRPF que pagas tú por su parte (' + pc(irpf) + ')', irpfTu] : null,
       ['Te queda a ti', queda, 'tot']
     ];
     const box = $('colabRows'); box.textContent = '';
-    rows.forEach(r => { const d = document.createElement('div'); if (r[2]) d.className = r[2];
+    rows.filter(Boolean).forEach(r => { const d = document.createElement('div'); if (r[2]) d.className = r[2];
       const a = document.createElement('span'); a.textContent = r[0]; const b = document.createElement('span'); b.textContent = fmtMoney2(r[1]);
       d.appendChild(a); d.appendChild(b); box.appendChild(d); });
     card.style.display = 'block';

@@ -169,7 +169,7 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
     <div class="ctl">
       <label for="irpfNum">Tu IRPF marginal</label>
       <div class="pctbox"><input type="number" id="irpfNum" min="0" max="60" step="0.5" inputmode="decimal"><span>%</span></div>
-      <div class="hint">Sin factura ni nómina este pago no te desgrava: pagas IRPF sobre él a tu tipo marginal (el del último tramo, no la media).</div>
+      <div class="hint" id="irpfHint">Sin factura ni nómina este pago no te desgrava: pagas IRPF sobre él a tu tipo marginal (el del último tramo, no la media).</div>
     </div>
     <div class="rows" id="calcRows"></div>
     <div class="actions">
@@ -288,6 +288,9 @@ function render(){
   if (document.activeElement !== $('irpfNum')) $('irpfNum').value = irpfPct;
   $('pctRange').value = Math.min(pct, 60);
   [...$('pctChips').children].forEach(b => b.classList.toggle('on', n(b.dataset.v) === pct));
+  $('irpfHint').textContent = sinIrpfTuyo(mes)
+    ? 'Desde 2027 es autónomo y te factura: su pago ya es gasto deducible y este coste no aplica. Déjalo en 0.'
+    : 'Sin factura ni nómina este pago no te desgrava: pagas IRPF sobre él a tu tipo marginal (el del último tramo, no la media).';
   const r = calc(base, coste, pct, irpfPct);
   const rows = $('calcRows'); rows.textContent = '';
   const add = (l, v, cls) => { const x = el('div', 'row' + (cls ? ' ' + cls : '')); x.appendChild(el('span', 'l', l)); x.appendChild(el('span', 'v', v)); rows.appendChild(x); };
@@ -296,7 +299,7 @@ function render(){
   add('IVA y recargo (para Hacienda)', money(totalIva - base));
   add('Base (sin IVA)', money(base));
   add('Le pagas a ' + nombre + ' (' + pctTxt(pct) + ')', money(r.pago), 'hl');
-  add('IRPF que pagas tú por ese pago (' + pctTxt(irpfPct) + ')', money(r.irpfTu), 'neg');
+  if (irpfPct > 0) add('IRPF que pagas tú por ese pago (' + pctTxt(irpfPct) + ')', money(r.irpfTu), 'neg');
   add('Coste real para ti', money(r.costeTotal) + ' · ' + pctTxt(r.efectivo) + ' de la base', 'total');
   add('Margen de lo que vendió (base − coste de producto)', money(r.margen));
   add('Te queda', money(r.teQueda), 'total' + (r.teQueda < 0 ? ' neg' : ''));
@@ -368,13 +371,19 @@ function renderHist(){
   });
 }
 
+const IRPF_FUERA_DESDE = '2027-01';
+function sinIrpfTuyo(d){ return ym(d) >= IRPF_FUERA_DESDE; }
+
 // ================= DATOS =================
 // % e IRPF del mes: el guardado; si no, el último guardado; si no, 30 % y la reserva IRPF del plan
 function defaults(){
   const g = pagoGuardado(mes);
   const last = (panel.pagos || []).slice().reverse().find(p => p.mes <= ym(mes) + '-01') || (panel.pagos || []).slice(-1)[0];
   pct = g ? n(g.pct) : (last ? n(last.pct) : 30);
-  irpfPct = g ? n(g.irpf_pct) : (last ? n(last.irpf_pct) : (panel.irpf_plan != null ? n(panel.irpf_plan) : 30));
+  // Desde enero de 2027 el colaborador es autónomo y te factura: su IRPF ya no es un coste tuyo.
+  // Por defecto 0 (no se hereda el de 2026); si un mes hiciera falta, se escribe y se guarda.
+  const lastIrpf = last && (!sinIrpfTuyo(mes) || last.mes >= IRPF_FUERA_DESDE + '-01') ? n(last.irpf_pct) : null;
+  irpfPct = g ? n(g.irpf_pct) : (lastIrpf != null ? lastIrpf : (sinIrpfTuyo(mes) ? 0 : (panel.irpf_plan != null ? n(panel.irpf_plan) : 30)));
 }
 
 async function load(){
