@@ -851,7 +851,7 @@ async function loadAll(){
 
   // Calcular siguiente número correlativo: el mayor deposit_number existente + 1
   const numeros = allDeposits.map(d=>d.deposit_number).filter(n=>n!=null);
-  nextDepositNumber = numeros.length ? (Math.max(...numeros) + 1) : null; // null = aún no se ha fijado el primero
+  nextDepositNumber = numeros.length ? nextDepositNumberFor(Math.max(...numeros), hoyMadrid()) : null; // null = aún no se ha fijado el primero
 
   populateClientSelect();
   updateHeaderStats();
@@ -1342,6 +1342,13 @@ async function enviarFacturaEmail(){
 // puede cambiar: el PDF sale siempre de la foto guardada, y un error se corrige con una rectificativa.
 // ===================================================================
 const FACTURA_PROPIA_DESDE = '2027-01-01';
+// Numeración de depósitos por año desde 2027: el primero de cada año es AA001 (27001, 28001…).
+// Si la numeración que hay ya va por encima de ese número (otra forma de numerar), sigue correlativa.
+function nextDepositNumberFor(max, hoy){
+  const year = parseInt(String(hoy).slice(0,4), 10);
+  const first = (year % 100) * 1000 + 1;
+  return (year >= 2027 && max < first) ? first : max + 1;
+}
 function hoyMadrid(){ return new Intl.DateTimeFormat('en-CA',{ timeZone:'Europe/Madrid' }).format(new Date()); }
 function facturaPropia(){ return hoyMadrid() >= FACTURA_PROPIA_DESDE; }
 const invCache = {};
