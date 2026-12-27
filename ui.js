@@ -11,7 +11,7 @@
   'use strict';
   var html = document.documentElement;
   var KEY = 'mf_theme';
-  var COLORS = { light: '#edf1f6', dark: '#060f1c' };
+  var COLORS = { light: '#eef3fb', dark: '#060f1c' };
 
   // ------------------------------------------------------------------ tema
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -29,7 +29,7 @@
     html.style.colorScheme = t;
     var m = document.querySelector('meta[name="theme-color"]');
     if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
-    m.content = document.body && document.body.classList.contains('ui-hero') && !scrolledPast ? '#0a2354' : COLORS[t];
+    m.content = document.body && document.body.classList.contains('ui-has-hero') && !scrolledPast ? '#0a2354' : COLORS[t];
     themeListeners.forEach(function (f) { try { f(t, pref); } catch (e) { /* noop */ } });
   }
   function setPref(pref) {
@@ -238,19 +238,12 @@
   var accountRows = [];
 
   function openNew() {
-    var big, small;
-    if (depOnly()) {
-      big = [['Nuevo depósito', 'caja', './depositos.html#nuevo'], ['Recuento', 'check', './depositos.html#abiertos']];
-      small = [];
-    } else {
-      big = [['Nuevo depósito', 'caja', './depositos.html#nuevo'], ['Recuento', 'check', './depositos.html#abiertos']];
-      small = [['Factura', 'fact', './depositos.html#recontados'], ['Cobro', 'euro', './tesoreria.html#cobros'], ['Gasto', 'gasto', './dashboard.html#gasto'],
-        ['Contacto', 'persona', './contactos.html#nuevo'], ['Producto', 'tag', './productos.html#nuevo']];
-    }
+    var items = [['Nuevo depósito', 'caja', './depositos.html#nuevo', ''], ['Recuento', 'check', './depositos.html#abiertos', 'green']];
+    if (!depOnly()) items = items.concat([['Factura', 'fact', './depositos.html#recontados', 'amber'], ['Cobro', 'euro', './tesoreria.html#cobros', 'green'],
+      ['Gasto', 'gasto', './dashboard.html#gasto', 'red'], ['Contacto', 'persona', './contactos.html#nuevo', 'violet'], ['Producto', 'tag', './productos.html#nuevo', '']]);
     var s = openSheet('Crear nuevo',
-      '<div class="ui-new-big">' + big.map(function (n) { return '<a href="' + n[2] + '">' + icon(n[1], 'xl') + '<span>' + n[0] + '</span></a>'; }).join('') + '</div>'
-      + '<div class="ui-new-small">' + small.map(function (n) { return '<a href="' + n[2] + '">' + icon(n[1]) + n[0] + '</a>'; }).join('')
-      + '<button type="button" data-close>' + icon('cerrar') + 'Cerrar</button></div>', 'pop');
+      '<div class="ui-new">' + items.map(function (n) { return '<a href="' + n[2] + '"><span class="ui-ic ' + n[3] + '">' + icon(n[1]) + '</span>' + n[0] + '</a>'; }).join('')
+      + '<button type="button" data-close>' + icon('cerrar') + 'Cancelar</button></div>', 'pop');
     s.querySelector('[data-close]').addEventListener('click', closeSheet);
     // Mismo destino que la página actual: no hay navegación, se atiende aquí
     s.addEventListener('click', function (e) {
@@ -287,7 +280,7 @@
   // ------------------------------------------------------------------ desplazamiento y diálogos
   function onScroll() {
     var y = window.scrollY || html.scrollTop || 0;
-    var hero = document.body.classList.contains('ui-hero');
+    var hero = document.body.classList.contains('ui-has-hero');
     var limit = hero ? (parseInt(document.body.getAttribute('data-ui-hero-h'), 10) || 200) - 90 : 12;
     var past = y > limit;
     top.classList.toggle('scrolled', past);
@@ -386,8 +379,22 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
   }
 
+  // Importes: 1.234,56 € (con punto de millar también en 4 cifras); respeta el modo oculto
+  function money(n, dec) {
+    dec = dec == null ? 2 : dec;
+    var txt;
+    try { txt = new Intl.NumberFormat('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' }).format(+n || 0); }
+    catch (e) { txt = new Intl.NumberFormat('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(+n || 0); }
+    txt += ' €';
+    return window.mfMaskMoney ? window.mfMaskMoney(txt) : txt;
+  }
+  function int(n) {
+    try { return new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' }).format(+n || 0); }
+    catch (e) { return new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(+n || 0); }
+  }
+
   window.MFUI = {
-    icon: icon, icons: I, esc: esc,
+    icon: icon, icons: I, esc: esc, money: money, int: int,
     theme: { get: getPref, set: setPref, resolved: function () { return html.getAttribute('data-theme'); }, onChange: function (f) { themeListeners.push(f); } },
     sheet: openSheet, closeSheet: closeSheet, toast: toast,
     addAccountRow: function (fn) { accountRows.push(fn); },

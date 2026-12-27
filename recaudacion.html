@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#edf1f6">
+<meta name="theme-color" content="#eef3fb">
 <meta name="color-scheme" content="light dark">
 <script>
 /* Tema antes del CSS: sin destello al abrir en oscuro. Clave mf_theme: light | dark (sin clave = automático) */
 (function(){var t=null;try{t=localStorage.getItem('mf_theme')}catch(e){}
 var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),h=document.documentElement;
 h.setAttribute('data-theme',d?'dark':'light');h.style.colorScheme=d?'dark':'light';
-var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#edf1f6'})();
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#eef3fb'})();
 </script>
 <script src="./lab/lab.js"></script>
 <title>Recaudación · Magilu Finance</title>

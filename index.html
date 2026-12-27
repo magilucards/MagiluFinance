@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#edf1f6">
+<meta name="theme-color" content="#eef3fb">
 <meta name="color-scheme" content="light dark">
 <script>
 /* Tema antes del CSS: sin destello al abrir en oscuro. Clave mf_theme: light | dark (sin clave = automático) */
 (function(){var t=null;try{t=localStorage.getItem('mf_theme')}catch(e){}
 var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),h=document.documentElement;
 h.setAttribute('data-theme',d?'dark':'light');h.style.colorScheme=d?'dark':'light';
-var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#edf1f6'})();
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#eef3fb'})();
 </script>
 <script src="./lab/lab.js"></script>
 <title>Inicio · Magilu Finance</title>
@@ -21,360 +21,87 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 <script src="./localbackup.js"></script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; form-action 'self';">
 <style>
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-
-html, body {
-  background: var(--bg);
-  color: var(--text);
-  font-family:var(--font);
-  font-size: 14px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
-}
-
-.loading-screen {
-  position: fixed; inset: 0;
-  background: var(--bg);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 16px;
-  z-index: 1000;
-  color: var(--text-dim);
-  font-family:var(--font);
-  font-size: 12px;
-}
-.loading-logo { width: 56px; height: 56px; opacity: 0.9; border-radius: 12px; }
-
-/* HEADER */
-.app-header {
-  background: var(--bg-elev);
-  border-bottom: 1px solid var(--border);
-  padding: 24px 32px;
-}
-.header-inner {
-  display: flex; align-items: center; gap: 18px;
-  max-width: 1200px; margin: 0 auto;
-}
-.header-logo { width: 44px; height: 44px; border-radius: 10px; }
-.header-title h1 {
-  font-family:var(--font);
-  font-size: 26px; font-weight: 500;
-  letter-spacing: -0.01em;
-}
-.header-title h1 em { font-style: italic; color: var(--primary); font-weight: 400; }
-.header-title .subtitle {
-  font-family:var(--font);
-  font-size: 11px; color: var(--text-faint);
-  text-transform: uppercase; letter-spacing: 0.1em;
-  margin-top: 2px;
-}
-.header-meta {
-  margin-left: auto;
-  text-align: right;
-  font-size: 12px;
-  color: var(--text-dim);
-}
-.header-meta .user-email {
-  font-family:var(--font);
-  font-size: 11px;
-  color: var(--text-dim);
-}
-.logout-btn {
-  background: transparent;
-  border: 1px solid var(--border-strong);
-  color: var(--text-dim);
-  font-family:var(--font);
-  font-size: 12px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  margin-top: 6px;
-}
-.logout-btn:hover { border-color: var(--red); color: var(--red-bright); }
-
-/* WELCOME */
-.welcome {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px 32px 8px 32px;
-}
-.welcome h2 {
-  font-family:var(--font);
-  font-size: 32px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-.welcome h2 em { font-style: italic; color: var(--primary); }
-.welcome p {
-  color: var(--text-dim);
-  margin-top: 6px;
-  font-size: 15px;
-}
-
-/* GRID DE MÓDULOS */
-.modules {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px 32px 60px 32px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-}
-.module-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px;
-  cursor: pointer;
-  text-decoration: none;
-  color: inherit;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  transition: all 0.15s ease;
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 1 / 1;   /* tarjetas cuadradas */
-}
-.module-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 3px;
-  background: var(--primary);
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.module-card:hover {
-  border-color: var(--primary-dim);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 32px var(--shadow);
-}
-.module-card:hover::before { opacity: 1; }
-.module-card.disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-.module-card.disabled:hover {
-  border-color: var(--border);
-  transform: none;
-  box-shadow: none;
-}
-.module-card.disabled:hover::before { opacity: 0; }
-
-.module-icon {
-  font-size: 30px;
-  width: 56px; height: 56px;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-.module-name {
-  font-family:var(--font);
-  font-size: 20px;
-  font-weight: 500;
-}
-.module-desc {
-  color: var(--text-dim);
-  font-size: 13px;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-}
-.module-metric {
-  font-family:var(--font);
-  font-size: 12px;
-  color: var(--primary);
-  letter-spacing: 0.02em;
-}
-.module-metric .metric-loading { color: var(--text-faint); }
-.module-soon {
-  display: inline-block;
-  font-family:var(--font);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--amber-bright);
-  background: color-mix(in srgb, var(--amber) 10%, transparent);
-  border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent);
-  padding: 3px 8px;
-  border-radius: 4px;
-  align-self: flex-start;
-}
-
-.backup-bar {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 32px 18px 32px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.backup-btn {
-  background: var(--bg-card);
-  border: 1px solid var(--border-strong);
-  color: var(--text);
-  font-family:var(--font);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 9px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.backup-btn.ready { background: var(--primary-dim); border-color: var(--primary-dim); color: var(--bg); }
-.backup-btn:disabled { opacity: 0.6; }
-.backup-info { font-size: 12px; color: var(--text-dim); }
-.backup-info.old { color: var(--amber-bright); }
-
-.footer-note {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 32px 40px 32px;
-  font-family:var(--font);
-  font-size: 11px;
-  color: var(--text-faint);
-  text-align: center;
-}
-
-@media (max-width: 900px) {
-  .modules { grid-template-columns: repeat(3, 1fr); }
-}
-/* Móvil: dos tarjetas cuadradas por fila y todo más compacto para no tener que deslizar */
-@media (max-width: 600px) {
-  .app-header { padding: calc(10px + env(safe-area-inset-top)) 16px 10px; }
-  .header-inner { gap: 10px; }
-  .header-logo { width: 32px; height: 32px; border-radius: 8px; }
-  .header-title h1 { font-size: 20px; }
-  .header-title .subtitle { display: none; }
-  .header-meta { display: flex; align-items: center; gap: 6px; }
-  .header-meta .user-email { display: none; }
-  .logout-btn { margin-top: 0; padding: 6px 10px; }
-  .welcome { padding: 14px 16px 0 16px; }
-  .welcome h2 { font-size: 22px; }
-  .welcome p { display: none; }
-  .modules { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px 16px 20px 16px; }
-  .module-card { padding: 12px; gap: 6px; border-radius: 12px; }
-  .module-card:hover { transform: none; }
-  .module-icon { font-size: 22px; width: 38px; height: 38px; border-radius: 10px; }
-  .module-name { font-size: 17px; line-height: 1.15; }
-  .module-desc { font-size: 11.5px; line-height: 1.35; -webkit-line-clamp: 2; }
-  .module-metric { font-size: 10.5px; line-height: 1.35; }
-  .footer-note { padding: 0 16px 20px 16px; font-size: 10px; }
-  .backup-bar { padding: 0 16px 14px 16px; gap: 8px; }
-}
+/* Inicio: los colores y componentes salen de ui.css */
+.loading-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 60; font-size: 16px; }
+.home-hello { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 4px 0; }
+.home-hello .ui-h1 { padding: 0; font-size: 30px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-hello .ui-d { flex: none; font-size: 15px; }
+.home-profit { position: relative; display: block; overflow: hidden; padding: 18px 20px 84px; text-decoration: none; }
+.home-profit > svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 96px; }
+.home-profit .top { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 28px; }
+.home-profit .top .ui-d { font-size: 16px; color: var(--ink); }
+.home-profit .ui-tag:empty { display: none; }
+.home-profit .big { position: relative; margin-top: 2px; font-size: clamp(34px, 11.5vw, 46px); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; color: var(--ink); white-space: nowrap; }
+.home-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.home-tile { display: flex; align-items: center; gap: 10px; padding: 12px; text-decoration: none; min-width: 0; }
+.home-tile > span:last-child { min-width: 0; }
+.home-tile .ui-d { display: block; font-size: 13px; }
+.home-tile .ui-d { white-space: nowrap; }
+.home-tile .ui-b { display: block; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 18px; font-weight: 600; }
+.home-rows { display: flex; flex-direction: column; gap: 8px; }
+.home-rows .ui-li { border-radius: 32px; border: 0; }
+.home-foot { margin: 2px 4px 0; text-align: center; }
+main#home { max-width: 760px; margin: 0 auto; }
 </style>
 <link rel="stylesheet" href="./ui.css">
 </head>
 <body>
 <script src="./ui.js"></script>
 
-<div id="loadingScreen" class="loading-screen">
-  <img src="icon-192.png" alt="" class="loading-logo" onerror="this.style.display='none'">
-  <span>cargando…</span>
-</div>
+<div id="loadingScreen" class="loading-screen"><span>cargando…</span></div>
 
 <div id="app" style="display:none;">
 
-<header class="app-header">
-  <div class="header-inner">
-    <img src="icon-192.png" alt="" class="header-logo" onerror="this.style.display='none'">
-    <div class="header-title">
-      <h1>Magilu <em>Finance</em></h1>
-      <div class="subtitle">Centro de control</div>
-    </div>
-    <div class="header-meta" data-privacy-slot>
-      <div class="user-email" id="userEmail">—</div>
-      <button class="logout-btn" id="logoutBtn">Cerrar sesión</button>
-    </div>
+<main id="home" class="ui-page">
+  <div class="home-hello"><h1 class="ui-h1" id="helloName">Hola</h1><span class="ui-d" id="helloDate"></span></div>
+
+  <a class="ui-card home-profit" href="./dashboard.html" aria-label="Beneficio del mes: ver análisis">
+    <svg viewBox="0 0 390 96" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="wv" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="var(--wave-b)"></stop><stop offset="1" stop-color="var(--wave-a)"></stop></linearGradient>
+      <linearGradient id="wf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="var(--card)" stop-opacity=".55"></stop></linearGradient></defs>
+      <path d="M0 78 C40 74 62 60 96 62 S150 80 190 58 S250 30 290 34 S350 22 390 10 V96 H0Z" fill="url(#wv)"></path>
+      <path d="M0 78 C40 74 62 60 96 62 S150 80 190 58 S250 30 290 34 S350 22 390 10 V96 H0Z" fill="url(#wf)"></path>
+    </svg>
+    <div class="top"><span class="ui-d" id="heroLabel">Beneficio del mes</span><span class="ui-tag up" id="heroNote"></span></div>
+    <div class="big" id="heroBig">—</div>
+  </a>
+
+  <div class="home-tiles">
+    <a class="ui-card home-tile" href="./tesoreria.html#cobros"><span class="ui-ic amber" data-ui-icon="dinero"></span><span><span class="ui-d">Cobros pend.</span><span class="ui-b" id="tileCobros">—</span></span></a>
+    <a class="ui-card home-tile" href="./productos.html" id="cardStock"><span class="ui-ic" data-ui-icon="caja"></span><span><span class="ui-d">Stock en calle</span><span class="ui-b"><span id="stockN">—</span> uds</span></span></a>
   </div>
-</header>
 
-<section class="welcome">
-  <h2>Hola, <em id="welcomeName">Tomás</em></h2>
-  <p>¿Qué quieres hacer hoy? Elige un módulo para empezar.</p>
-</section>
+    <h2 class="ui-h2">Para hoy</h2>
 
-<main class="modules">
+    <div class="ui-card pad" id="cardRec">
+      <div class="home-row"><span id="recTitle">Recuentos sin facturar</span><span id="recEur"></span></div>
+      <div class="ui-d" id="recSub" style="margin-top:4px">cargando…</div>
+      <a class="ui-cta block" id="recCta" href="./depositos.html#recontados" style="margin-top:16px;display:none">Ver recuentos</a>
+    </div>
 
-  <a href="./depositos.html" class="module-card">
-    <div class="module-icon">📋</div>
-    <div class="module-name">Depósitos</div>
-    <div class="module-desc">Entregas en depósito, recuentos y facturación.</div>
-    <div class="module-metric" id="metric-depositos"><span class="metric-loading">cargando…</span></div>
-  </a>
+    <div class="home-rows">
+      <a class="ui-card ui-li" href="./depositos.html" id="rowFirma">
+        <span class="ui-ic violet" data-ui-icon="firma"></span>
+        <span class="grow"><span class="ui-b" id="firmaTitle">Depósitos sin firmar</span><span class="ui-d" id="firmaSub"></span></span>
+        <span class="ui-chev" data-ui-icon="chev"></span>
+      </a>
+      <a class="ui-card ui-li" href="./tesoreria.html#cobros" id="rowCobros">
+        <span class="ui-ic green" data-ui-icon="euro"></span>
+        <span class="grow"><span class="ui-b" id="cobrosTitle">Facturas por cobrar</span><span class="ui-d" id="cobrosSub"></span></span>
+        <span class="ui-chev" data-ui-icon="chev"></span>
+      </a>
+    </div>
 
-  <a href="./recaudacion.html" class="module-card" id="card-recaudacion">
-    <div class="module-icon">💰</div>
-    <div class="module-name">Recaudación</div>
-    <div class="module-desc">Resumen diario, semanal y mensual. Base, IVA, RE, A/B.</div>
-    <div class="module-metric" id="metric-recaudacion"><span class="metric-loading">cargando…</span></div>
-  </a>
-
-  <a href="./dashboard.html" class="module-card">
-    <div class="module-icon">📈</div>
-    <div class="module-name">Dashboard</div>
-    <div class="module-desc">Ganancia real, gastos, tarjetas vendidas, stock en la calle.</div>
-    <div class="module-metric">resumen del mes</div>
-  </a>
-
-  <a href="./tesoreria.html" class="module-card">
-    <div class="module-icon">💧</div>
-    <div class="module-name">Tesorería</div>
-    <div class="module-desc">Cuentas, liquidez, movimientos y cobros pendientes.</div>
-    <div class="module-metric" id="metric-tesoreria"><span class="metric-loading">cargando…</span></div>
-  </a>
-
-  <a href="./contactos.html" class="module-card">
-    <div class="module-icon">👥</div>
-    <div class="module-name">Contactos</div>
-    <div class="module-desc">Clientes y proveedores. NIF, IBAN, régimen IVA.</div>
-    <div class="module-metric" id="metric-contactos"><span class="metric-loading">cargando…</span></div>
-  </a>
-
-  <a href="./productos.html" class="module-card" id="card-productos">
-    <div class="module-icon">📦</div>
-    <div class="module-name">Productos</div>
-    <div class="module-desc">Catálogo, precios, costes y márgenes.</div>
-    <div class="module-metric" id="metric-productos"><span class="metric-loading">cargando…</span></div>
-  </a>
-
-  <a href="#" class="module-card disabled" onclick="return false;">
-    <div class="module-icon">🚚</div>
-    <div class="module-name">Rutas</div>
-    <div class="module-desc">Planificación de rutas comerciales y visitas.</div>
-    <span class="module-soon">Próximamente</span>
-  </a>
-
-  <a href="./colaboradores.html" class="module-card" id="card-colab" style="display:none;">
-    <div class="module-icon">🤝</div>
-    <div class="module-name">Colaboradores</div>
-    <div class="module-desc">Lo que hace JP: depósitos, facturas y cuánto le pagas.</div>
-    <div class="module-metric">control del mes</div>
-  </a>
-
-  <a href="./plan_financiero_magilu.html" class="module-card" id="card-plan">
-    <div class="module-icon">📊</div>
-    <div class="module-name">Plan financiero</div>
-    <div class="module-desc">Punto de equilibrio, sueldo objetivo, amortización deuda.</div>
-    <div class="module-metric" id="metric-plan"><span class="metric-loading">—</span></div>
-  </a>
-
+    <p class="ui-d home-foot" data-version="ok">Datos al momento · v18</p>
 </main>
 
-<!-- Copia de seguridad: todos los datos en un archivo, fuera de Supabase y de GitHub -->
-<div class="backup-bar">
-  <button type="button" class="backup-btn" id="backupBtn">⬇ Copia de seguridad</button>
-  <span class="backup-info" id="backupInfo"></span>
-</div>
-
-<div class="footer-note" data-version="ok">
-  magilu finance · datos en tiempo real desde supabase · v17 · 2026-06-05
+<!-- Copia de seguridad y cierre de sesión: se usan desde la hoja de cuenta (al tocar tu nombre) -->
+<div hidden>
+  <span id="userEmail">—</span>
+  <button type="button" id="logoutBtn">Cerrar sesión</button>
+  <button type="button" id="backupBtn">Copia de seguridad</button>
+  <span id="backupInfo"></span>
 </div>
 
 </div><!-- /#app -->
@@ -420,72 +147,92 @@ async function checkAuth() {
   return true;
 }
 
-async function loadMetrics() {
-  // Tesorería: cuentas + saldo total + cobros pendientes
-  try {
-    const { data: accounts } = await sb.from('accounts').select('balance');
-    const { count: pendCount } = await sb.from('pending_collections').select('*', { count: 'exact', head: true });
-    if (accounts) {
-      const total = accounts.reduce((s, a) => s + (parseFloat(a.balance) || 0), 0);
-      const nCuentas = accounts.length;
-      let txt = `${nCuentas} cuenta${nCuentas !== 1 ? 's' : ''} · ${fmtMoney(total)}`;
-      if (pendCount && pendCount > 0) txt += ` · ${pendCount} cobro${pendCount !== 1 ? 's' : ''} pend.`;
-      $('metric-tesoreria').textContent = txt;
-    }
-  } catch (e) {
-    $('metric-tesoreria').innerHTML = '<span class="metric-loading">—</span>';
-  }
+const fmtMoney2 = n => MFUI.money(n, 2);
+const fmtInt = n => MFUI.int(n);
+function isoDate(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function plural(n, uno, varios) { return fmtInt(n) + ' ' + (n === 1 ? uno : varios); }
 
-  // Contactos
-  try {
-    const { count: total } = await sb.from('clients').select('*', { count: 'exact', head: true });
-    const { count: activos } = await sb.from('clients').select('*', { count: 'exact', head: true }).eq('is_active', true);
-    $('metric-contactos').textContent = `${total} contactos · ${activos} activos`;
-  } catch (e) {
-    $('metric-contactos').innerHTML = '<span class="metric-loading">—</span>';
-  }
-
-  // Productos
-  try {
-    const { count: total } = await sb.from('products').select('*', { count: 'exact', head: true });
-    const { count: activos } = await sb.from('products').select('*', { count: 'exact', head: true }).eq('is_active', true);
-    $('metric-productos').textContent = `${total} productos · ${activos} activos`;
-  } catch (e) {
-    $('metric-productos').innerHTML = '<span class="metric-loading">—</span>';
-  }
-
-  // Depósitos
-  try {
-    const { count: total } = await sb.from('deposits').select('*', { count: 'exact', head: true });
-    const { count: abiertos } = await sb.from('deposits').select('*', { count: 'exact', head: true }).eq('status', 'abierto');
-    $('metric-depositos').textContent = `${total} depósitos · ${abiertos} abiertos`;
-  } catch (e) {
-    $('metric-depositos').innerHTML = '<span class="metric-loading">—</span>';
-  }
-
-  // Recaudación: total liquidado hoy y en el mes en curso (lo calcula SQL: kpi_recaudacion)
-  try {
-    const today = new Date().toISOString().slice(0,10);
-    const { data: k, error } = await sb.rpc('kpi_recaudacion', { p_hoy: today });
+async function fetchAll(make, pageSize = 1000) {
+  const rows = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await make().range(from, from + pageSize - 1);
     if (error) throw error;
-    $('metric-recaudacion').textContent = (k && k.n > 0)
-      ? `hoy ${fmtMoney(k.hoy)} · mes ${fmtMoney(k.mes)}`
-      : 'sin liquidaciones este mes';
+    rows.push(...(data || []));
+    if (!data || data.length < pageSize) break;
+  }
+  return rows;
+}
+
+async function loadMetrics() {
+  const hoy = new Date();
+  const mes = new Date(hoy.getFullYear(), hoy.getMonth(), 1), ant = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
+  $('heroLabel').textContent = 'Beneficio de ' + MESES[mes.getMonth()];
+
+  // Beneficio del mes y stock en la calle: los mismos datos que el Análisis (dashboard_resumen)
+  try {
+    const [cur, prev] = await Promise.all([
+      sb.rpc('dashboard_resumen', { p_mes: isoDate(mes) }),
+      sb.rpc('dashboard_resumen', { p_mes: isoDate(ant) })
+    ]);
+    if (cur.error) throw cur.error;
+    const gan = +(cur.data && cur.data.ganancia) || 0;
+    $('heroBig').textContent = fmtMoney2(gan);
+    const g0 = prev.error ? null : +(prev.data && prev.data.ganancia) || 0;
+    if (g0 != null && g0 > 0 && !window.MF_PRIVACY) {
+      const pc = (gan - g0) / g0 * 100;
+      $('heroNote').textContent = (pc >= 0 ? '+' : '−') + String(Math.abs(Math.round(pc * 10) / 10)).replace('.', ',') + ' % vs ' + MESES[ant.getMonth()];
+      $('heroNote').className = 'ui-tag ' + (pc >= 0 ? 'up' : 'warn');
+    } else $('heroNote').textContent = '';
+    const calle = (cur.data && cur.data.calle) || {};
+    $('stockN').textContent = fmtInt(calle.tarjetas);
   } catch (e) {
     console.error(e);
-    $('metric-recaudacion').innerHTML = '<span class="metric-loading">—</span>';
+    $('heroBig').textContent = '—'; $('heroNote').className = 'ui-tag neutral'; $('heroNote').textContent = 'No se ha podido calcular'; $('stockN').textContent = '—';
   }
 
-  // Plan financiero: sueldo objetivo (el margen real se calcula dentro del plan)
+  // Recuentos sin facturar (los mismos que salen en «Facturar a Holded») y depósitos sin firmar
   try {
-    const { data: settings } = await sb.from('settings').select('target_monthly_salary').maybeSingle();
-    if (settings) {
-      $('metric-plan').textContent = `sueldo objetivo ${fmtMoney(settings.target_monthly_salary)}/mes`;
+    const [deps, clients, sigs] = await Promise.all([
+      fetchAll(() => sb.from('v_deposit_totals').select('id,client_id,status,regime,holded_invoice_id,dia,total,delivery_date,recount_date').order('id')),
+      fetchAll(() => sb.from('clients').select('id,legal_name,commercial_name,requires_signature').order('id')),
+      fetchAll(() => sb.from('deposit_signatures').select('deposit_id,moment,voided_at').order('id'))
+    ]);
+    const cli = new Map(clients.map(c => [c.id, c]));
+    const nombre = id => { const c = cli.get(id); return c ? (c.commercial_name || c.legal_name || 'cliente') : 'cliente'; };
+    const pend = deps.filter(d => d.status === 'recontado' && !d.holded_invoice_id && (d.regime || 'A') !== 'B')
+      .sort((a, b) => String(a.dia || '9999-12-31').localeCompare(String(b.dia || '9999-12-31')));
+    if (pend.length) {
+      $('recTitle').textContent = plural(pend.length, 'recuento sin facturar', 'recuentos sin facturar');
+      $('recEur').textContent = fmtMoney2(pend.reduce((s, d) => s + (+d.total || 0), 0));
+      $('recSub').textContent = nombre(pend[0].client_id) + (pend.length > 1 ? ' es el más antiguo.' : '.');
+      const corto = nombre(pend[0].client_id);
+      $('recCta').textContent = 'Empezar por ' + (corto.length > 24 ? corto.slice(0, 23) + '…' : corto);
+      $('recCta').href = './depositos.html?dep=' + encodeURIComponent(pend[0].id);
+      $('recCta').style.display = '';
     } else {
-      $('metric-plan').innerHTML = '<span class="metric-loading">—</span>';
+      $('recTitle').textContent = 'Nada por facturar'; $('recEur').textContent = '';
+      $('recSub').textContent = 'No hay recuentos esperando factura.'; $('recCta').style.display = 'none';
     }
+    // Sin firmar: clientes que exigen firma y no tienen la que toca (entrega si está abierto; recuento si no)
+    const firmado = new Set(sigs.filter(s => !s.voided_at).map(s => s.deposit_id + '|' + s.moment));
+    const sinFirma = deps.filter(d => { const c = cli.get(d.client_id); return c && c.requires_signature && !firmado.has(d.id + '|' + (d.status === 'abierto' ? 'entrega' : 'recuento')); });
+    $('firmaTitle').textContent = sinFirma.length ? plural(sinFirma.length, 'depósito sin firmar', 'depósitos sin firmar') : 'Ningún depósito sin firmar';
+    $('firmaSub').textContent = sinFirma.length ? 'De clientes que exigen firma' : '';
   } catch (e) {
-    $('metric-plan').innerHTML = '<span class="metric-loading">—</span>';
+    console.error(e);
+    $('recSub').textContent = 'No se ha podido cargar'; $('firmaSub').textContent = 'No se ha podido cargar';
+  }
+
+  // Facturas por cobrar (cobros pendientes de Tesorería)
+  try {
+    const pc = await fetchAll(() => sb.from('pending_collections').select('id,amount,status').eq('status', 'pendiente').order('id'));
+    $('cobrosTitle').textContent = pc.length ? plural(pc.length, 'factura por cobrar', 'facturas por cobrar') : 'Nada por cobrar';
+    $('tileCobros').textContent = fmtMoney2(pc.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0));
+    $('cobrosSub').textContent = pc.length ? fmtMoney2(pc.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0)) + ' pendientes' : '';
+  } catch (e) {
+    console.error(e);
+    $('cobrosSub').textContent = 'No se ha podido cargar'; $('tileCobros').textContent = '—';
   }
 }
 
@@ -493,21 +240,7 @@ async function init() {
   const ok = await checkAuth();
   if (!ok) return;
 
-  // Mostrar email y nombre
   $('userEmail').textContent = currentUser.email || '—';
-  const namePart = (currentUser.email || '').split('@')[0];
-  const own = (window.mfSpaces ? mfSpaces() : []).find(x => x.propio);
-  if (namePart && namePart.toLowerCase().includes('santofimia')) {
-    $('welcomeName').textContent = 'Tomás';
-  } else if (own && own.nombre) {
-    $('welcomeName').textContent = own.nombre;
-  } else if (namePart) {
-    $('welcomeName').textContent = namePart.charAt(0).toUpperCase() + namePart.slice(1);
-  }
-
-  // Panel de colaboradores: solo en tu espacio y si tienes colaboradores
-  if (window.MF_SPACE && MF_SPACE.propio && window.mfHasColabs && mfHasColabs()) $('card-colab').style.display = '';
-
   $('logoutBtn').addEventListener('click', async () => {
     await sb.auth.signOut();
     window.location.href = './tesoreria.html';
@@ -515,6 +248,12 @@ async function init() {
 
   $('loadingScreen').style.display = 'none';
   $('app').style.display = 'block';
+
+  // Saludo con el nombre de la cuenta y la fecha de hoy
+  const nom = (document.getElementById('uiName') || {}).textContent || '';
+  $('helloName').textContent = nom && nom !== 'Cuenta' ? 'Hola, ' + nom : 'Hola';
+  $('helloDate').textContent = new Date().toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+  setTimeout(() => { const n = (document.getElementById('uiName') || {}).textContent || ''; if (n && n !== 'Cuenta') $('helloName').textContent = 'Hola, ' + n; }, 1700);
 
   loadMetrics();
 }
@@ -567,13 +306,13 @@ async function prepareBackup() {
     const json = JSON.stringify(payload);
     backupFile = new File([json], 'magilu-copia-' + stamp + '.json', { type: 'application/json' });
     const total = Object.values(tables).reduce((s, r) => s + r.length, 0);
-    btn.textContent = '📤 Guardar copia (' + (json.length / 1048576).toFixed(1) + ' MB)';
+    btn.textContent = 'Guardar copia (' + (json.length / 1048576).toFixed(1) + ' MB)';
     btn.classList.add('ready');
     $('backupInfo').classList.remove('old');
     $('backupInfo').textContent = total + ' registros listos · elige «Guardar en Archivos»';
   } catch (e) {
     console.error(e);
-    btn.textContent = '⬇ Copia de seguridad';
+    btn.textContent = 'Copia de seguridad';
     $('backupInfo').textContent = 'No se pudo preparar: ' + e.message;
     $('backupInfo').classList.add('old');
   } finally {
@@ -602,7 +341,7 @@ async function saveBackup() {
   if (saved) {
     try { localStorage.setItem(BACKUP_KEY, new Date().toISOString()); } catch (e) {}
     backupFile = null;
-    $('backupBtn').textContent = '⬇ Copia de seguridad';
+    $('backupBtn').textContent = 'Copia de seguridad';
     $('backupBtn').classList.remove('ready');
     renderBackupInfo();
   }
@@ -614,6 +353,27 @@ $('backupBtn').addEventListener('click', () => {
 });
 
 init().then(renderBackupInfo);
+
+// ===== INTERFAZ =====
+document.querySelectorAll('[data-ui-icon]').forEach(e => { e.innerHTML = MFUI.icon(e.getAttribute('data-ui-icon')); });
+// La copia de seguridad vive en la hoja de cuenta: la fila refleja y pulsa el botón de siempre
+MFUI.addAccountRow((box) => {
+  const row = document.createElement('button');
+  row.type = 'button'; row.className = 'ui-li'; row.id = 'uiBackup';
+  row.innerHTML = '<span class="grow"><span class="ui-b"></span><span class="ui-d"></span></span>' + MFUI.icon('copia');
+  const paint = () => {
+    row.querySelector('.ui-b').textContent = $('backupBtn').textContent;
+    row.querySelector('.ui-d').textContent = $('backupInfo').textContent;
+    row.querySelector('.ui-d').style.color = $('backupInfo').classList.contains('old') ? 'var(--warn)' : '';
+    row.disabled = $('backupBtn').disabled;
+  };
+  paint();
+  const mo = new MutationObserver(paint);
+  mo.observe($('backupBtn'), { childList: true, characterData: true, subtree: true, attributes: true });
+  mo.observe($('backupInfo'), { childList: true, characterData: true, subtree: true, attributes: true });
+  row.addEventListener('click', () => $('backupBtn').click());
+  box.appendChild(row);
+});
 </script>
 
 </body>

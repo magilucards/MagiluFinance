@@ -824,7 +824,7 @@
     },
 
     // Holded: lo único que NO funciona en la demo (no hay conexión ni simulación)
-    holded_emit_invoice: function () { throw E('Holded no está disponible en el modo demo. Para simular la factura usa «✓ Marcar facturado».'); },
+    holded_emit_invoice: function () { throw E('Holded no está disponible en el modo demo. Para simular la factura usa el régimen B y «Marcar facturado».'); },
     holded_send_invoice: function () { throw E('Holded no está disponible en el modo demo: no se envían facturas.'); },
     holded_pay_invoice: function () { throw E('Holded no está disponible en el modo demo'); }
   };

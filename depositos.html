@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#edf1f6">
+<meta name="theme-color" content="#eef3fb">
 <meta name="color-scheme" content="light dark">
 <script>
 /* Tema antes del CSS: sin destello al abrir en oscuro. Clave mf_theme: light | dark (sin clave = automático) */
 (function(){var t=null;try{t=localStorage.getItem('mf_theme')}catch(e){}
 var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),h=document.documentElement;
 h.setAttribute('data-theme',d?'dark':'light');h.style.colorScheme=d?'dark':'light';
-var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#edf1f6'})();
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#eef3fb'})();
 </script>
 <script src="./lab/lab.js"></script>
 <title>Depósitos · Magilu Finance</title>
@@ -19,273 +19,246 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 <script src="./localbackup.js"></script>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
-html,body { background:var(--bg); color:var(--text); font-family:var(--font); font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+html,body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:16px; line-height:1.4; -webkit-font-smoothing:antialiased; }
 
-.loading-screen { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:1000; color:var(--text-dim); font-family:var(--font); font-size:12px; }
+.loading-screen { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:1000; color:var(--dim); font-size:15px; }
 
-.app-header { background:var(--bg-elev); border-bottom:1px solid var(--border); padding:20px 32px; position:sticky; top:0; z-index:10; }
-.header-inner { display:flex; align-items:center; gap:24px; max-width:1400px; margin:0 auto; }
-.back-link { display:inline-flex; align-items:center; gap:6px; color:var(--text-dim); text-decoration:none; font-size:12px; padding:7px 14px; border:1px solid var(--border-strong); border-radius:6px; font-family:var(--font); letter-spacing:0.04em; }
-.back-link:hover { border-color:var(--primary); color:var(--primary); }
-h1 { font-family:var(--font); font-size:28px; font-weight:500; letter-spacing:-0.01em; }
-h1 em { font-style:italic; color:var(--primary); font-weight:400; }
-.subtitle { font-family:var(--font); font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.1em; }
-.btn-primary { background:var(--primary-dim); border:1px solid var(--primary-dim); color:var(--bg); font-family:var(--font); font-size:13px; font-weight:600; padding:9px 16px; cursor:pointer; border-radius:6px; }
-.btn-primary:hover { background:var(--primary); }
-.btn-primary.ml-auto { margin-left:auto; }
-.btn-secondary { background:var(--bg-card); border:1px solid var(--border-strong); color:var(--text); font-family:var(--font); font-size:13px; font-weight:500; padding:9px 16px; cursor:pointer; border-radius:6px; }
-.btn-secondary:hover { border-color:var(--primary-dim); color:var(--primary); }
-.btn-danger { background:transparent; border:1px solid var(--red); color:var(--red-bright); font-family:var(--font); font-size:13px; font-weight:500; padding:9px 16px; cursor:pointer; border-radius:6px; }
-.btn-danger:hover { background:color-mix(in srgb, var(--red) 10%, transparent); }
-.btn-pdf { background:transparent; border:1px solid var(--accent-bright); color:var(--accent-bright); font-family:var(--font); font-size:13px; font-weight:600; padding:9px 16px; cursor:pointer; border-radius:6px; }
-.btn-pdf:hover { background:color-mix(in srgb, var(--accent-bright) 15%, transparent); }
+.header-inner { display:flex; align-items:flex-end; gap:12px; margin:0 auto; }
+#btnNew { display:none; }               /* crear está en el botón + de la barra inferior */
+body.ui-detail-open .app-header { display:none; }
 
-.main-content { max-width:1400px; margin:0 auto; padding:24px 32px; }
+/* Botones de la página */
+.btn-primary, .btn-secondary, .btn-pdf, .btn-danger { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 18px; border:0; border-radius:22px; font:600 15px/1.2 var(--font); cursor:pointer; white-space:nowrap; }
+.btn-primary { background:var(--cta); color:#fff; }
+.btn-secondary, .btn-pdf { background:var(--soft); color:var(--ink); }
+.btn-danger { background:var(--badbg); color:var(--bad); }
+.btn-primary:disabled, .btn-secondary:disabled { opacity:.5; cursor:not-allowed; }
+.btn-primary .ui-i, .btn-secondary .ui-i, .btn-pdf .ui-i { width:19px; height:19px; }
 
-/* FILTROS */
-.filters { display:flex; gap:8px; margin-bottom:20px; align-items:center; flex-wrap:wrap; }
-.filter-btn { background:var(--bg-card); border:1px solid var(--border); padding:7px 14px; border-radius:6px; font-size:12px; cursor:pointer; color:var(--text-dim); }
-.filter-btn:hover { border-color:var(--primary-dim); color:var(--text); }
-.filter-btn.active { background:var(--primary-dim); color:var(--bg); border-color:var(--primary-dim); font-weight:600; }
-.search-box { margin-left:auto; display:flex; align-items:center; gap:8px; background:var(--bg-card); border:1px solid var(--border-strong); border-radius:6px; padding:7px 12px; min-width:240px; }
-.search-box input { flex:1; background:transparent; border:none; outline:none; color:var(--text); font-family:var(--font); font-size:13px; }
-.search-box input::placeholder { color:var(--text-faint); }
+.main-content { max-width:760px; margin:0 auto; padding:8px 16px 0; }
 
-/* LISTA DEPÓSITOS */
-.dep-card { background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:18px 20px; margin-bottom:12px; display:grid; grid-template-columns:auto 1fr auto auto auto; gap:20px; align-items:center; cursor:pointer; transition:all 0.15s; }
-.dep-card:hover { border-color:var(--primary-dim); transform:translateY(-1px); }
-.status-pill { font-family:var(--font); font-size:10px; text-transform:uppercase; letter-spacing:0.08em; padding:4px 10px; border-radius:20px; font-weight:600; white-space:nowrap; }
-.status-abierto { background:color-mix(in srgb, var(--primary) 12%, transparent); color:var(--primary); }
-.status-recontado { background:color-mix(in srgb, var(--amber) 12%, transparent); color:var(--amber-bright); }
-.status-facturado { background:color-mix(in srgb, var(--accent-bright) 18%, transparent); color:var(--accent-bright); }
-.dep-client { font-weight:600; font-size:15px; }
-.dep-meta { font-family:var(--font); font-size:11px; color:var(--text-faint); margin-top:2px; }
-.dep-stat { text-align:right; }
-.dep-stat-num { font-family:var(--font); font-size:15px; font-weight:600; color:var(--text); }
-.dep-stat-label { font-size:10px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.06em; }
-.empty-state { padding:60px 24px; text-align:center; color:var(--text-faint); }
-.empty-state-title { font-size:16px; margin-bottom:8px; color:var(--text-dim); }
-.empty-state-sub { font-size:12px; font-family:var(--font); }
-
-/* VISTA DETALLE / CREAR */
-.detail-view { display:none; }
-.detail-view.active { display:block; }
+/* ===== LISTA ===== */
+.list-view { display:flex; flex-direction:column; gap:14px; }
 .list-view.hidden { display:none; }
-.detail-box { background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:24px; margin-bottom:16px; }
-.detail-box-title { font-family:var(--font); font-size:18px; font-style:italic; color:var(--primary); margin-bottom:18px; }
-.field-row { display:flex; gap:16px; margin-bottom:18px; flex-wrap:wrap; }
-.field { display:flex; flex-direction:column; gap:5px; flex:1; min-width:180px; }
-.field label { font-size:10px; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-faint); font-weight:600; }
-.field input, .field select { background:var(--bg); border:1px solid var(--border-strong); color:var(--text); font-family:var(--font); font-size:13px; padding:9px 12px; border-radius:5px; outline:none; }
-.field input:focus, .field select:focus { border-color:var(--primary); }
-.field input.mono { font-family:var(--font); }
-.field select option { background:var(--bg-card); color:var(--text); }
+.op-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.op-links a { padding:12px 14px; text-decoration:none; display:flex; align-items:center; gap:12px; min-width:0; }
+.op-links a > span:last-child { min-width:0; }
+.op-links .ui-b, .op-links .ui-d { display:block; }
+.op-links .ui-d { font-size:13px; }
+html.ui-dep-only .op-links { display:none; }
+.filter-btn.person { display:inline-flex; align-items:center; gap:6px; }
+.filter-btn.person.active { background:var(--warn); color:var(--warnbg); }
+.search-box { display:flex; align-items:center; gap:10px; background:var(--card); box-shadow:var(--card-shadow); border-radius:24px; padding:0 6px 0 16px; height:48px; color:var(--dim); }
+.search-box input { flex:1; min-width:0; background:transparent !important; border:0 !important; outline:0 !important; padding:0 !important; min-height:46px; color:var(--ink); }
+.dep-tools { display:flex; gap:8px; flex-wrap:wrap; }
+.dep-tools button { flex:1 1 auto; background:var(--card); box-shadow:var(--card-shadow); }
 
-/* Buscador de productos */
+#depList { overflow:hidden; }
+.dep-card { display:flex; align-items:center; gap:12px; padding:13px 16px; cursor:pointer; min-height:64px; }
+.dep-card + .dep-card { border-top:1px solid var(--line); }
+.dep-card:active { background:var(--soft); }
+.dep-main { flex:1; min-width:0; }
+.dep-client { font-size:16px; font-weight:600; line-height:1.25; color:var(--ink); }
+.dep-num { color:var(--dim); font-weight:500; }
+.dep-store { color:var(--warn); font-weight:500; }
+.dep-meta { font-size:14px; line-height:1.35; color:var(--dim); margin-top:2px; }
+.dep-tax strong { color:var(--ink); font-weight:600; }
+.dep-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.dep-chips:empty { display:none; }
+.dep-right { flex:none; text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+.dep-right .dep-eur { font-size:16px; font-weight:600; white-space:nowrap; }
+.dep-right .dep-eur-l { font-size:12px; color:var(--dim); margin-top:-3px; }
+.empty-state { padding:36px 20px; text-align:center; color:var(--dim); }
+.empty-state-title { font-size:17px; font-weight:600; margin-bottom:6px; color:var(--ink); }
+.empty-state-sub { font-size:14px; }
+
+/* Estado de firma y quién intervino */
+.sig-chip { display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; padding:3px 9px; border-radius:99px; white-space:nowrap; }
+.sig-ok { background:var(--upbg); color:var(--up); }
+.sig-pend { background:var(--line); color:var(--ink); }
+.sig-pend.required { background:var(--badbg); color:var(--bad); }
+.person-chip { background:var(--warnbg); color:var(--warn); }
+.sig-chip .ui-i, .filter-btn .ui-i { width:14px; height:14px; stroke-width:2.2; }
+
+/* ===== FICHA ===== */
+.detail-view { display:none; }
+.detail-view.active { display:flex; flex-direction:column; gap:14px; }
+#btnBack { align-self:flex-start; background:none; color:var(--blue); padding:0 10px 0 2px; gap:2px; font-size:16px; margin-bottom:-6px; }
+.dep-head { padding:0 4px; }
+.dep-head .ui-h1 { padding:0; font-size:30px; overflow-wrap:anywhere; }
+.dep-head .ui-d { font-size:16px; margin-top:4px; }
+#detailTitle:empty { display:none; }
+.detail-box { background:var(--card); border-radius:26px; padding:16px; box-shadow:var(--card-shadow); }
+.detail-box-title { font-size:18px; font-weight:700; letter-spacing:-.01em; color:var(--ink); margin-bottom:12px; }
+.field-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.field { display:flex; flex-direction:column; gap:5px; min-width:0; max-width:none !important; }
+#clientSearchWrap { grid-column:1 / -1; }
+.field label { font-size:13px; font-weight:600; color:var(--dim); }
+.field input, .field select, .field textarea { width:100%; }
+.field textarea { resize:none; }
+.field input[readonly], .field textarea[readonly], .field select:disabled { opacity:.75; }
+.field-status { display:none !important; }     /* el estado se lee en la barra de progreso */
+#productSearchWrap { margin-bottom:6px; }
+
+/* Buscadores (cliente, producto) */
 .product-search { position:relative; }
-.search-results { position:absolute; top:100%; left:0; right:0; background:var(--bg-elev); border:1px solid var(--primary-dim); border-radius:6px; margin-top:4px; z-index:20; max-height:280px; overflow-y:auto; box-shadow:0 12px 32px var(--shadow); display:none; }
+.search-results { position:absolute; top:100%; left:0; right:0; background:var(--card); border:1px solid var(--line-strong); border-radius:18px; margin-top:6px; z-index:20; max-height:300px; overflow-y:auto; box-shadow:0 14px 36px var(--shadow); display:none; }
 .search-results.active { display:block; }
-.search-item { padding:10px 14px; display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; cursor:pointer; border-bottom:1px solid var(--border); }
+.search-item { padding:12px 14px; min-height:48px; display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; cursor:pointer; border-bottom:1px solid var(--line); }
 .search-item:last-child { border-bottom:none; }
-.search-item:hover, .search-item.highlighted { background:var(--bg-card); }
-.search-item-code { font-family:var(--font); color:var(--primary); font-size:12px; }
-.search-item-name { color:var(--text-dim); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.search-item-price { font-family:var(--font); color:var(--text); font-size:12px; }
-.search-no-results { padding:14px; text-align:center; color:var(--text-faint); font-size:12px; font-style:italic; }
+.search-item:hover, .search-item.highlighted { background:var(--soft); }
+.search-item-code { color:var(--blue); font-size:14px; font-weight:600; }
+.search-item-name { color:var(--dim); font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.search-item-price { color:var(--ink); font-size:14px; font-weight:600; }
+.search-no-results { padding:16px; text-align:center; color:var(--dim); font-size:14px; }
 
-/* Tabla de líneas */
-.lines-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-.lines-table { width:100%; border-collapse:collapse; margin-top:8px; }
-.lines-table th { text-align:left; padding:9px 10px; font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-faint); border-bottom:1px solid var(--border-strong); }
-.lines-table th.num, .lines-table td.num { text-align:right; }
-.lines-table td { padding:9px 10px; border-bottom:1px solid var(--border); }
-.lines-table .code { font-family:var(--font); color:var(--primary); font-size:12px; }
-.lines-table input { width:80px; background:var(--bg); border:1px solid var(--border-strong); color:var(--text); font-family:var(--font); font-size:12px; padding:6px 8px; border-radius:4px; text-align:right; }
-.lines-table input.recount { border-color:var(--amber); color:var(--amber-bright); }
-.lines-table .price { font-family:var(--font); font-size:12px; color:var(--text-dim); }
-.lines-table .sold { font-family:var(--font); font-size:12px; color:var(--primary); font-weight:600; }
-.del-line { color:var(--red-bright); cursor:pointer; font-size:18px; background:none; border:none; padding:0 6px; }
-.del-line:hover { color:var(--red); }
-
-.summary-bar { display:flex; justify-content:flex-end; gap:32px; padding:16px 10px 0; margin-top:8px; border-top:1px solid var(--border-strong); }
-.summary-item { text-align:right; }
-.summary-label { font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-faint); }
-.summary-val { font-family:var(--font); font-size:16px; font-weight:600; color:var(--primary); }
-
-.detail-actions { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
-.detail-actions .right { margin-left:auto; display:flex; gap:12px; }
-
-.toast { position:fixed; bottom:24px; right:24px; background:var(--bg-card); border:1px solid var(--border-strong); border-left:3px solid var(--primary); border-radius:6px; padding:12px 18px; font-size:13px; box-shadow:0 8px 24px var(--shadow); z-index:400; opacity:0; transform:translateY(10px); transition:all 0.2s; pointer-events:none; }
-.toast.show { opacity:1; transform:translateY(0); }
-.toast.error { border-left-color:var(--red); }
-.toast.error .toast-icon { color:var(--red-bright); }
-.toast-icon { color:var(--primary); margin-right:6px; }
-
-/* Tira de info del cliente */
-.client-info-bar { display:flex; flex-wrap:wrap; gap:18px; align-items:center; padding:10px 14px; margin-bottom:14px; background:var(--bg); border:1px solid var(--border); border-radius:8px; }
-.client-info-item { display:flex; align-items:center; gap:8px; font-size:12px; }
-.cii-label { font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-faint); font-weight:600; }
-.cii-val { color:var(--text-dim); }
-.cii-val.mono { font-family:var(--font); }
-.cii-copy { background:transparent; border:1px solid var(--border-strong); color:var(--text-dim); width:22px; height:22px; border-radius:4px; cursor:pointer; font-size:12px; display:inline-flex; align-items:center; justify-content:center; padding:0; }
-.cii-copy:hover { border-color:var(--primary); color:var(--primary); }
-.cii-re-toggle { display:flex; align-items:center; gap:6px; cursor:pointer; font-size:12px; color:var(--text-dim); margin-left:auto; padding:4px 10px; border:1px solid var(--border-strong); border-radius:5px; }
-.cii-re-toggle input { accent-color:var(--primary); }
-.cii-re-toggle:hover { border-color:var(--primary-dim); }
-
-/* Modal de liquidación */
-.modal-overlay { position:fixed; inset:0; background:var(--scrim); display:none; align-items:center; justify-content:center; z-index:100; padding:20px; }
-.modal-overlay.active { display:flex; }
-.liq-modal { background:var(--bg-elev); border:1px solid var(--border-strong); border-radius:12px; width:100%; max-width:460px; box-shadow:0 30px 80px var(--shadow); }
-.liq-header { display:flex; justify-content:space-between; align-items:center; padding:20px 24px; border-bottom:1px solid var(--border); }
-.liq-title { font-family:var(--font); font-size:20px; font-weight:500; }
-.liq-title em { font-style:italic; color:var(--primary); font-weight:400; }
-.modal-close { background:none; border:none; color:var(--text-dim); font-size:24px; cursor:pointer; line-height:1; padding:0 4px; }
-.modal-close:hover { color:var(--red-bright); }
-.liq-body { padding:24px; }
-.liq-amount-box { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:14px 18px; margin-bottom:20px; text-align:center; }
-.liq-amount-label { font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-faint); font-weight:600; }
-.liq-amount-base { font-family:var(--font); font-size:24px; font-weight:600; color:var(--text); margin-top:4px; }
-.liq-field { margin-bottom:18px; }
-.liq-field label { display:block; font-size:10px; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-faint); font-weight:600; margin-bottom:8px; }
-.liq-options { display:flex; gap:6px; flex-wrap:wrap; }
-.liq-opt { background:var(--bg); border:1px solid var(--border-strong); color:var(--text-dim); font-family:var(--font); font-size:12px; padding:8px 12px; border-radius:6px; cursor:pointer; }
-.liq-opt:hover { border-color:var(--primary-dim); color:var(--text); }
-.liq-opt.active { background:var(--primary-dim); color:var(--bg); border-color:var(--primary-dim); font-weight:600; }
-.liq-summary { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:14px 18px; font-family:var(--font); font-size:12px; color:var(--text-dim); line-height:1.8; }
-.liq-summary .liq-total { color:var(--primary); font-weight:600; font-size:15px; }
-.liq-summary .liq-row { display:flex; justify-content:space-between; }
-.liq-actions { display:flex; justify-content:flex-end; gap:10px; padding:16px 24px; border-top:1px solid var(--border); }
-
-.pager-tag { font-family:var(--font); font-size:11px; color:var(--text-faint); text-align:center; padding:16px; }
-
-/* Tienda, nota para el cliente y estado de firma */
-.btn-primary:disabled, .btn-secondary:disabled { opacity:0.45; cursor:not-allowed; }
-.field textarea { background:var(--bg); border:1px solid var(--border-strong); color:var(--text); font-family:var(--font); font-size:13px; padding:9px 12px; border-radius:5px; outline:none; resize:none; }
-.field textarea:focus { border-color:var(--primary); }
-.field input[readonly], .field textarea[readonly], .field select:disabled { opacity:0.7; }
-.dep-store { color:var(--amber-bright); font-weight:500; }
-.sig-chip { font-family:var(--font); font-size:10px; padding:2px 8px; border-radius:20px; white-space:nowrap; margin-left:6px; vertical-align:middle; }
-.sig-ok { background:color-mix(in srgb, var(--primary) 12%, transparent); color:var(--primary); }
-.sig-pend { background:color-mix(in srgb, var(--text-dim) 12%, transparent); color:var(--text-dim); }
-.sig-pend.required { background:color-mix(in srgb, var(--red) 15%, transparent); color:var(--red-bright); font-weight:600; }
-.person-chip { background:color-mix(in srgb, var(--warn) 16%, transparent); color:var(--warn); border:1px solid color-mix(in srgb, var(--warn) 45%, transparent); font-weight:700; }
-.filter-btn.person.active { background:var(--warn); border-color:var(--warn); color:var(--warnbg); }
-.detail-notice { display:none; padding:10px 14px; margin-bottom:14px; border-radius:8px; font-size:12px; border:1px solid var(--amber); background:color-mix(in srgb, var(--amber) 8%, transparent); color:var(--amber-bright); }
+/* Tira de datos del cliente */
+.client-info-bar { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:12px 14px; margin-top:12px; background:var(--elev); border-radius:16px; }
+.client-info-item { display:flex; align-items:center; gap:8px; font-size:14px; min-width:0; }
+.cii-label { font-size:12px; font-weight:600; color:var(--dim); }
+.cii-val { color:var(--ink); overflow-wrap:anywhere; }
+.cii-copy { background:var(--soft); border:0; color:var(--blue); width:44px; height:44px; border-radius:50%; display:inline-grid; place-items:center; }
+.cii-re-toggle { display:flex; align-items:center; gap:10px; cursor:pointer; font-size:15px; color:var(--ink); min-height:44px; }
+.detail-notice { display:none; padding:12px 16px; border-radius:18px; font-size:15px; background:var(--warnbg); color:var(--warn); }
 .detail-notice.active { display:block; }
-.detail-notice div + div { margin-top:4px; }
-.sig-item { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); }
-.sig-item:last-child { border-bottom:none; }
-.sig-item img { background:#fff; border-radius:4px; height:48px; max-width:140px; object-fit:contain; }
-.sig-item .sig-info { flex:1; min-width:180px; font-size:12px; color:var(--text-dim); }
-.sig-item .sig-info strong { color:var(--text); }
-.sig-item.voided { opacity:0.55; }
-.sig-item.voided img { filter:grayscale(1); }
-.mono-small { font-family:var(--font); font-size:11px; }
+.detail-notice div + div { margin-top:6px; }
 
-/* Pantalla de firma (pantalla completa) */
-.sign-overlay { position:fixed; inset:0; z-index:300; background:var(--bg); display:none; flex-direction:column; overflow-y:auto; overscroll-behavior:contain; padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+/* Líneas */
+.lines-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:6px; }
+.lines-head .detail-box-title { margin:0; }
+.lines-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.lines-table { width:100%; border-collapse:collapse; }
+.lines-table th { text-align:left; padding:8px 8px; font-size:12px; font-weight:600; color:var(--dim); border-bottom:1px solid var(--line); }
+.lines-table th.num, .lines-table td.num { text-align:right; }
+.lines-table td { padding:8px 8px; border-bottom:1px solid var(--line); font-size:15px; }
+.lines-table tr:last-child td { border-bottom:0; }
+.lines-table .code { color:var(--ink); font-weight:600; }
+.lines-table input { width:84px; text-align:right; padding:6px 10px; min-height:44px; }
+.lines-table input.recount { border-color:var(--warn); width:56px; text-align:center; }
+.lines-table .price { color:var(--dim); }
+.lines-table .sold { color:var(--ink); font-weight:600; }
+.lines-table .sm, .lines-table .pname-sm { display:none; }
+.lines-empty { padding:22px 8px; text-align:center; color:var(--dim); font-size:15px; }
+.del-line { color:var(--bad); background:var(--badbg); border:0; width:44px; height:44px; border-radius:50%; font-size:22px; line-height:1; }
+.stp { display:inline-flex; align-items:center; border-radius:22px; background:var(--soft); }
+.stp button { width:44px; height:44px; border:0; background:none; color:var(--ink); font-size:24px; line-height:1; border-radius:50%; }
+.stp input.recount { border:0 !important; background:transparent !important; width:44px !important; padding:0 !important; font-weight:600; -moz-appearance:textfield; appearance:textfield; }
+.stp input::-webkit-outer-spin-button, .stp input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+
+/* Totales */
+.summary-bar { display:flex; flex-direction:column; gap:6px; font-size:16px; }
+.summary-item { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+.summary-label { color:var(--dim); }
+.summary-val { color:var(--ink); text-align:right; }
+.summary-item:last-child { font-size:20px; font-weight:700; margin-top:2px; }
+.summary-item:last-child .summary-label { color:var(--ink); }
+
+/* Más acciones (las secundarias; la principal va en la barra de abajo) */
+.detail-actions .right { display:flex; flex-wrap:wrap; gap:8px; }
+.detail-actions .right > button { flex:1 1 calc(50% - 8px); min-width:0; background:var(--soft); color:var(--ink); }
+.ui-proxied { display:none !important; }
+.dep-more.empty { display:none; }
+.detail-danger { display:flex; justify-content:center; padding:4px 0 8px; }
+#uiActionBar[hidden] { display:none; }
+#uiActionBar .ui-btn2 { flex:none; height:56px; min-height:56px; border-radius:28px; background:var(--card); box-shadow:none; padding:0 20px; font-size:16px; }
+#uiActionBar .ui-cta { text-decoration:none; font-size:17px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#uiActionBar .ui-cta[aria-disabled="true"] { opacity:.5; }
+body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
+
+/* Firmas guardadas */
+.sig-item { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
+.sig-item:last-child { border-bottom:none; padding-bottom:0; }
+.sig-item img { background:#fff; border-radius:8px; height:52px; max-width:140px; object-fit:contain; }
+.sig-item .sig-info { flex:1; min-width:180px; font-size:14px; color:var(--dim); }
+.sig-item .sig-info strong { color:var(--ink); }
+.sig-item .sig-void { color:var(--bad); }
+.sig-item.voided { opacity:.6; }
+.sig-item.voided img { filter:grayscale(1); }
+.mono-small { font-size:12px; }
+
+/* ===== FACTURACIÓN ===== */
+#factView .fact-intro { color:var(--dim); font-size:15px; margin:0 0 14px; }
+#factView .fact-toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+#factView #factCount { margin-left:auto; color:var(--dim); font-size:14px; }
+#factView .fact-row { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line); flex-wrap:wrap; }
+#factView .fact-info { flex:1; min-width:0; }
+#factView .fact-mark { white-space:nowrap; }
+#factView #factLog { margin-top:12px; display:flex; flex-direction:column; gap:4px; font-size:14px; }
+#factView .fact-warn { color:var(--warn); font-size:13px; }
+
+/* ===== DIÁLOGOS ===== */
+.modal-overlay { position:fixed; inset:0; display:none; align-items:flex-end; justify-content:center; padding:10px 10px calc(10px + env(safe-area-inset-bottom)); }
+.modal-overlay.active { display:flex; }
+.liq-modal { background:var(--card); border-radius:30px; width:100%; max-width:480px; max-height:calc(100vh - 40px); overflow-y:auto; box-shadow:0 18px 50px var(--shadow); }
+.liq-header { display:flex; justify-content:space-between; align-items:center; padding:18px 12px 6px 20px; }
+.liq-title { font-size:20px; font-weight:700; letter-spacing:-.015em; color:var(--ink); }
+.liq-title em { font-style:normal; }
+.modal-close { background:var(--soft); border:0; color:var(--ink); width:44px; height:44px; border-radius:50%; font-size:24px; line-height:1; }
+.liq-body { padding:12px 20px; }
+.liq-amount-box { background:var(--elev); border-radius:18px; padding:14px 18px; margin-bottom:18px; text-align:center; }
+.liq-amount-label { font-size:13px; font-weight:600; color:var(--dim); }
+.liq-amount-base { font-size:28px; font-weight:700; color:var(--ink); margin-top:2px; }
+.liq-field { margin-bottom:18px; }
+.liq-field label { display:block; font-size:13px; font-weight:600; color:var(--dim); margin-bottom:8px; }
+.liq-options { display:flex; gap:8px; flex-wrap:wrap; }
+.liq-opt { background:var(--soft); border:0; color:var(--ink); font:600 15px/1.2 var(--font); padding:0 16px; min-height:44px; border-radius:22px; }
+.liq-opt.active { background:var(--ink); color:var(--bg); }
+.liq-summary { background:var(--elev); border-radius:18px; padding:14px 18px; font-size:15px; color:var(--dim); line-height:1.7; }
+.liq-summary .liq-total { color:var(--ink); font-weight:700; font-size:18px; }
+.liq-summary .liq-row { display:flex; justify-content:space-between; gap:12px; }
+.liq-note { margin-top:8px; color:var(--warn); font-size:13px; line-height:1.4; }
+.liq-actions { display:flex; gap:10px; padding:8px 20px 20px; }
+.liq-actions button { flex:1; min-height:52px; border-radius:26px; font-size:16px; }
+.ask-modal textarea { width:100%; min-height:80px; margin-top:12px; resize:vertical; }
+.ask-body { font-size:15px; color:var(--dim); line-height:1.5; }
+.ask-body strong { color:var(--ink); }
+#askModal { z-index:350 !important; }
+.pager-tag { font-size:13px; color:var(--dim); text-align:center; padding:16px; }
+
+/* Pantalla de firma (pantalla completa). El recuadro de firma es siempre blanco con tinta oscura. */
+.sign-overlay { position:fixed; inset:0; z-index:300 !important; background:var(--bg) !important; display:none; flex-direction:column; overflow-y:auto; overscroll-behavior:contain; padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
 .sign-overlay.active { display:flex; }
 .sign-inner { width:100%; max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
 .sign-head { display:flex; align-items:center; gap:12px; }
-.sign-head .liq-title { flex:1; }
-.sign-summary { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:12px 14px; font-size:13px; }
-.sign-summary .ss-row { display:flex; justify-content:space-between; gap:12px; padding:4px 0; }
-.sign-summary .ss-row + .ss-row { border-top:1px solid var(--border); }
-.sign-summary .ss-what { color:var(--text-dim); }
-.sign-summary .ss-val { font-family:var(--font); color:var(--primary); text-align:right; white-space:nowrap; }
-.sign-pad-wrap { position:relative; background:#fff; border-radius:8px; border:2px solid var(--border-strong); height:240px; touch-action:none; }
-.sign-pad-wrap canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; border-radius:6px; cursor:crosshair; }
-.sign-pad-hint { position:absolute; left:14px; right:14px; bottom:34px; border-bottom:1px dashed #b8c2d0; color:#9aa6b8; font-size:11px; pointer-events:none; text-align:left; padding-bottom:2px; }
+.sign-head .liq-title { flex:1; font-size:24px; }
+.sign-summary { background:var(--card); border-radius:18px; padding:12px 16px; font-size:15px; }
+.sign-summary .ss-row { display:flex; justify-content:space-between; gap:12px; padding:6px 0; }
+.sign-summary .ss-row + .ss-row { border-top:1px solid var(--line); }
+.sign-summary .ss-what { color:var(--dim); }
+.sign-summary .ss-val { color:var(--ink); font-weight:600; text-align:right; white-space:nowrap; }
+.sign-pad-wrap { position:relative; background:#fff; border-radius:18px; border:2px solid var(--line-strong); height:240px; touch-action:none; }
+.sign-pad-wrap canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; border-radius:16px; cursor:crosshair; }
+.sign-pad-hint { position:absolute; left:14px; right:14px; bottom:34px; border-bottom:1px dashed #b8c2d0; color:#5b6880; font-size:13px; pointer-events:none; text-align:left; padding-bottom:2px; }
 .sign-actions { display:flex; gap:10px; }
-.sign-actions .btn-primary { flex:1; font-size:15px; padding:13px 16px; }
-.sign-actions .btn-secondary { padding:13px 16px; }
-.sign-error { display:none; padding:10px 14px; border-radius:8px; border:1px solid var(--red); background:color-mix(in srgb, var(--red) 10%, transparent); color:var(--red-bright); font-size:13px; }
+.sign-actions .btn-primary { flex:1; min-height:56px; border-radius:28px; font-size:17px; }
+.sign-actions .btn-secondary { min-height:56px; border-radius:28px; padding:0 22px; background:var(--card); }
+.sign-error { display:none; padding:12px 16px; border-radius:18px; background:var(--badbg); color:var(--bad); font-size:15px; }
 .sign-error.active { display:block; }
 .sign-done { display:none; text-align:center; padding:24px 8px; }
 .sign-done.active { display:block; }
-.sign-done-title { font-family:var(--font); font-size:24px; color:var(--primary); margin-bottom:8px; }
-.sign-done .btn-primary, .sign-done .btn-secondary { width:100%; margin-top:10px; padding:13px 16px; font-size:15px; }
+.sign-done-title { font-size:28px; font-weight:700; color:var(--up); margin-bottom:8px; }
+.sign-done .btn-primary, .sign-done .btn-secondary { width:100%; margin-top:10px; min-height:56px; border-radius:28px; font-size:17px; }
+.sign-done .btn-secondary { background:var(--card); }
 
-/* Modal de confirmación propio (confirm()/prompt() nativos fallan en iPhone en modo app) */
-.ask-modal textarea { width:100%; min-height:70px; background:var(--bg); border:1px solid var(--border-strong); color:var(--text); font-family:var(--font); font-size:13px; padding:9px 12px; border-radius:5px; outline:none; resize:vertical; margin-top:10px; }
-.ask-modal textarea:focus { border-color:var(--primary); }
-.ask-body { font-size:13px; color:var(--text-dim); line-height:1.6; }
-#askModal { z-index:350; }
-
-@media (max-width:768px) {
-  .app-header { padding:14px 16px; }
-  .header-inner { gap:12px; flex-wrap:wrap; }
-  h1 { font-size:22px; }
-  .main-content { padding:16px; }
-  .dep-card { grid-template-columns:auto 1fr; gap:10px; }
-  .dep-stat { text-align:left; grid-column:2; }
-  .field-row { flex-direction:column; }
-  /* Botones del detalle: en varias filas, sin apretujarse */
-  .detail-actions .right { margin-left:0; width:100%; flex-wrap:wrap; gap:8px; }
-  .detail-actions .right > button { flex:1 1 45%; }
-  .detail-actions #btnSignVisit, .detail-actions #btnSignOne { flex-basis:100%; }
-}
-
-/* Acciones arriba, eliminar abajo; columnas cortas solo en móvil */
-.ml-auto { margin-left:auto; }
-.detail-actions { margin-bottom:16px; }
-.detail-danger { display:flex; justify-content:flex-end; }
-.lines-table .sm, .lines-table .pname-sm { display:none; }
-
-/* Móvil (iPhone): todo más compacto para deslizar menos */
-@media (max-width:600px) {
-  .app-header { padding:calc(8px + env(safe-area-inset-top)) 12px 8px; }
-  .header-inner { gap:8px; flex-wrap:nowrap; }
-  .back-link { padding:6px 10px; }
-  h1 { font-size:20px; }
-  .subtitle { font-size:9.5px; letter-spacing:0.05em; }
-  #btnNew { padding:8px 12px; }
-  .main-content { padding:10px 12px; }
-  /* Lista */
-  .filters { gap:6px; margin-bottom:10px; }
-  .filter-btn { padding:6px 10px; }
-  #btnSyncCal, #btnFacturar { margin-left:0 !important; padding:6px 10px; font-size:12px; }
-  .search-box { margin-left:0; min-width:0; flex:1 1 100%; padding:6px 10px; }
-  .search-box input { font-size:16px; }
-  .dep-card { position:relative; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px 8px; padding:10px 12px; margin-bottom:8px; }
-  .dep-card > div:nth-child(2) { grid-column:1 / -1; padding-right:86px; }
-  .dep-card .status-pill { position:absolute; top:10px; right:10px; }
-  .dep-stat { text-align:left; grid-column:auto; }
-  .dep-stat-num { font-size:13px; }
-  .dep-stat-label { font-size:9px; }
-  .dep-client { font-size:14px; }
-  /* Detalle */
-  /* Todos los botones (también «← Lista») fluyen de 3 en 3 */
-  .detail-actions { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
-  .detail-actions .right { display:contents; }
-  .detail-actions > button, .detail-actions .right > button { flex:1 1 calc(33.33% - 6px); min-width:0; padding:8px 4px; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center; }
-  .detail-actions .right > #btnSignVisit, .detail-actions .right > #btnSignOne { flex-basis:100%; order:-1; }
-  .detail-box { padding:12px; margin-bottom:10px; }
-  .detail-box-title { font-size:16px; margin-bottom:8px; }
-  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
-  .field-row .field { min-width:0; max-width:none !important; }
-  #clientSearchWrap { grid-column:1 / -1; }
-  .field { min-width:0; gap:3px; }
-  .field label { font-size:9.5px; letter-spacing:0.08em; }
-  .field input, .field select, .field textarea { font-size:16px; padding:7px 9px; }  /* 16px: el iPhone no hace zoom */
-  .client-info-bar { gap:6px 12px; padding:8px 10px; margin-bottom:10px; }
-  .cii-re-toggle { margin-left:0; }
-  .detail-box .field[style*="margin-bottom:16px"] { margin-bottom:8px !important; }
-  /* Tabla de líneas: referencia con el nombre debajo y cabeceras cortas */
-  .lines-table .lg, .lines-table .name-col { display:none; }
-  .lines-table .sm { display:inline; }
-  .lines-table .pname-sm { display:block; font-family:var(--font); font-size:10.5px; color:var(--text-dim); line-height:1.2; white-space:normal; }
-  .lines-table { margin-top:4px; }
-  .lines-table th, .lines-table td { padding:6px 3px; }
-  .lines-table th { font-size:9px; letter-spacing:0.04em; }
-  .lines-table td.code { max-width:130px; }
-  .lines-table input { width:50px; font-size:16px; padding:4px 5px; }
-  .lines-table input[data-f="price"] { width:64px !important; }
-  .lines-table .price, .lines-table .sold { font-size:11.5px; white-space:nowrap; }
-  .summary-bar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px 10px; padding:10px 2px 0; }
-  .summary-label { font-size:9px; }
-  .summary-val { font-size:14px; }
+/* Móvil: cada línea del depósito es una ficha, sin tabla que desborde */
+@media (max-width:640px) {
+  .lines-table, .lines-table tbody { display:block; }
+  .lines-table thead { display:none; }
+  .lines-table tr { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 14px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .lines-table tr:last-child { border-bottom:0; padding-bottom:2px; }
+  .lines-table td { display:block; padding:0; border:0; text-align:left !important; }
+  .lines-table td.name-col { display:none; }
+  .lines-table td.code { flex:1 1 100%; order:-2; }
+  .lines-table td.del-col { order:9; margin-left:auto; align-self:center; }
+  .lines-table td.del-col:empty { display:none; }
+  .lines-table .pname-sm { display:block; font-size:14px; font-weight:400; color:var(--dim); line-height:1.3; }
+  .lines-table td[data-l]::before { content:attr(data-l); display:block; font-size:12px; font-weight:600; color:var(--dim); margin-bottom:3px; }
+  .lines-table td[data-l] { min-height:44px; }
+  .lines-table td.imp { margin-left:auto; text-align:right !important; }
+  .lines-table td.imp + td.del-col { margin-left:0; }
+  .lines-table input { width:76px; }
+  .lines-table input[data-f="price"] { width:84px !important; }
+  .lines-empty { display:block; }
 }
 </style>
 <link rel="stylesheet" href="./ui.css">
@@ -301,11 +274,11 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
   <div class="header-inner">
     <a href="./index.html" class="back-link" id="backHome">← Inicio</a>
     <div>
-      <h1>Depós<em>itos</em></h1>
-      <div class="subtitle" id="headerStats">— · v40</div>
+      <h1>Depósitos</h1>
+      <div class="subtitle" id="headerStats">—</div>
     </div>
     <div class="ml-auto" data-privacy-slot></div>
-    <button class="btn-primary" id="btnNew">+ Nuevo</button>
+    <button class="btn-primary" id="btnNew" data-ui-proxy>+ Nuevo</button>
   </div>
 </header>
 
@@ -313,45 +286,42 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
 
   <!-- ===== VISTA LISTA ===== -->
   <div class="list-view" id="listView">
-    <div class="filters">
-      <button class="filter-btn active" data-status="all">Todos</button>
-      <button class="filter-btn" data-status="abierto">Abiertos</button>
-      <button class="filter-btn" data-status="recontado">Recontados</button>
-      <button class="filter-btn" data-status="facturado">Facturados</button>
-      <button class="filter-btn person" id="filterPeople" style="display:none;" title="Solo los depósitos en los que ha intervenido otra persona">👤</button>
-      <button class="btn-secondary" id="btnSyncCal" title="Crea los cobros pendientes que falten (el calendario A/B lo recalcula el servidor al facturar)" style="margin-left:8px;">↻ Sincronizar cobros</button>
-      <button class="btn-secondary" id="btnFacturar" title="Depósitos recontados pendientes de crear factura" style="margin-left:8px;">📑 Facturar a Holded</button>
-      <div class="search-box">
-        <span style="color:var(--text-faint)">⌕</span>
-        <input type="text" id="searchInput" placeholder="buscar: cliente, NIF, CP, producto, nº..." autocomplete="off">
-      </div>
+    <div class="op-links">
+      <a class="ui-card" href="./contactos.html"><span class="ui-ic violet"><span data-ui-icon="personas"></span></span><span><span class="ui-b">Clientes</span><span class="ui-d">Fichas y condiciones</span></span></a>
+      <a class="ui-card" href="./colaboradores.html"><span class="ui-ic amber"><span data-ui-icon="persona"></span></span><span><span class="ui-b">Colaboradores</span><span class="ui-d">Ventas y comisiones</span></span></a>
     </div>
-    <div id="depList"></div>
+    <div class="ui-chips filters" role="group" aria-label="Filtrar por estado">
+      <button class="filter-btn ui-chip active" data-status="all">Todos</button>
+      <button class="filter-btn ui-chip" data-status="abierto">Abiertos</button>
+      <button class="filter-btn ui-chip" data-status="recontado">Recontados</button>
+      <button class="filter-btn ui-chip" data-status="facturado">Facturados</button>
+      <button class="filter-btn ui-chip person" id="filterPeople" style="display:none;" title="Solo los depósitos en los que ha intervenido otra persona"></button>
+    </div>
+    <label class="search-box">
+      <span data-ui-icon="buscar"></span>
+      <input type="search" id="searchInput" placeholder="Cliente, NIF, CP, producto, nº…" autocomplete="off" aria-label="Buscar depósitos">
+    </label>
+    <div class="dep-tools">
+      <button class="btn-secondary" id="btnFacturar" title="Depósitos recontados pendientes de crear factura">Facturar a Holded</button>
+      <button class="btn-secondary" id="btnSyncCal" title="Crea los cobros pendientes que falten (el calendario A/B lo recalcula el servidor al facturar)">Sincronizar cobros</button>
+    </div>
+    <div id="depList" class="ui-card"></div>
   </div>
 
   <!-- ===== VISTA DETALLE / CREAR / RECONTAR ===== -->
   <div class="detail-view" id="detailView">
-    <!-- Acciones ARRIBA: volver, PDF, firmar, guardar… sin tener que bajar -->
-    <div class="detail-actions">
-      <button class="btn-secondary" id="btnBack">← Lista</button>
-      <div class="right">
-        <button class="btn-primary" id="btnSignVisit" style="display:none;">✍️ Firma del cliente</button>
-        <button class="btn-secondary" id="btnSignOne" style="display:none;">✍️ Firmar este depósito</button>
-        <button class="btn-pdf" id="btnPdfEntrega" style="display:none;">PDF entrega</button>
-        <button class="btn-pdf" id="btnPdfFactura" style="display:none;">PDF liquidación</button>
-        <button class="btn-secondary" id="btnRecount" style="display:none;">Pasar a recuento</button>
-        <button class="btn-primary" id="btnLiquidar" style="display:none;" title="Liquidar: forma de pago + régimen">Liquidar</button>
-        <button class="btn-primary" id="btnInvoice" style="display:none;">🧾 Facturar en Holded</button>
-        <button class="btn-secondary" id="btnSendEmail" style="display:none;">✉️ Enviar factura</button>
-        <button class="btn-secondary" id="btnPayMethod" style="display:none;" title="Cambiar la forma de pago (depósito, cobro y factura de Holded)">💳 Forma de pago</button>
-        <button class="btn-primary" id="btnNextDeposit" style="display:none;" title="Nuevo depósito para la misma tienda">+ Siguiente</button>
-        <button class="btn-primary" id="btnSave">Guardar</button>
-      </div>
+    <button class="btn-secondary" id="btnBack"><span data-ui-icon="atras"></span>Depósitos</button>
+    <div class="dep-head">
+      <h1 class="ui-h1" id="uiDepName">Nuevo depósito</h1>
+      <div class="ui-d" id="uiDepSub"></div>
+      <div class="ui-d" id="detailTitle"></div>
     </div>
+    <div class="ui-card ui-progress" id="uiProgress" role="img" aria-label="Estado: abierto"><div>Abierto</div><div>Recontado</div><div>Facturado</div><div>Cobrado</div></div>
+
+    <!-- Avisos: depósito firmado (bloqueado), cliente que exige firma -->
+    <div class="detail-notice" id="detailNotice"></div>
 
     <div class="detail-box">
-      <div class="detail-box-title" id="detailTitle">Nuevo depósito</div>
-
       <div class="field-row">
         <div class="field product-search" id="clientSearchWrap" style="flex:2;">
           <label>Cliente *</label>
@@ -375,7 +345,7 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
           <label>Fecha recuento</label>
           <input type="date" id="recountDate" class="mono">
         </div>
-        <div class="field">
+        <div class="field field-status">
           <label>Estado</label>
           <input type="text" id="statusDisplay" class="mono" readonly value="abierto" style="text-transform:uppercase;">
         </div>
@@ -386,7 +356,7 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
         <div class="client-info-item">
           <span class="cii-label">Email</span>
           <span class="cii-val mono" id="cibEmail">—</span>
-          <button type="button" class="cii-copy" id="cibCopyEmail" title="Copiar email">⧉</button>
+          <button type="button" class="cii-copy" id="cibCopyEmail" title="Copiar email" aria-label="Copiar email"><span data-ui-icon="lista"></span></button>
         </div>
         <div class="client-info-item">
           <span class="cii-label">Tel</span>
@@ -404,9 +374,10 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
         </div>
       </div>
 
-      <!-- Avisos: depósito firmado (bloqueado), cliente que exige firma -->
-      <div class="detail-notice" id="detailNotice"></div>
+    </div>
 
+    <div class="detail-box">
+      <div class="lines-head"><div class="detail-box-title" id="uiLinesTitle">Productos</div><span class="ui-d" id="uiLinesUnits"></span></div>
       <!-- Buscador de productos (solo visible en abierto) -->
       <div class="field product-search" id="productSearchWrap">
         <label>Añadir producto (escribe código o nombre)</label>
@@ -431,7 +402,9 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
         <tbody id="linesBody"></tbody>
       </table>
       </div>
+    </div>
 
+    <div class="detail-box">
       <div class="summary-bar" id="summaryBar"></div>
     </div>
 
@@ -452,6 +425,26 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
       <div id="sigListDetail"></div>
     </div>
 
+    <!-- Acciones secundarias. La principal de cada estado está en la barra de abajo (#uiActionBar) -->
+    <div class="detail-box dep-more" id="uiMore">
+      <div class="detail-box-title">Más acciones</div>
+      <div class="detail-actions">
+        <div class="right">
+        <button class="btn-primary" id="btnSignVisit" style="display:none;">Firma del cliente</button>
+        <button class="btn-secondary" id="btnSignOne" style="display:none;">Firmar este depósito</button>
+        <button class="btn-secondary" id="btnPdfEntrega" style="display:none;">PDF entrega</button>
+        <button class="btn-secondary" id="btnPdfFactura" style="display:none;">PDF liquidación</button>
+        <button class="btn-secondary" id="btnRecount" style="display:none;">Pasar a recuento</button>
+        <button class="btn-primary" id="btnLiquidar" style="display:none;" title="Liquidar: forma de pago + régimen">Liquidar</button>
+        <button class="btn-primary" id="btnInvoice" style="display:none;">Facturar</button>
+        <button class="btn-secondary" id="btnSendEmail" style="display:none;">Enviar factura</button>
+        <button class="btn-secondary" id="btnPayMethod" style="display:none;" title="Cambiar la forma de pago (depósito, cobro y factura de Holded)">Forma de pago</button>
+        <button class="btn-primary" id="btnNextDeposit" style="display:none;" title="Nuevo depósito para la misma tienda">+ Siguiente</button>
+        <button class="btn-primary" id="btnSave">Guardar</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Eliminar: abajo, lejos del resto, para no pulsarlo sin querer -->
     <div class="detail-danger">
       <button class="btn-danger" id="btnDelete" style="display:none;">Eliminar depósito</button>
@@ -462,9 +455,9 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
   <div id="factView" style="display:none;">
     <div class="detail-box">
       <div class="detail-box-title">Facturar a Holded</div>
-      <p style="color:var(--text-dim);font-size:13px;margin:6px 0 14px;">Depósitos pendientes de factura. Pulsa <strong>🧾 Facturar en Holded</strong> en cada uno para emitir su factura real, o selecciona varios y usa <strong>Emitir seleccionados a Holded</strong>. Se emiten de la <strong>más antigua a la más nueva</strong> (la numeración debe ser correlativa con la fecha). Los de <strong>régimen B</strong> no van a Holded (usa <em>Marcar facturado</em>).</p>
+      <p class="fact-intro">Depósitos pendientes de factura. Pulsa <strong>Facturar en Holded</strong> en cada uno para emitir su factura real, o selecciona varios y usa <strong>Emitir seleccionados a Holded</strong>. Se emiten de la <strong>más antigua a la más nueva</strong> (la numeración debe ser correlativa con la fecha). Los de <strong>régimen B</strong> no van a Holded (usa <em>Marcar facturado</em>).</p>
       <div class="fact-toolbar">
-        <button class="btn-secondary" id="factBack">← Volver a la lista</button>
+        <button class="btn-secondary" id="factBack">Volver a la lista</button>
         <button class="btn-secondary" id="factSelAll">Marcar / desmarcar todos</button>
         <button class="btn-primary" id="factEmit">Emitir seleccionados a Holded</button>
         <span id="factCount"></span>
@@ -477,23 +470,19 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
 </main>
 </div><!-- /#app -->
 
-<style>
-  #factView .fact-toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
-  #factView #factCount { margin-left:auto; color:var(--text-faint); font-size:12px; }
-  #factView .fact-row { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; background:var(--bg-card); }
-  #factView .fact-cb { width:18px; height:18px; flex-shrink:0; accent-color:var(--primary); }
-  #factView .fact-info { flex:1; min-width:0; }
-  #factView .fact-mark { white-space:nowrap; }
-  #factView #factLog { margin-top:12px; display:flex; flex-direction:column; gap:4px; }
-  #factView .fact-warn { color:var(--amber-bright); font-size:11px; }
-</style>
+<!-- Una sola acción principal según el estado; pulsa el botón real de «Más acciones» -->
+<div class="ui-actionbar ui-glass" id="uiActionBar" hidden>
+  <button type="button" class="ui-btn2" id="uiActSave">Guardar</button>
+  <a class="ui-cta" id="uiActMain" role="button" href="#"></a>
+</div>
+
 
 <!-- MODAL DE LIQUIDACIÓN (al pasar a recuento) -->
 <div class="modal-overlay" id="liqModal">
   <div class="liq-modal">
     <div class="liq-header">
       <div class="liq-title">Liquidar <em>recuento</em></div>
-      <button class="modal-close" id="liqClose">×</button>
+      <button class="modal-close" id="liqClose" aria-label="Cerrar">×</button>
     </div>
     <div class="liq-body">
       <div class="liq-amount-box">
@@ -535,7 +524,7 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
   <div class="sign-inner">
     <div class="sign-head">
       <div class="liq-title">Firma del <em>cliente</em></div>
-      <button class="modal-close" id="signClose" title="Cerrar">×</button>
+      <button class="modal-close" id="signClose" title="Cerrar" aria-label="Cerrar">×</button>
     </div>
     <div class="dep-meta" id="signContext"></div>
 
@@ -557,9 +546,9 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
     </div>
 
     <div class="sign-done" id="signDone">
-      <div class="sign-done-title">Firmado ✓</div>
+      <div class="sign-done-title">Firmado</div>
       <div class="dep-meta" id="signDoneInfo"></div>
-      <button type="button" class="btn-primary" id="signShare">📤 Compartir PDF firmado</button>
+      <button type="button" class="btn-primary" id="signShare">Compartir PDF firmado</button>
       <button type="button" class="btn-secondary" id="signDoneClose">Cerrar</button>
     </div>
   </div>
@@ -570,7 +559,7 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
   <div class="liq-modal ask-modal">
     <div class="liq-header">
       <div class="liq-title" id="askTitle">¿Seguro?</div>
-      <button class="modal-close" id="askClose">×</button>
+      <button class="modal-close" id="askClose" aria-label="Cerrar">×</button>
     </div>
     <div class="liq-body">
       <div class="ask-body" id="askBody"></div>
@@ -714,7 +703,7 @@ function payLabel(m){ return m ? (PAY_LABELS[m] || m) : null; }
 function showToast(msg, isError=false){
   const t=$('toast');
   t.className='toast'+(isError?' error':'');
-  t.innerHTML=(isError?'<span class="toast-icon">⚠</span>':'<span class="toast-icon">✓</span>')+escapeHtml(msg);
+  t.innerHTML=escapeHtml(msg);
   t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'),2800);
 }
@@ -844,7 +833,7 @@ function invoiceBlockedBySig(d){ return clientRequiresSig(d.client_id) && !activ
 function sigChipHtml(d){
   const ok = !!activeSig(d.id, relevantMoment(d));
   const req = clientRequiresSig(d.client_id);
-  if (ok) return '<span class="sig-chip sig-ok">✓ Firmado</span>';
+  if (ok) return '<span class="sig-chip sig-ok">' + MFUI.icon('ok') + 'Firmado</span>';
   if (d.status==='facturado' && !req) return '';  // histórico: no ensuciar la lista
   return `<span class="sig-chip sig-pend ${req?'required':''}">Pendiente de firma</span>`;
 }
@@ -865,7 +854,7 @@ function depPeople(d){
 }
 function peopleChipHtml(d){
   const p = depPeople(d);
-  return Object.keys(p).map(n=>`<span class="sig-chip person-chip" title="${escapeHtml(n)}: ${escapeHtml(p[n].join(', '))}">👤 ${escapeHtml(n)}</span>`).join('');
+  return Object.keys(p).map(n=>`<span class="sig-chip person-chip" title="${escapeHtml(n)}: ${escapeHtml(p[n].join(', '))}">${MFUI.icon('persona')}${escapeHtml(n)}</span>`).join('');
 }
 
 // Nota para el cliente: como mucho dos líneas
@@ -918,7 +907,7 @@ function setClient(clientId, locationId=null){
   renderLocationSelect(c ? c.id : null, locationId);
   // Rellenar tira de info
   const bar = $('clientInfoBar');
-  if (!c){ bar.style.display = 'none'; return; }
+  if (!c){ bar.style.display = 'none'; uiSync(); return; }
   bar.style.display = 'flex';
   $('cibEmail').textContent = c.email || '—';
   $('cibPhone').textContent = c.phone || '—';
@@ -929,6 +918,7 @@ function setClient(clientId, locationId=null){
   // guardar el régimen original en el dataset para detectar cambios
   $('cibHasRE').dataset.originalRegime = c.vat_regime || '';
   $('cibHasRE').dataset.clientId = c.id;
+  uiSync();
 }
 
 function copyToClipboard(text){
@@ -965,7 +955,7 @@ function renderClientResults(term){
 function updateHeaderStats(){
   const abiertos = allDeposits.filter(d=>d.status==='abierto').length;
   const total = allDeposits.length;
-  $('headerStats').textContent = `${total} depósitos · ${abiertos} abiertos · v44`;
+  $('headerStats').textContent = `${total} depósitos · ${abiertos} abiertos`;
 }
 
 // ===== LISTA =====
@@ -982,12 +972,12 @@ function depTotals(d){
 
 function renderList(){
   let result = allDeposits.slice();
-  // Botón 👤: aparece si hay depósitos con intervención de otra persona
+  // Botón de persona: aparece si hay depósitos con intervención de otra persona
   const conPersona = allDeposits.filter(d=>Object.keys(depPeople(d)).length);
   const fp = $('filterPeople');
   if (conPersona.length){
     const nombres = [...new Set(conPersona.flatMap(d=>Object.keys(depPeople(d))))];
-    fp.style.display = ''; fp.textContent = '👤 ' + nombres.join(', ') + ' (' + conPersona.length + ')';
+    fp.style.display = ''; fp.innerHTML = MFUI.icon('persona') + escapeHtml(nombres.join(', ') + ' (' + conPersona.length + ')');
   } else { fp.style.display = 'none'; filterPeople = false; }
   fp.classList.toggle('active', filterPeople);
   if (filterPeople) result = result.filter(d=>Object.keys(depPeople(d)).length);
@@ -1015,13 +1005,14 @@ function renderList(){
     else if (d.status==='recontado'){ dateLabel='recontado'; dateVal=d.recount_date||d.delivery_date; }
     else { dateLabel='facturado'; dateVal=d.invoice_date||d.delivery_date; }
 
-    let stat2, stat3;
+    // Importe de la derecha y línea de unidades
+    let eur, eurLabel, unitsLine;
     if (d.status==='abierto'){
-      stat2 = `<div class="dep-stat"><div class="dep-stat-num">${t.entregado}</div><div class="dep-stat-label">uds entregadas</div></div>`;
-      stat3 = `<div class="dep-stat"><div class="dep-stat-num">${fmtMoneyP(t.valorDeposito)}</div><div class="dep-stat-label">valor (interno)</div></div>`;
+      eur = fmtMoneyP(t.valorDeposito); eurLabel = 'valor (interno)';
+      unitsLine = `${t.nProductos} productos · ${t.entregado} uds entregadas`;
     } else {
-      stat2 = `<div class="dep-stat"><div class="dep-stat-num">${t.vendido} / ${t.entregado}</div><div class="dep-stat-label">vendido / entregado</div></div>`;
-      stat3 = `<div class="dep-stat"><div class="dep-stat-num">${fmtMoneyP(t.importe)}</div><div class="dep-stat-label">${d.status==='facturado'?'facturado':'a facturar'}</div></div>`;
+      eur = fmtMoneyP(t.importe); eurLabel = d.status==='facturado' ? 'facturado' : 'a facturar';
+      unitsLine = `${t.nProductos} productos · vendido ${t.vendido} de ${t.entregado}`;
     }
     // Línea de impuestos (solo cuando ya hay recuento)
     let taxLine = '';
@@ -1033,29 +1024,35 @@ function renderList(){
         taxLine = `<div class="dep-meta dep-tax">Base ${fmtMoneyP(tx.base)} · IVA ${fmtMoneyP(tx.iva)}${tx.tieneRE?` · RE ${fmtMoneyP(tx.re)}`:''} · <strong>Total ${fmtMoneyP(tx.total)}</strong></div>`;
       }
     }
-    const payChip = d.payment_method ? ` · 💳 ${escapeHtml(payLabel(d.payment_method))}` : '';
+    const payChip = d.payment_method ? ` · ${escapeHtml(payLabel(d.payment_method))}` : '';
+    const cobrado = d.status==='facturado' && d.collection_status==='cobrado';
+    const tag = d.status==='abierto' ? ['blue','Abierto'] : d.status==='recontado' ? ['warn','Recontado'] : cobrado ? ['up','Cobrado'] : ['neutral','Facturado'];
     return `
-      <div class="dep-card" data-id="${d.id}">
-        <span class="status-pill status-${d.status}">${d.status}</span>
-        <div>
-          <div class="dep-client">${d.deposit_number!=null?`<span style="color:var(--text-faint);font-family:var(--font);font-size:12px;">#${d.deposit_number}</span> `:''}${escapeHtml(clientName)}${d.location_id?` <span class="dep-store">· ${escapeHtml(locName(d.location_id))}</span>`:''}${sigChipHtml(d)}${peopleChipHtml(d)}</div>
+      <div class="dep-card" data-id="${d.id}" role="button" tabindex="0">
+        <div class="dep-main">
+          <div class="dep-client">${d.deposit_number!=null?`<span class="dep-num">#${d.deposit_number}</span> `:''}${escapeHtml(clientName)}${d.location_id?` <span class="dep-store">· ${escapeHtml(locName(d.location_id))}</span>`:''}</div>
           <div class="dep-meta">${escapeHtml(nif)}${city?' · '+escapeHtml(city):''} · ${dateLabel} ${fmtDate(dateVal)}${payChip}</div>
+          <div class="dep-meta">${unitsLine}</div>
           ${taxLine}
+          <div class="dep-chips">${sigChipHtml(d)}${peopleChipHtml(d)}</div>
         </div>
-        <div class="dep-stat"><div class="dep-stat-num">${t.nProductos}</div><div class="dep-stat-label">productos</div></div>
-        ${stat2}
-        ${stat3}
+        <div class="dep-right">
+          <span class="dep-eur">${eur}</span>
+          <span class="dep-eur-l">${eurLabel}</span>
+          <span class="ui-tag ${tag[0]}">${tag[1]}</span>
+        </div>
       </div>`;
   }).join('');
   cont.querySelectorAll('.dep-card[data-id]').forEach(card=>{
     card.addEventListener('click',()=>openDeposit(card.dataset.id));
+    card.addEventListener('keydown',e=>{ if (e.key==='Enter' || e.key===' '){ e.preventDefault(); openDeposit(card.dataset.id); } });
   });
 }
 
 // ===== VISTA DETALLE =====
-function showListView(){ $('listView').classList.remove('hidden'); $('detailView').classList.remove('active'); $('factView').style.display='none'; }
-function showDetailView(){ $('listView').classList.add('hidden'); $('detailView').classList.add('active'); $('factView').style.display='none'; window.scrollTo({top:0,behavior:'smooth'}); }
-function showFacturacionView(){ $('listView').classList.add('hidden'); $('detailView').classList.remove('active'); $('factView').style.display='block'; window.scrollTo({top:0,behavior:'smooth'}); }
+function showListView(){ $('listView').classList.remove('hidden'); $('detailView').classList.remove('active'); $('factView').style.display='none'; uiView(false); }
+function showDetailView(){ $('listView').classList.add('hidden'); $('detailView').classList.add('active'); $('factView').style.display='none'; uiView(true); window.scrollTo({top:0,behavior:'auto'}); }
+function showFacturacionView(){ $('listView').classList.add('hidden'); $('detailView').classList.remove('active'); $('factView').style.display='block'; uiView(false); window.scrollTo({top:0,behavior:'auto'}); }
 
 // ===== FACTURACIÓN A HOLDED (recontados pendientes de factura) =====
 function openFacturacionView(){ $('factLog').innerHTML=''; renderFacturacion(); showFacturacionView(); }
@@ -1088,8 +1085,8 @@ function renderFacturacion(){
           <div class="dep-meta">${escapeHtml(c?(c.nif||''):'')}${c&&c.city?' · '+escapeHtml(c.city):''} · recuento ${fmtDate(dia)} · ${taxStr}</div>
         </div>
         ${esB
-          ? `<button class="btn-secondary fact-mark" data-id="${d.id}">✓ Marcar facturado</button>`
-          : `<button class="btn-primary fact-emit-one" data-id="${d.id}" ${sinFirma?'disabled title="Este cliente exige el recuento firmado antes de facturar."':''}>🧾 Facturar en Holded</button>`}
+          ? `<button class="btn-secondary fact-mark" data-id="${d.id}">Marcar facturado</button>`
+          : `<button class="btn-primary fact-emit-one" data-id="${d.id}" ${sinFirma?'disabled title="Este cliente exige el recuento firmado antes de facturar."':''}>Facturar en Holded</button>`}
       </div>`;
   }).join('');
   cont.querySelectorAll('.fact-mark').forEach(b=>b.addEventListener('click',guarded(()=>markFacturado(b.dataset.id))));
@@ -1128,7 +1125,7 @@ async function emitSelectedHolded(){
   ids.sort((a,b)=> fechaDe(a).localeCompare(fechaDe(b)));
   const minSel = fechaDe(ids[0]);
   const olderUnsel = allDeposits.filter(d => d.status==='recontado' && !d.holded_invoice_id && (d.regime||'A')!=='B' && !invoiceBlockedBySig(d) && !ids.includes(d.id) && String(depDayKey(d)||'') < minSel);
-  if (olderUnsel.length && !confirm(`⚠ Hay ${olderUnsel.length} depósito(s) MÁS ANTIGUO(s) sin seleccionar. Las facturas se emiten por orden de fecha; si emites estos primero, la numeración quedará descuadrada respecto a la fecha. ¿Continuar igualmente?`)) return;
+  if (olderUnsel.length && !confirm(`Atención: hay ${olderUnsel.length} depósito(s) MÁS ANTIGUO(s) sin seleccionar. Las facturas se emiten por orden de fecha; si emites estos primero, la numeración quedará descuadrada respecto a la fecha. ¿Continuar igualmente?`)) return;
   if (!confirm(`Vas a EMITIR ${ids.length} factura(s) REAL(es) en Holded, en ORDEN DE FECHA (de la más antigua a la más nueva). Es irreversible salvo anulación en Holded. ¿Continuar?`)) return;
   busyHolded = true;
   const log = $('factLog'); log.innerHTML = '';
@@ -1141,10 +1138,10 @@ async function emitSelectedHolded(){
     const { data, error } = await sb.rpc('holded_emit_invoice', { p_deposit_id: id, p_draft: false });
     if (error || !(data && data.ok)){
       fail++;
-      log.innerHTML += `<div style="color:var(--red-bright);font-size:13px;">✗ ${escapeHtml(name)}: ${escapeHtml(error ? error.message : 'no se pudo emitir')}</div>`;
+      log.innerHTML += `<div style="color:var(--bad);">Error · ${escapeHtml(name)}: ${escapeHtml(error ? error.message : 'no se pudo emitir')}</div>`;
     } else {
       ok++;
-      log.innerHTML += `<div style="color:var(--primary);font-size:13px;">✓ ${escapeHtml(name)}: factura ${escapeHtml(data.invoiceNum||'(emitida)')}</div>`;
+      log.innerHTML += `<div style="color:var(--up);">Hecho · ${escapeHtml(name)}: factura ${escapeHtml(data.invoiceNum||'(emitida)')}</div>`;
     }
   }
   busyHolded = false;
@@ -1171,7 +1168,7 @@ async function facturarUnoHolded(id){
   if (invoiceBlockedBySig(dep)){ showToast('Este cliente exige el recuento firmado antes de facturar.',true); return; }
   const dia = String(depDayKey(dep)||'9999-12-31');
   const older = allDeposits.filter(d=> d.status==='recontado' && !d.holded_invoice_id && (d.regime||'A')!=='B' && d.id!==id && (depDayKey(d)||'9999-12-31') < dia);
-  if (older.length && !confirm(`⚠ Hay ${older.length} depósito(s) MÁS ANTIGUO(s) sin facturar. Las facturas deben ir en orden de fecha; si facturas este antes, la numeración quedará descuadrada. ¿Continuar igualmente?`)) return;
+  if (older.length && !confirm(`Atención: hay ${older.length} depósito(s) MÁS ANTIGUO(s) sin facturar. Las facturas deben ir en orden de fecha; si facturas este antes, la numeración quedará descuadrada. ¿Continuar igualmente?`)) return;
   const c = clients.find(x=>x.id===dep.client_id);
   const name = c ? (c.commercial_name||c.legal_name) : 'este cliente';
   if (!confirm(`¿Emitir la factura REAL en Holded de ${name}? (con número fiscal; irreversible salvo anular en Holded)`)) return;
@@ -1222,7 +1219,7 @@ async function enviarFacturaEmail(){
 function openNew(){
   editing = null;
   lines = [];
-  $('detailTitle').textContent = 'Nuevo depósito';
+  $('detailTitle').textContent = '';
   $('clientSelect').value = '';
   $('clientSearch').value = '';
   $('clientSearch').readOnly = false;
@@ -1293,8 +1290,7 @@ async function openDeposit(id){
   lines = (lRes.data||[]).map(l=>({...l}));
   editingSigs = sRes.data||[];
   const pp = depPeople(d);
-  $('detailTitle').textContent = 'Depósito · ' + d.status.toUpperCase()
-    + Object.keys(pp).map(n=>' · 👤 ' + n + ' ' + pp[n].join(', ')).join('');
+  $('detailTitle').textContent = Object.keys(pp).map(n=>n + ' ' + pp[n].join(', ')).join(' · ');
   setClient(d.client_id, d.location_id);
   const lk = lockState();
   $('clientSearch').readOnly = (d.status!=='abierto') || lk.any;
@@ -1333,7 +1329,7 @@ function renderSigBox(){
         <div><strong>${escapeHtml(label[s.moment]||s.moment)}</strong></div>
         <div>${escapeHtml(s.signer_name)} · ${escapeHtml(fmtDateTimeMadrid(s.signed_at))}</div>
         <div class="mono-small">Huella: ${escapeHtml(String(s.content_hash||'').slice(0,16))}</div>
-        ${s.voided_at?`<div style="color:var(--red-bright);">ANULADA el ${escapeHtml(fmtDateTimeMadrid(s.voided_at))} · ${escapeHtml(s.void_reason||'')}</div>`:''}
+        ${s.voided_at?`<div class="sig-void">ANULADA el ${escapeHtml(fmtDateTimeMadrid(s.voided_at))} · ${escapeHtml(s.void_reason||'')}</div>`:''}
       </div>
       ${s.voided_at?'':`<button class="btn-danger" data-void="${s.id}">Anular firma</button>`}
     </div>`).join('');
@@ -1411,7 +1407,7 @@ function configureForStatus(status){
   $('btnLiquidar').style.display = (editing && isRecontado) ? 'inline-flex' : 'none';
   $('btnInvoice').style.display = (editing && isRecontado) ? 'inline-flex' : 'none';
   $('btnSendEmail').style.display = (editing && editing.holded_invoice_id) ? 'inline-flex' : 'none';
-  $('btnInvoice').textContent = (editing && editing.regime==='B') ? '✓ Marcar facturado' : '🧾 Facturar';
+  $('btnInvoice').textContent = (editing && editing.regime==='B') ? 'Marcar facturado' : 'Facturar';
   // Tras liquidar/facturar, ofrecer crear el siguiente depósito de la misma tienda
   $('btnNextDeposit').style.display = (editing && (isRecontado||isFacturado)) ? 'inline-flex' : 'none';
   $('btnPdfEntrega').style.display = editing ? 'inline-flex' : 'none';
@@ -1427,10 +1423,11 @@ function configureForStatus(status){
   const single = editing ? pendingMoment(editing) : null;
   const visitIsJustThis = visit.length===1 && single && visit[0].deposit_id===editing.id && visit[0].moment===single;
   $('btnSignVisit').style.display = visit.length ? 'inline-flex' : 'none';
-  $('btnSignVisit').textContent = visit.length>1 ? `✍️ Firma del cliente (${visit.length})` : '✍️ Firma del cliente';
+  $('btnSignVisit').textContent = visit.length>1 ? `Firma del cliente (${visit.length})` : 'Firma del cliente';
   $('btnSignOne').style.display = (single && !visitIsJustThis) ? 'inline-flex' : 'none';
-  $('btnSignOne').textContent = single==='recuento' ? '✍️ Firmar recuento' : '✍️ Firmar entrega';
+  $('btnSignOne').textContent = single==='recuento' ? 'Firmar recuento' : 'Firmar entrega';
   renderDetailNotice();
+  uiSync();
 }
 
 function renderLines(){
@@ -1441,7 +1438,7 @@ function renderLines(){
   const editCount = !lk.recuento;                      // lo recontado
   const body=$('linesBody');
   if (lines.length===0){
-    body.innerHTML = `<tr><td colspan="8" style="padding:20px;text-align:center;color:var(--text-faint);font-style:italic;">Sin productos. ${status==='abierto'?'Usa el buscador de arriba para añadir.':''}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="8" class="lines-empty">Sin productos. ${status==='abierto'?'Usa el buscador de arriba para añadir.':''}</td></tr>`;
     renderSummary();
     return;
   }
@@ -1456,25 +1453,25 @@ function renderLines(){
       <td class="code">${escapeHtml(l.product_code)}<div class="pname-sm">${escapeHtml(l.product_name)}</div></td>
       <td class="name-col">${escapeHtml(l.product_name)}</td>`;
     if (editEcon){
-      cells += `<td class="num"><input type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*" value="${delivered}" data-i="${i}" data-f="delivered"></td>`;
+      cells += `<td class="num" data-l="Entregado"><input type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*" value="${delivered}" data-i="${i}" data-f="delivered" aria-label="Unidades entregadas de ${escapeHtml(l.product_code)}"></td>`;
     } else {
-      cells += `<td class="num price">${delivered}</td>`;
+      cells += `<td class="num price" data-l="Entregado">${delivered}</td>`;
     }
     if (showRecount){
       cells += editCount
-        ? `<td class="num"><input type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*" class="recount" value="${remaining!=null?remaining:''}" data-i="${i}" data-f="remaining"></td>`
-        : `<td class="num price">${remaining!=null?remaining:'—'}</td>`;
-      cells += `<td class="num sold">${sold!=null?sold:'—'}</td>`;
+        ? `<td class="num" data-l="Quedan"><span class="stp"><button type="button" data-step="-1" aria-label="Una menos de ${escapeHtml(l.product_code)}">−</button><input type="number" min="0" step="1" inputmode="numeric" pattern="[0-9]*" class="recount" value="${remaining!=null?remaining:''}" data-i="${i}" data-f="remaining" aria-label="Unidades que quedan de ${escapeHtml(l.product_code)}"><button type="button" data-step="1" aria-label="Una más de ${escapeHtml(l.product_code)}">+</button></span></td>`
+        : `<td class="num price" data-l="Quedan">${remaining!=null?remaining:'—'}</td>`;
+      cells += `<td class="num sold" data-l="Vendido">${sold!=null?sold:'—'}</td>`;
     }
     if (editEcon){
-      cells += `<td class="num"><input type="text" inputmode="decimal" autocomplete="off" value="${price}" data-i="${i}" data-f="price" style="width:90px;"></td>`;
+      cells += `<td class="num" data-l="Precio"><input type="text" inputmode="decimal" autocomplete="off" value="${price}" data-i="${i}" data-f="price" aria-label="Precio de ${escapeHtml(l.product_code)}"></td>`;
     } else {
-      cells += `<td class="num price">${fmtMoney(price)}</td>`;
+      cells += `<td class="num price" data-l="Precio">${fmtMoney(price)}</td>`;
     }
     if (showRecount){
-      cells += `<td class="num sold">${importe!=null?fmtMoney(importe):'—'}</td>`;
+      cells += `<td class="num sold imp" data-l="Importe">${importe!=null?fmtMoney(importe):'—'}</td>`;
     }
-    cells += `<td class="del-col">${editEcon?`<button class="del-line" data-del="${i}">×</button>`:''}</td>`;
+    cells += `<td class="del-col">${editEcon?`<button class="del-line" data-del="${i}" aria-label="Quitar ${escapeHtml(l.product_code)}">×</button>`:''}</td>`;
     return `<tr>${cells}</tr>`;
   }).join('');
 
@@ -1492,6 +1489,16 @@ function renderLines(){
       // recalcular solo summary y celdas dependientes sin re-render completo (para no perder foco)
       if (f==='remaining' || f==='delivered' || f==='price') updateRowCalc(i);
       renderSummary();
+    });
+  });
+  // − / + del recuento: cambian el mismo campo y avisan como si se hubiera escrito
+  body.querySelectorAll('.stp button[data-step]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const inp = btn.parentElement.querySelector('input');
+      const cur = inp.value==='' ? null : (parseFloat(inp.value)||0);
+      const step = parseInt(btn.dataset.step);
+      inp.value = cur==null ? (step>0 ? 1 : 0) : Math.max(0, cur+step);
+      inp.dispatchEvent(new Event('input',{bubbles:true}));
     });
   });
   body.querySelectorAll('button[data-del]').forEach(btn=>{
@@ -1541,6 +1548,7 @@ function renderSummary(){
     html += `<div class="summary-item"><div class="summary-label">Total a ${status==='facturado'?'cobrar':'facturar'}</div><div class="summary-val">${fmtMoney(tx.total)}</div></div>`;
     $('summaryBar').innerHTML = html;
   }
+  uiSync();
 }
 
 // Desglose de impuestos del depósito en edición (base, IVA, RE, total) para el resumen del detalle.
@@ -1734,9 +1742,9 @@ async function changePaymentMethod(){
     `<div style="margin-bottom:10px;">Ahora: <strong>${escapeHtml(payLabel(actual) || 'sin forma de pago')}</strong></div>`+
     `<div class="liq-options" id="pmOpts">${opts.map(m=>`<button type="button" class="liq-opt${m===actual?' active':''}" data-pay="${m}">${escapeHtml(PAY_LABELS[m])}</button>`).join('')}</div>`+
     `<div style="margin-top:10px;font-size:12px;color:var(--text-dim);">Se cambia en el depósito y en su cobro de Tesorería.${d.holded_invoice_id?' En Holded la factura ya emitida no se puede modificar desde aquí: cámbiala allí a mano si quieres que lo diga.':''}</div>`+
-    (cobrado ? `<div style="margin-top:8px;font-size:12px;color:var(--amber-bright);">⚠ Este cobro ya está marcado como COBRADO: el movimiento que ya entró en la cuenta no cambia.</div>` : '');
+    (cobrado ? `<div class="liq-note">Atención: este cobro ya está marcado como COBRADO: el movimiento que ya entró en la cuenta no cambia.</div>` : '');
   let elegido = actual;
-  const p = askDialog({ title:'💳 Forma de pago', body, okLabel:'Cambiar' });
+  const p = askDialog({ title:'Forma de pago', body, okLabel:'Cambiar' });
   document.querySelectorAll('#pmOpts .liq-opt').forEach(b=>b.addEventListener('click',()=>{
     elegido = b.dataset.pay;
     document.querySelectorAll('#pmOpts .liq-opt').forEach(x=>x.classList.toggle('active', x===b));
@@ -1749,7 +1757,7 @@ async function changePaymentMethod(){
   const r = data || {};
   if (r.holded === 'actualizada') showToast(`Forma de pago: ${payLabel(elegido)} · también en Holded`);
   else if (r.holded === 'sin_factura') showToast(`Forma de pago: ${payLabel(elegido)}`);
-  else await askDialog({ title:`✓ ${payLabel(elegido)} en la app y en Tesorería`, body: escapeHtml(r.holded_msg || 'Revisa la factura en Holded.'), okLabel:'Entendido' });
+  else await askDialog({ title:`${payLabel(elegido)} en la app y en Tesorería`, body: escapeHtml(r.holded_msg || 'Revisa la factura en Holded.'), okLabel:'Entendido' });
   await loadAll();
   await openDeposit(d.id);
 }
@@ -1803,7 +1811,7 @@ function renderLiqSummary(){
   }
   html += `<div class="liq-row liq-total"><span>Pendiente de cobro</span><span>${fmtMoney(total)}</span></div>`;
   if (liqState.payment==='efectivo'){
-    html += `<div style="margin-top:8px;color:var(--amber-bright);font-size:11px;">Efectivo → queda como cobro PENDIENTE en Tesorería hasta que recojas el dinero y lo marques como cobrado.</div>`;
+    html += `<div class="liq-note">Efectivo → queda como cobro PENDIENTE en Tesorería hasta que recojas el dinero y lo marques como cobrado.</div>`;
   } else {
     html += `<div style="margin-top:8px;color:var(--amber-bright);font-size:11px;">Se creará un cobro pendiente en Tesorería.</div>`;
   }
@@ -1843,7 +1851,7 @@ async function confirmLiquidacion(){
   // AVISO si el cobro previo ya está marcado como cobrado (opción 3)
   if (cobroPrevio && cobroPrevio.status === 'cobrado'){
     const ok = confirm(
-      '⚠ ATENCIÓN\n\n'+
+      'ATENCIÓN\n\n'+
       'Este depósito ya tiene un cobro MARCADO COMO COBRADO en Tesorería '+
       `(${fmtMoney(cobroPrevio.amount)}).\n\n`+
       'Si continúas, ese cobro se va a modificar o eliminar, lo que puede '+
@@ -2017,7 +2025,7 @@ async function deleteDeposit(){
   const { data: cobros } = await sb.from('pending_collections').select('id,amount,status').eq('deposit_id', editing.id);
   let msg = '¿Eliminar este depósito y todas sus líneas?\n\nEsta acción no se puede deshacer.';
   if (cobros && cobros.length){
-    msg += `\n\n⚠ Tiene un cobro asociado en Tesorería (${fmtMoney(cobros[0].amount)}, ${cobros[0].status}). También se eliminará.`;
+    msg += `\n\nAtención: tiene un cobro asociado en Tesorería (${fmtMoney(cobros[0].amount)}, ${cobros[0].status}). También se eliminará.`;
   }
   if (!confirm(msg)) return;
   // Estado antes de borrar (para recalcular el día de factura en el calendario)
@@ -2641,7 +2649,7 @@ async function onVisitSigned(data){
   }).filter(Boolean);
   const hashes = (data && data.firmas) ? data.firmas.map(f=>`${f.moment}: ${String(f.hash).slice(0,16)}`) : [];
   $('signDoneInfo').innerHTML = `${signState.items.length} firma(s) registrada(s)` + (hashes.length ? '<br><span class="mono-small">Huella ' + hashes.map(escapeHtml).join(' · ') + '</span>' : '');
-  $('signShare').textContent = signState.pdfs.length>1 ? `📤 Compartir los ${signState.pdfs.length} PDF firmados` : '📤 Compartir PDF firmado';
+  $('signShare').textContent = signState.pdfs.length>1 ? `Compartir los ${signState.pdfs.length} PDF firmados` : 'Compartir PDF firmado';
   $('signForm').style.display = 'none';
   $('signDone').classList.add('active');
 }
@@ -2661,8 +2669,101 @@ async function closeSignOverlay(force=false){
   if (signState.done && editing) await openDeposit(editing.id);
 }
 
+// ===== PRESENTACIÓN DE LA FICHA (no toca datos) =====
+// Cabecera, barra de progreso y barra inferior con UNA acción principal según el estado.
+// La barra no hace nada por sí misma: pulsa el botón real de «Más acciones», que conserva su lógica.
+function uiView(detail){
+  document.body.classList.toggle('ui-detail-open', !!detail);
+  $('uiActionBar').hidden = !detail;
+  if (detail) uiSync();
+}
+function uiShown(id){ const b = $(id); return !!b && b.style.display !== 'none'; }
+function uiLongDate(iso){
+  if (!iso) return '';
+  const p = String(iso).split('-'); if (p.length !== 3) return fmtDate(iso);
+  return new Date(+p[0], +p[1]-1, +p[2], 12).toLocaleDateString('es-ES', { day:'numeric', month:'long', year: (+p[0] === new Date().getFullYear()) ? undefined : 'numeric' });
+}
+let uiMain = null;
+function uiSync(){
+  if (!$('uiProgress')) return;
+  const st = $('statusDisplay').value || 'abierto';
+  const cobrado = !!(editing && st==='facturado' && editing.collection_status==='cobrado');
+  const idx = st==='abierto' ? 0 : st==='recontado' ? 1 : (cobrado ? 3 : 2);
+  const names = ['abierto','recontado','facturado','cobrado'];
+  [...$('uiProgress').children].forEach((el,i)=>{ el.classList.toggle('done', i<=idx); el.classList.toggle('now', i===idx); });
+  $('uiProgress').setAttribute('aria-label', 'Estado: ' + names[idx]);
+
+  // Cabecera
+  const c = editing ? clients.find(x=>x.id===editing.client_id) : getClient();
+  const name = c ? (c.commercial_name||c.legal_name) : (editing ? '(cliente eliminado)' : 'Nuevo depósito');
+  $('uiDepName').textContent = name;
+  let sub;
+  if (!editing) sub = c ? 'Nuevo depósito · añade los productos' : 'Elige el cliente y añade los productos';
+  else {
+    const n = editing.deposit_number != null ? 'Depósito ' + editing.deposit_number : 'Depósito';
+    if (st==='abierto') sub = `${n}, entregado el ${uiLongDate(editing.delivery_date)}`;
+    else if (st==='recontado') sub = `${n}, recontado el ${uiLongDate(editing.recount_date||editing.delivery_date)}`;
+    else sub = `${n}, facturado el ${uiLongDate(editing.invoice_date||editing.delivery_date)}` + (editing.payment_method ? ' · ' + payLabel(editing.payment_method) : '');
+  }
+  $('uiDepSub').textContent = sub;
+  if (window.MFUI && document.body.classList.contains('ui-detail-open')) MFUI.setTitle(name);
+
+  // Cabecera de las líneas
+  const entregado = lines.reduce((a,l)=>a+(parseFloat(l.qty_delivered)||0),0);
+  let vendido = 0;
+  lines.forEach(l=>{ if (l.qty_remaining!=null) vendido += (parseFloat(l.qty_delivered)||0)-(parseFloat(l.qty_remaining)||0); });
+  $('uiLinesTitle').textContent = st==='abierto' ? 'Entregado' : (st==='recontado' && !lockState().recuento ? '¿Cuántas quedan?' : 'Vendido');
+  $('uiLinesUnits').textContent = st==='abierto' ? `${entregado} uds` : `${vendido} vendidas de ${entregado}`;
+
+  // Acción principal
+  let main = null, label = '', href = null;
+  if (!editing){ main = 'btnSave'; label = 'Guardar depósito'; }
+  else if (st==='abierto'){
+    const sign = uiShown('btnSignVisit') ? 'btnSignVisit' : (uiShown('btnSignOne') ? 'btnSignOne' : null);
+    if (sign && clientRequiresSig(editing.client_id) && pendingMoment(editing)==='entrega'){ main = sign; label = 'Firma del cliente'; }
+    else { main = 'btnRecount'; label = 'Empezar recuento'; }
+  }
+  else if (st==='recontado'){
+    const sign = uiShown('btnSignVisit') ? 'btnSignVisit' : (uiShown('btnSignOne') ? 'btnSignOne' : null);
+    if ($('btnInvoice').disabled && sign){ main = sign; label = 'Firma del cliente'; }
+    else if (!editing.payment_method){ main = 'btnLiquidar'; label = 'Liquidar recuento'; }
+    else { main = 'btnInvoice'; label = editing.regime==='B' ? 'Marcar facturado' : 'Facturar ' + fmtMoney(detailTax().total); }
+  }
+  else if (editing.collection_status==='pendiente' && !(window.MFUI && MFUI.depOnly())){ href = './tesoreria.html#cobros'; label = 'Cobrar en Tesorería'; }
+  else { main = 'btnNextDeposit'; label = 'Siguiente depósito'; }
+  if (main && !uiShown(main)){ main = uiShown('btnSave') ? 'btnSave' : null; label = 'Guardar'; }
+  uiMain = main;
+  const a = $('uiActMain');
+  a.textContent = label;
+  a.setAttribute('href', href || '#');
+  a.style.display = (main || href) ? '' : 'none';
+  const off = !!(main && $(main).disabled);
+  a.setAttribute('aria-disabled', off ? 'true' : 'false');
+  const saveInBar = main !== 'btnSave' && uiShown('btnSave');
+  $('uiActSave').style.display = saveInBar ? '' : 'none';
+  const all = [...document.querySelectorAll('#uiMore .right > button')];
+  all.forEach(b=>b.classList.toggle('ui-proxied', b.id===main || b.id==='btnSave'));
+  $('uiMore').classList.toggle('empty', !all.some(b=>b.style.display!=='none' && !b.classList.contains('ui-proxied')));
+}
+function uiInit(){
+  document.querySelectorAll('[data-ui-icon]').forEach(el=>{ el.outerHTML = MFUI.icon(el.getAttribute('data-ui-icon')); });
+  $('uiActMain').addEventListener('click', e=>{
+    if (!uiMain) return;                       // enlace real (Tesorería)
+    e.preventDefault();
+    const b = $(uiMain);
+    if (b.disabled){ if (b.title) showToast(b.title, true); return; }
+    b.click();
+  });
+  $('uiActSave').addEventListener('click', ()=>$('btnSave').click());
+  // Los botones reales cambian (visibles, desactivados, texto): la barra los sigue
+  let t = null;
+  new MutationObserver(()=>{ clearTimeout(t); t = setTimeout(uiSync, 20); })
+    .observe($('uiMore'), { subtree:true, attributes:true, attributeFilter:['style','disabled'], childList:true, characterData:true });
+}
+
 // ===== EVENTOS =====
 function bindEvents(){
+  uiInit();
   // Firma
   bindSignPad();
   $('btnSignVisit').addEventListener('click', ()=>startSigning('visit'));

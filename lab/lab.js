@@ -46,7 +46,7 @@
   }
 
   // Los avisos de la app hablan de Holded "real": en el LAB se dejan claros como simulación
-  var PREFIX = '🧪 MODO DEMO · nada sale del dispositivo (ni Supabase ni Holded)\n\n';
+  var PREFIX = 'MODO DEMO · nada sale del dispositivo (ni Supabase ni Holded)\n\n';
   var _confirm = window.confirm.bind(window), _alert = window.alert.bind(window);
   window.confirm = function (m) { return _confirm(PREFIX + (m == null ? '' : m)); };
   window.alert = function (m) { return _alert(PREFIX + (m == null ? '' : m)); };
