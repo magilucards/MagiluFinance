@@ -19,8 +19,9 @@
     try { localStorage.setItem(KEY, on ? '0' : '1'); } catch (e) { return; }
     location.reload();
   }
+  window.mfPrivacyToggle = toggle;   // también desde la hoja de cuenta (ui.js)
 
-  // Botón 👁 en el elemento marcado con data-privacy-slot
+  // Botón de ojo en el elemento marcado con data-privacy-slot
   document.addEventListener('DOMContentLoaded', function () {
     var slot = document.querySelector('[data-privacy-slot]');
     if (!slot) return;
@@ -29,15 +30,18 @@
     b.className = 'mf-privacy-btn' + (on ? ' active' : '');
     b.title = on ? 'Mostrar cifras' : 'Ocultar cifras (modo oculto)';
     b.setAttribute('aria-label', b.title);
-    b.textContent = on ? '🙈' : '👁';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="2.8"></circle>'
+      + (on ? '<path d="M4 4l16 16"></path>' : '') + '</svg>';
     b.addEventListener('click', toggle);
     slot.appendChild(b);
   });
 
-  // Estilo del botón (igual en todas las pantallas)
-  var css = '.mf-privacy-btn{background:transparent;border:1px solid #2c3a5c;color:#8a9bb2;border-radius:6px;'
-    + 'min-width:36px;height:32px;padding:0 8px;font-size:15px;line-height:1;cursor:pointer}'
-    + '.mf-privacy-btn.active{border-color:#e8b85a;background:rgba(212,160,74,.12)}';
+  // Estilo del botón (igual en todas las pantallas; los colores salen de ui.css)
+  var css = '.mf-privacy-btn{background:transparent;border:0;color:var(--text-dim,currentColor);border-radius:22px;'
+    + 'min-width:44px;height:44px;padding:0;line-height:1;cursor:pointer;display:inline-grid;place-items:center}'
+    + '.mf-privacy-btn.active{color:var(--amber-bright,currentColor)}';
   var st = document.createElement('style');
   st.textContent = css;
   document.head.appendChild(st);

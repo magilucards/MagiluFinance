@@ -4,10 +4,10 @@
 //    aunque no se haya visitado antes cada pantalla.
 //  · Páginas (HTML): primero la red, pero si no responde en 4 s se sirve la copia
 //    guardada (cobertura floja = la app no se queda en blanco).
-//  · Resto (iconos, librerías, fuentes): primero la copia guardada.
+//  · Resto (iconos, librerías, estilos): primero la copia guardada.
 //  · Supabase: nunca se guarda aquí (los datos sin conexión los gestiona offline.js).
 
-const CACHE_NAME = 'magilu-finance-v45';  // ← subir este número en cada despliegue importante
+const CACHE_NAME = 'magilu-finance-v46';  // ← subir este número en cada despliegue importante
 const PRECACHE = [
   './',
   './index.html',
@@ -24,6 +24,13 @@ const PRECACHE = [
   './localbackup.js',
   './offline.js',
   './space.js',
+  './ui.css',
+  './ui.js',
+  // LAB: backend de demostración (no existe en la app oficial)
+  './lab/lab.js',
+  './lab/demo-data.js',
+  './lab/demo-backend.js',
+  './lab/manifest.json',
   './vendor/supabase-js-2.100.1.js',
   './vendor/jspdf-2.5.1.umd.min.js',
   './vendor/jspdf-autotable-3.8.2.min.js',
@@ -103,8 +110,6 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
       return fetch(event.request).then((response) => {
         if (response.ok && (url.origin === self.location.origin
-            || url.hostname.includes('fonts.googleapis.com')
-            || url.hostname.includes('fonts.gstatic.com')
             || url.hostname.includes('cdn.jsdelivr.net'))) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));

@@ -3,45 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#edf1f6">
+<meta name="color-scheme" content="light dark">
+<script>
+/* Tema antes del CSS: sin destello al abrir en oscuro. Clave mf_theme: light | dark (sin clave = automático) */
+(function(){var t=null;try{t=localStorage.getItem('mf_theme')}catch(e){}
+var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),h=document.documentElement;
+h.setAttribute('data-theme',d?'dark':'light');h.style.colorScheme=d?'dark':'light';
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#edf1f6'})();
+</script>
 <script src="./lab/lab.js"></script>
 <title>Inicio · Magilu Finance</title>
 <link rel="manifest" href="./lab/manifest.json">
-<meta name="theme-color" content="#050912">
 <link rel="apple-touch-icon" href="./lab/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./lab/icon-192.png">
 <script src="./privacy.js"></script>
 <script src="./localbackup.js"></script>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; form-action 'self';">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0,400;9..144,0,500;9..144,0,600;9..144,1,400&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; base-uri 'self'; form-action 'self';">
 <style>
-:root {
-  --bg: #050912;
-  --bg-elev: #0b1326;
-  --bg-card: #11192e;
-  --border: #1f2a44;
-  --border-strong: #2c3a5c;
-  --text: #e2ebf2;
-  --text-dim: #8a9bb2;
-  --text-faint: #4f5d76;
-  --primary: #6ee2c5;
-  --primary-dim: #4ab9a0;
-  --primary-bright: #8fefd5;
-  --accent: #2a4670;
-  --accent-bright: #3f6299;
-  --amber: #d4a04a;
-  --amber-bright: #e8b85a;
-  --red: #e07560;
-  --red-bright: #ee8a76;
-}
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html, body {
   background: var(--bg);
   color: var(--text);
-  font-family: 'Inter Tight', sans-serif;
+  font-family:var(--font);
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -55,7 +41,7 @@ html, body {
   gap: 16px;
   z-index: 1000;
   color: var(--text-dim);
-  font-family: 'JetBrains Mono', monospace;
+  font-family:var(--font);
   font-size: 12px;
 }
 .loading-logo { width: 56px; height: 56px; opacity: 0.9; border-radius: 12px; }
@@ -72,13 +58,13 @@ html, body {
 }
 .header-logo { width: 44px; height: 44px; border-radius: 10px; }
 .header-title h1 {
-  font-family: 'Fraunces', serif;
+  font-family:var(--font);
   font-size: 26px; font-weight: 500;
   letter-spacing: -0.01em;
 }
 .header-title h1 em { font-style: italic; color: var(--primary); font-weight: 400; }
 .header-title .subtitle {
-  font-family: 'JetBrains Mono', monospace;
+  font-family:var(--font);
   font-size: 11px; color: var(--text-faint);
   text-transform: uppercase; letter-spacing: 0.1em;
   margin-top: 2px;
@@ -90,7 +76,7 @@ html, body {
   color: var(--text-dim);
 }
 .header-meta .user-email {
-  font-family: 'JetBrains Mono', monospace;
+  font-family:var(--font);
   font-size: 11px;
   color: var(--text-dim);
 }
@@ -98,7 +84,7 @@ html, body {
   background: transparent;
   border: 1px solid var(--border-strong);
   color: var(--text-dim);
-  font-family: 'Inter Tight', sans-serif;
+  font-family:var(--font);
   font-size: 12px;
   padding: 6px 12px;
   border-radius: 6px;
@@ -114,7 +100,7 @@ html, body {
   padding: 40px 32px 8px 32px;
 }
 .welcome h2 {
-  font-family: 'Fraunces', serif;
+  font-family:var(--font);
   font-size: 32px;
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -163,7 +149,7 @@ html, body {
 .module-card:hover {
   border-color: var(--primary-dim);
   transform: translateY(-2px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 12px 32px var(--shadow);
 }
 .module-card:hover::before { opacity: 1; }
 .module-card.disabled {
@@ -186,7 +172,7 @@ html, body {
   border-radius: 12px;
 }
 .module-name {
-  font-family: 'Fraunces', serif;
+  font-family:var(--font);
   font-size: 20px;
   font-weight: 500;
 }
@@ -201,7 +187,7 @@ html, body {
   -webkit-box-orient: vertical;
 }
 .module-metric {
-  font-family: 'JetBrains Mono', monospace;
+  font-family:var(--font);
   font-size: 12px;
   color: var(--primary);
   letter-spacing: 0.02em;
@@ -209,13 +195,13 @@ html, body {
 .module-metric .metric-loading { color: var(--text-faint); }
 .module-soon {
   display: inline-block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family:var(--font);
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--amber-bright);
-  background: rgba(212, 160, 74, 0.1);
-  border: 1px solid rgba(212, 160, 74, 0.3);
+  background: color-mix(in srgb, var(--amber) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent);
   padding: 3px 8px;
   border-radius: 4px;
   align-self: flex-start;
@@ -234,7 +220,7 @@ html, body {
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
   color: var(--text);
-  font-family: 'Inter Tight', sans-serif;
+  font-family:var(--font);
   font-size: 13px;
   font-weight: 600;
   padding: 9px 14px;
@@ -250,7 +236,7 @@ html, body {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 32px 40px 32px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family:var(--font);
   font-size: 11px;
   color: var(--text-faint);
   text-align: center;
@@ -283,8 +269,10 @@ html, body {
   .backup-bar { padding: 0 16px 14px 16px; gap: 8px; }
 }
 </style>
+<link rel="stylesheet" href="./ui.css">
 </head>
 <body>
+<script src="./ui.js"></script>
 
 <div id="loadingScreen" class="loading-screen">
   <img src="icon-192.png" alt="" class="loading-logo" onerror="this.style.display='none'">
@@ -406,7 +394,7 @@ const SUPABASE_URL = 'https://bgrsjftxwuduvlglfpky.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_3Uhr0TMJEtq4_9CJc1D19Q_nfrkRq_2';
 
 if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-  document.getElementById('loadingScreen').innerHTML = '<div style="color:#ee8a76;text-align:center;padding:24px;max-width:500px;">No se pudo cargar Supabase SDK. Recarga la página.</div>';
+  document.getElementById('loadingScreen').innerHTML = '<div style="color:var(--red-bright);text-align:center;padding:24px;max-width:500px;">No se pudo cargar Supabase SDK. Recarga la página.</div>';
   throw new Error('Supabase SDK no disponible');
 }
 

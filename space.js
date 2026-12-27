@@ -126,20 +126,18 @@
   }
 
   // ------------------------------------------------------------ interfaz
+  // Los colores salen de ui.css (tema claro y oscuro); aquí solo la forma
   var css = ''
-    + '.mf-space-sel{background:#0e1626;border:1px solid #3a4a6e;color:#e8eef7;border-radius:6px;height:32px;'
-    + 'padding:0 8px;font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.06em;cursor:pointer;margin-right:6px}'
+    + '.mf-space-sel{background:var(--accent);border:0;color:var(--text);border-radius:18px;height:36px;'
+    + 'padding:0 8px;font:700 13px/1 var(--font,system-ui,sans-serif);cursor:pointer;margin-right:6px}'
     + '.mf-space-sel{width:auto!important;display:inline-block;vertical-align:middle;flex:0 0 auto}'
     + '[data-privacy-slot]{white-space:nowrap}'
-    + '.mf-space-sel.foreign{border-color:#f0b429;background:#f0b429;color:#1a1200}'
+    + '.mf-space-sel.foreign{background:var(--warnbg);color:var(--warn)}'
     + '.mf-band{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:12px;'
-    + 'flex-wrap:wrap;background:#f0b429;color:#1a1200;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;'
-    + 'font:800 17px/1.25 "Inter Tight",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;'
-    + 'text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.45);border-bottom:3px solid #1a1200}'
-    + '.mf-band button{background:#1a1200;color:#f0b429;border:none;border-radius:6px;padding:7px 12px;'
-    + 'font:700 12px/1 "Inter Tight",system-ui,sans-serif;letter-spacing:.03em;text-transform:none;cursor:pointer}'
-    + 'html.mf-foreign .app-header{top:var(--mf-band-h,0px)!important;padding-top:10px!important}'
-    + '@media (max-width:600px){.mf-band{font-size:15px;gap:8px}.mf-space-sel{height:30px;font-size:11px;padding:0 5px}}';
+    + 'flex-wrap:wrap;background:var(--warnbg);color:var(--warn);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;'
+    + 'font:700 15px/1.25 var(--font,system-ui,sans-serif);text-align:center;border-bottom:2px solid var(--warn)}'
+    + '.mf-band button{background:var(--warn);color:var(--warnbg);border:none;border-radius:18px;padding:7px 14px;'
+    + 'font:700 14px/1 var(--font,system-ui,sans-serif);cursor:pointer}';
 
   function renderSelector() {
     if (!uid || list.length < 2) return;
