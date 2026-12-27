@@ -158,6 +158,18 @@ html.ui-dep-only .op-links { display:none; }
 .dep-head .ui-d { font-size:16px; margin-top:4px; }
 #detailTitle:empty { display:none; }
 .detail-box { background:var(--card); border-radius:26px; padding:16px; box-shadow:var(--card-shadow); }
+/* Recuento enviado por la tienda */
+.store-count { background:var(--card); border:1.5px solid var(--blue); border-radius:22px; padding:14px 16px; margin-bottom:12px; }
+.store-count .sc-title { font-weight:800; font-size:15px; }
+.store-count .sc-sub { font-size:13px; color:var(--text-dim); margin-top:3px; }
+.store-count .sc-note { font-size:13px; margin-top:6px; font-style:italic; }
+.store-count .sc-table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
+.store-count .sc-table th, .store-count .sc-table td { padding:6px 6px; text-align:left; border-top:1px solid var(--border); }
+.store-count .sc-table thead th { border-top:0; font-size:11px; color:var(--text-dim); font-weight:700; }
+.store-count .sc-table .num { text-align:right; font-variant-numeric:tabular-nums; }
+.store-count .sc-table td:first-child { white-space:nowrap; }
+.store-count .sc-warn { display:block; color:var(--red, #c0392b); font-size:12px; }
+.store-count .sc-acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
 .detail-box-title { font-size:18px; font-weight:700; letter-spacing:-.01em; color:var(--ink); margin-bottom:12px; }
 .field-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .field { display:flex; flex-direction:column; gap:5px; min-width:0; max-width:none !important; }
@@ -407,6 +419,7 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
 
     <!-- Avisos: depósito firmado (bloqueado), cliente que exige firma -->
     <div class="detail-notice" id="detailNotice"></div>
+    <div class="store-count" id="storeCountBox" style="display:none;"></div>
 
     <div class="detail-box" id="uiClientBox">
       <div class="field-row">
@@ -1726,6 +1739,71 @@ async function openDeposit(id){
   renderLines();
   renderSigBox();
   showDetailView();
+  loadStoreCount(id);
+}
+
+// ===== RECUENTO ENVIADO POR LA TIENDA (desde la web de tiendas) =====
+// La tienda cuenta sus tarjetas y lo envía; aquí solo es una propuesta: no cambia nada hasta que se pulsa «Usar».
+let storeCount = null;
+const storeCountDone = {};   // propuestas ya resueltas en esta sesión (por si una carga llega tarde)
+async function loadStoreCount(id){
+  const box = $('storeCountBox');
+  storeCount = null; box.style.display = 'none'; box.innerHTML = '';
+  let res;
+  try { res = await sb.from('tienda_recuentos').select('*').eq('deposit_id', id).eq('estado','pendiente').order('created_at',{ascending:false}).limit(1); }
+  catch(_){ return; }
+  if (!res || res.error || !res.data || !res.data.length) return;   // sin conexión o sin propuesta: no se muestra nada
+  if (!editing || editing.id !== id || storeCountDone[res.data[0].id]) return;
+  storeCount = res.data[0];
+  renderStoreCount();
+}
+function renderStoreCount(){
+  const box = $('storeCountBox'), r = storeCount;
+  if (!r || !editing){ box.style.display = 'none'; return; }
+  let ent = 0, que = 0;
+  const rows = (r.lineas||[]).map(x=>{
+    const e = parseFloat(x.entregadas)||0, q = parseFloat(x.quedan)||0; ent += e; que += q;
+    const cur = lines.find(l=>l.id===x.id);
+    const cambio = !cur ? ' · ya no está en el depósito' : ((parseFloat(cur.qty_delivered)||0)!==e ? ' · ahora hay '+(parseFloat(cur.qty_delivered)||0)+' entregadas' : '');
+    return `<tr><td>${escapeHtml(x.codigo||'')}</td><td class="sc-name">${escapeHtml(x.producto||'')}${cambio?`<span class="sc-warn">${escapeHtml(cambio)}</span>`:''}</td><td class="num">${e}</td><td class="num">${q}</td><td class="num">${e-q}</td></tr>`;
+  }).join('');
+  const puede = editing.status==='abierto' && !lockState().recuento;
+  box.innerHTML = `<div class="sc-title">La tienda ha enviado su recuento · ${escapeHtml(fmtDateTimeMadrid(r.created_at))}</div>
+    <div class="sc-sub">Le quedan ${que} de ${ent} · vendidas ${ent-que}. Todavía no se ha cambiado nada en el depósito.</div>
+    ${r.nota ? `<div class="sc-note">«${escapeHtml(r.nota)}»</div>` : ''}
+    <div class="lines-scroll"><table class="sc-table"><thead><tr><th>Ref.</th><th>Producto</th><th class="num">Ent.</th><th class="num">Quedan</th><th class="num">Vend.</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="sc-acts">${puede ? '<button type="button" class="btn-primary" id="scUse">Usar este recuento</button>' : ''}<button type="button" class="btn-secondary" id="scDrop">Descartar</button></div>
+    ${puede ? '' : '<div class="sc-sub">Este depósito ya no está abierto: solo puedes descartarlo.</div>'}`;
+  box.style.display = 'block';
+  if ($('scUse')) $('scUse').addEventListener('click', guarded(useStoreCount));
+  $('scDrop').addEventListener('click', guarded(()=>resolveStoreCount('descartado')));
+}
+async function resolveStoreCount(estado){
+  const r = storeCount; if (!r) return;
+  if (estado==='descartado' && !confirm('¿Descartar el recuento que envió la tienda? El depósito no cambia.')) return;
+  const { error } = await sb.from('tienda_recuentos').update({ estado, resuelto_at:new Date().toISOString() }).eq('id', r.id);
+  if (error){ showToast('Error: '+error.message, true); return; }
+  storeCountDone[r.id] = 1;
+  storeCount = null; $('storeCountBox').style.display = 'none';
+  if (estado==='descartado') showToast('Recuento de la tienda descartado');
+}
+// Pone lo que dice la tienda en «quedan» y pasa el depósito a recuento, igual que al contarlo a mano
+async function useStoreCount(){
+  const r = storeCount; if (!r || !editing || editing.status!=='abierto') return;
+  const id = editing.id;
+  const by = {}; (r.lineas||[]).forEach(x=>{ by[x.id] = parseFloat(x.quedan)||0; });
+  const sinDato = lines.filter(l=>by[l.id]==null);
+  const deMas = lines.filter(l=>by[l.id]!=null && by[l.id] > (parseFloat(l.qty_delivered)||0));
+  if (deMas.length){ showToast('El recuento de la tienda no cuadra con lo entregado ahora ('+deMas.map(l=>l.product_code).join(', ')+'). Recuenta a mano o descártalo.', true); return; }
+  if (sinDato.length && !confirm('La tienda no contó '+sinDato.length+' producto(s) que ahora están en el depósito ('+sinDato.map(l=>l.product_code).join(', ')+'). Se quedarán como «no vendidos». ¿Seguir?')) return;
+  lines.forEach(l=>{ l.qty_remaining = by[l.id]!=null ? by[l.id] : (parseFloat(l.qty_delivered)||0); });
+  storeCountDone[r.id] = 1;            // que no reaparezca mientras se guarda
+  await transitionTo('recontado');
+  const d = allDeposits.find(x=>x.id===id);
+  if (!d || d.status!=='recontado'){ delete storeCountDone[r.id]; showToast('No se ha podido pasar a recuento. El recuento de la tienda sigue pendiente.', true); loadStoreCount(id); return; }
+  storeCount = r;
+  await resolveStoreCount('aplicado');
+  showToast('Recuento de la tienda aplicado. Revísalo y liquida como siempre.');
 }
 
 // Panel de firmas del depósito abierto (activas y anuladas) + botón Anular

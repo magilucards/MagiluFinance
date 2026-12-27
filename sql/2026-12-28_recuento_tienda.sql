@@ -1,0 +1,14 @@
+-- MagiluFinance · 2026-12-28 · Recuento enviado por la tienda y firma desde la web de tiendas
+-- APLICADO en producción el 2026-12-27/28 (migraciones tienda_pagos_datos y tienda_recuento_firma).
+-- El SQL completo está en el repositorio de la web de tiendas (supabase/migrations/20261228*.sql).
+-- Lo que afecta a MagiluFinance:
+--   · tabla tienda_recuentos: propuesta de recuento que envía la tienda. La app la lee (solo su espacio) y
+--     solo puede marcarla 'aplicado' o 'descartado'. No cambia el depósito hasta pulsar «Usar este recuento».
+--   · la tienda puede firmar la entrega (depósito abierto entregado hace ≤ 45 días) o el recuento (depósito
+--     recontado sin facturar): se guarda en deposit_signatures con la misma huella que sign_visit.
+--   · la tienda puede corregir dirección, CP, población, provincia y email de su ficha (clients). NIF y razón
+--     social no: llegan por correo como petición. Queda registro en tienda_cambios y en audit_log.
+--   · settings.bizum_phone: teléfono de Bizum que ve la tienda al pagar una factura.
+-- Vuelta atrás: drop function tienda_extra, tienda_mandato, tienda_pago_aviso, tienda_datos_fiscales,
+--   tienda_depositos, tienda_recuento, tienda_firmar, tienda_firma_pendiente; drop table tienda_recuentos,
+--   tienda_avisos_pago, tienda_cambios; alter table settings drop column bizum_phone.
