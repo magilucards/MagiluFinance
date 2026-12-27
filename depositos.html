@@ -108,6 +108,50 @@ html.ui-dep-only .op-links { display:none; }
 .sold-bar i { flex:1; height:8px; border-radius:4px; background:var(--line); overflow:hidden; }
 .sold-bar i b { display:block; height:100%; border-radius:4px; background:var(--cta-solid); }
 #uiMore { display:none !important; }
+.dep-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; padding:4px; margin:0 0 12px; background:var(--card); border-radius:26px; box-shadow:var(--card-shadow); }
+.dep-tabs[hidden] { display:none; }
+.dep-tabs button { min-height:44px; border:0; background:none; color:var(--ink); font:600 15px/1 var(--font); }
+.dep-tabs button[aria-pressed="true"] { background:var(--cta); color:#fff; box-shadow:0 4px 12px var(--cta-glow); }
+#detailView.ui-tab-hist > .detail-box, #detailView.ui-tab-hist > .detail-notice, #detailView.ui-tab-hist > .detail-danger { display:none !important; }
+#uiHist { display:grid; gap:12px; margin-bottom:12px; }
+#uiHist[hidden] { display:none; }
+.h-card { background:var(--card); border-radius:26px; padding:14px 16px; box-shadow:var(--card-shadow); min-width:0; }
+.h-title { font-size:17px; font-weight:700; margin:0 0 8px; }
+.h-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.h-tile { background:var(--elev); border-radius:18px; padding:10px 12px; min-width:0; }
+.h-tile small { display:block; font-size:13px; color:var(--dim); }
+.h-tile b { font-size:18px; font-weight:700; overflow-wrap:anywhere; }
+.h-prod { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 10px; align-items:center; padding:8px 0; border-top:1px solid var(--line); font-size:15px; }
+.h-prod:first-of-type { border-top:0; }
+.h-prod span { font-weight:600; overflow-wrap:anywhere; } .h-prod em { font-style:normal; color:var(--dim); font-size:13px; white-space:nowrap; }
+.h-prod i { grid-column:1 / -1; height:6px; border-radius:3px; background:var(--line); overflow:hidden; } .h-prod i b { display:block; height:100%; background:var(--cta-solid); border-radius:3px; }
+.h-dep { display:block; width:100%; text-align:left; background:var(--card); border:0; border-radius:24px !important; padding:14px 16px; box-shadow:var(--card-shadow); color:var(--ink); font:inherit; }
+.h-dep.now { box-shadow:var(--card-shadow), inset 0 0 0 2px var(--cta-solid); }
+.h-dep-top { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:16px; font-weight:700; }
+.h-dep-meta { font-size:14px; color:var(--dim); margin-top:4px; line-height:1.4; }
+.h-dep-num { display:flex; justify-content:space-between; gap:10px; margin-top:8px; font-size:15px; }
+.h-dep-num b { white-space:nowrap; }
+.h-ev { display:flex; gap:10px; align-items:flex-start; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:14px; line-height:1.4; }
+.h-ev .ui-i { flex:none; width:20px; height:20px; color:var(--blue); margin-top:1px; }
+.h-ev b { font-weight:600; } .h-ev small { color:var(--dim); font-size:13px; display:block; }
+.h-empty { color:var(--dim); font-size:14px; }
+/* Hojas: añadir tarjetas y nota de visita */
+.add-sheet { padding:0 4px; display:grid; gap:12px; }
+.add-sheet h2 { font-size:20px; font-weight:700; margin:0; }
+.add-sheet p { margin:0; font-size:14px; color:var(--dim); line-height:1.4; }
+.add-sheet label { display:grid; gap:5px; font-size:13px; font-weight:600; color:var(--dim); }
+.add-sheet .add-warn { background:var(--warnbg); color:var(--warn); border-radius:16px; padding:10px 12px; font-size:14px; }
+.add-list { display:grid; gap:0; max-height:30vh; overflow-y:auto; margin:0 -4px; padding:0 4px; }
+.add-row { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); }
+.add-row:first-child { border-top:0; }
+.add-row > div { flex:1; min-width:0; font-size:15px; font-weight:600; overflow-wrap:anywhere; }
+.add-row > div small { display:block; font-weight:400; font-size:13px; color:var(--dim); }
+.add-found { display:grid; gap:6px; }
+.add-found button { min-height:44px; text-align:left; padding:6px 14px; border:0; background:var(--soft); color:var(--ink); font:600 14px/1.3 var(--font); border-radius:16px !important; }
+.add-acts { display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px; position:sticky; bottom:0; margin:0 -20px -16px; padding:10px 20px 16px; background:var(--card); border-radius:0 0 38px 38px; box-shadow:0 -8px 16px -10px rgb(20 40 80/.25); }
+.add-acts button { min-height:52px; border:0; font:600 16px/1.2 var(--font); padding:0 18px; background:var(--soft); color:var(--ink); }
+.add-acts button.go { background:var(--cta); color:#fff; box-shadow:0 6px 16px var(--cta-glow); }
+.add-acts button.go:disabled { opacity:.5; box-shadow:none; }
 #detailView.ui-client-closed #uiClientBox { display:none; }
 .dep-head .ui-d { font-size:16px; margin-top:4px; }
 #detailTitle:empty { display:none; }
@@ -352,6 +396,12 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
     <div class="ui-progress slim" id="uiProgress" role="img" aria-label="Estado: abierto"><div></div><div></div><div></div><div></div></div>
     <!-- Acciones del estado actual, a mano. Cada una pulsa el botón real de «uiMore» -->
     <div class="dep-quick" id="uiQuick" role="group" aria-label="Acciones del depósito"></div>
+    <div class="dep-tabs" id="uiTabs" role="group" aria-label="Ver" hidden>
+      <button type="button" data-tab="prod" aria-pressed="true">Productos</button>
+      <button type="button" data-tab="hist" aria-pressed="false">Historial</button>
+    </div>
+    <!-- Historial de la tienda: depósitos anteriores, visitas y reposiciones -->
+    <div id="uiHist" hidden></div>
 
     <!-- Avisos: depósito firmado (bloqueado), cliente que exige firma -->
     <div class="detail-notice" id="detailNotice"></div>
@@ -1086,7 +1136,7 @@ function renderList(){
 }
 
 // ===== VISTA DETALLE =====
-function showListView(){ uiSync._key = null; $('listView').classList.remove('hidden'); $('detailView').classList.remove('active'); $('factView').style.display='none'; uiView(false); }
+function showListView(){ uiSync._key = null; uiTab('prod'); $('listView').classList.remove('hidden'); $('detailView').classList.remove('active'); $('factView').style.display='none'; uiView(false); }
 function showDetailView(){ $('listView').classList.add('hidden'); $('detailView').classList.add('active'); $('factView').style.display='none'; uiView(true); window.scrollTo({top:0,behavior:'auto'}); }
 function showFacturacionView(){ $('listView').classList.add('hidden'); $('detailView').classList.remove('active'); $('factView').style.display='block'; uiView(false); window.scrollTo({top:0,behavior:'auto'}); }
 
@@ -2721,8 +2771,161 @@ function uiLongDate(iso){
 }
 let uiMain = null;
 const UI_QUICK = { btnSignVisit:['firma','Firmar'], btnSignOne:['firma','Firmar este'], btnPdfEntrega:['pdf','PDF entrega'], btnPdfFactura:['pdf','PDF liquidación'],
-  btnRecount:['check','Recuento'], btnLiquidar:['euro','Liquidar'], btnInvoice:['fact','Facturar'], btnSendEmail:['correo','Enviar factura'], btnPayMethod:['banco','Forma de pago'], btnNextDeposit:['mas','Siguiente'] };
+  btnRecount:['check','Recuento'], btnLiquidar:['euro','Liquidar'], btnInvoice:['fact','Facturar'], btnSendEmail:['correo','Enviar factura'], btnPayMethod:['banco','Forma de pago'], btnNextDeposit:['caja','Siguiente'] };
+// ===== HISTORIAL DE LA TIENDA, NOTAS DE VISITA Y REPOSICIONES =====
+// Lee lo que ya existe (depósitos, líneas, firmas) y la tabla deposit_events (visitas y reposiciones).
+function uiTab(t){
+  const hist = t==='hist' && !!editing;
+  $('detailView').classList.toggle('ui-tab-hist', hist);
+  $('uiHist').hidden = !hist;
+  $('uiTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String((b.dataset.tab==='hist')===hist)));
+  if (hist) uiLoadHist();
+}
+function shopDeposits(){
+  if (!editing) return [];
+  return allDeposits.filter(d=>d.client_id===editing.client_id && (d.location_id||null)===(editing.location_id||null));
+}
+function uiShortDate(iso){ return iso ? new Date(String(iso).slice(0,10)+'T12:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}) : ''; }
+async function uiLoadHist(){
+  const box = $('uiHist'), forId = editing.id;
+  box.innerHTML = '<div class="h-card h-empty">Cargando historial…</div>';
+  const deps = shopDeposits().slice().sort((a,b)=>String(b.delivery_date).localeCompare(String(a.delivery_date)));
+  const ids = deps.map(d=>d.id);
+  const [ev, ln] = await Promise.all([
+    sb.from('deposit_events').select('*').in('deposit_id', ids).order('event_date',{ascending:false}),
+    sb.from('deposit_lines').select(LINE_COLS).in('deposit_id', ids)
+  ]);
+  if (!editing || editing.id !== forId) return;
+  const events = ev.error ? [] : (ev.data||[]), allLines = ln.data||[];
+  // Resumen
+  const cont = deps.filter(d=>d.status!=='abierto');
+  const base = cont.reduce((s,d)=>s+(+d.base||0),0);
+  const pend = deps.filter(d=>d.collection_status==='pendiente').reduce((s,d)=>s+(+d.total||0),0);
+  const fechas = [...new Set([].concat(deps.map(d=>d.delivery_date), deps.map(d=>d.recount_date), events.map(e=>e.event_date)).filter(Boolean).map(x=>String(x).slice(0,10)))].sort();
+  let gap = null;
+  if (fechas.length > 1) gap = Math.round((new Date(fechas[fechas.length-1]) - new Date(fechas[0])) / 864e5 / (fechas.length-1));
+  const tiles = [['Vendido en total', fmtMoneyP(base)], ['Media por recuento', cont.length ? fmtMoneyP(base/cont.length) : '—'],
+    ['Entre visitas', gap!=null ? gap + ' días' : '—'], ['Pendiente de cobro', fmtMoneyP(pend)]];
+  // Qué se vende aquí (solo depósitos ya recontados)
+  const contIds = new Set(cont.map(d=>d.id)), by = {};
+  allLines.forEach(l=>{ if (!contIds.has(l.deposit_id) || l.qty_remaining==null) return;
+    const k = l.product_code; (by[k] = by[k] || { code:k, name:l.product_name, ent:0, ven:0 });
+    by[k].ent += parseFloat(l.qty_delivered)||0; by[k].ven += (parseFloat(l.qty_delivered)||0)-(parseFloat(l.qty_remaining)||0); });
+  const top = Object.values(by).sort((a,b)=>b.ven-a.ven).slice(0,8);
+  const TAG = { abierto:['neutral','Abierto'], recontado:['warn','Recontado'], facturado:['neutral','Facturado'] };
+  let h = `<div class="h-card"><div class="h-title">Esta tienda</div><div class="h-tiles">${tiles.map(t=>`<div class="h-tile"><small>${t[0]}</small><b>${escapeHtml(t[1])}</b></div>`).join('')}</div></div>`;
+  h += `<div class="h-card"><div class="h-title">Qué se vende aquí</div>` + (top.length ? top.map(p=>{ const pc = p.ent>0 ? Math.round(p.ven/p.ent*100) : 0;
+      return `<div class="h-prod"><span>${escapeHtml(p.code)} <em>${escapeHtml(p.name||'')}</em></span><em>${p.ven} de ${p.ent} · ${pc} %</em><i><b style="width:${Math.max(0,Math.min(100,pc))}%"></b></i></div>`; }).join('')
+    : '<div class="h-empty">Aún no hay ningún recuento en esta tienda.</div>') + '</div>';
+  if (ev.error) h += '<div class="h-card h-empty">Las notas de visita y las reposiciones todavía no están activadas en la base de datos.</div>';
+  h += deps.map(d=>{
+    const cob = d.status==='facturado' && d.collection_status==='cobrado';
+    const tg = cob ? ['up','Cobrado'] : (TAG[d.status]||TAG.abierto);
+    const pasos = ['Entregado el ' + uiShortDate(d.delivery_date)];
+    if (d.recount_date) pasos.push('recontado el ' + uiShortDate(d.recount_date));
+    if (d.invoice_date && d.status==='facturado') pasos.push('facturado el ' + uiShortDate(d.invoice_date) + (d.payment_method ? ' (' + payLabel(d.payment_method) + ')' : ''));
+    const firmas = signatures.filter(s=>s.deposit_id===d.id && !s.voided_at).map(s=>(s.moment==='entrega'?'Entrega':'Recuento') + ' firmada por ' + s.signer_name);
+    const ent = +d.units_delivered||0, ven = +d.units_sold||0;
+    const cifra = d.status==='abierto' ? `<span>${ent} uds entregadas</span>` : `<span>${ven} de ${ent} vendidas · ${ent>0?Math.round(ven/ent*100):0} %</span><b>${escapeHtml(fmtMoneyP(d.total))}</b>`;
+    const evs = events.filter(e=>e.deposit_id===d.id).map(e=>{
+      const rep = e.kind==='reposicion', ls = Array.isArray(e.lines) ? e.lines : [];
+      const uds = ls.reduce((s,l)=>s+(+l.qty||0),0);
+      return `<div class="h-ev">${MFUI.icon(rep?'mas':'editar')}<div><b>${rep ? 'Añadidas ' + uds + ' tarjetas' : 'Visita'}</b> · ${uiShortDate(e.event_date)}`
+        + (rep && ls.length ? `<small>${ls.map(l=>escapeHtml(l.code) + ' × ' + (+l.qty||0)).join(' · ')}</small>` : '')
+        + (e.note ? `<small>${escapeHtml(e.note)}</small>` : '') + '</div></div>';
+    }).join('');
+    const me = d.id===editing.id;
+    return `<button type="button" data-ui-square class="h-dep${me?' now':''}" ${me?'aria-current="true"':`data-open="${d.id}"`}>
+      <div class="h-dep-top"><span>Depósito ${d.deposit_number!=null?d.deposit_number:''}${me?' · este':''}</span><span class="ui-tag ${tg[0]}">${tg[1]}</span></div>
+      <div class="h-dep-meta">${escapeHtml(pasos.join(' · '))}${firmas.length?'<br>'+escapeHtml(firmas.join(' · ')):''}</div>
+      <div class="h-dep-num">${cifra}</div>${evs}</button>`;
+  }).join('');
+  box.innerHTML = h;
+}
+
+// Guarda una visita o una reposición en el historial de la tienda
+async function saveEvent(kind, date, note, evLines){
+  return sb.from('deposit_events').insert({ deposit_id: editing.id, client_id: editing.client_id, location_id: editing.location_id || null,
+    kind, event_date: date, note: note || null, lines: evLines || null });
+}
+function openVisitNote(){
+  if (!editing) return;
+  const el = MFUI.sheet('Nota de visita', `<div class="add-sheet"><h2>Nota de visita</h2>
+    <p>Apunta que has pasado por la tienda, haya recuento o no. Queda en el historial de esta tienda.</p>
+    <label>Fecha<input type="date" id="vnDate" value="${todayISO()}" max="${todayISO()}"></label>
+    <label>Nota<textarea id="vnNote" rows="3" maxlength="500" data-autofocus placeholder="Ej.: no quieren recontar hoy; piden más infantiles"></textarea></label>
+    <div class="add-acts"><button type="button" id="vnCancel">Cancelar</button><button type="button" class="go" id="vnOk">Guardar nota</button></div></div>`);
+  el.querySelector('#vnCancel').addEventListener('click', MFUI.closeSheet);
+  el.querySelector('#vnOk').addEventListener('click', guarded(async ()=>{
+    const date = el.querySelector('#vnDate').value || todayISO(), note = el.querySelector('#vnNote').value.trim();
+    const { error } = await saveEvent('visita', date, note, null);
+    if (error){ showToast('No se pudo guardar la nota: ' + error.message, true); return; }
+    MFUI.closeSheet(); showToast('Visita anotada');
+    if ($('detailView').classList.contains('ui-tab-hist')) uiLoadHist();
+  }));
+}
+
+// Añadir tarjetas a un depósito abierto sin recontar: suma a lo entregado (o crea la línea) y lo deja anotado.
+function openAddStock(){
+  if (!editing) return;
+  if (($('statusDisplay').value || 'abierto') !== 'abierto'){ showToast('Este depósito ya está recontado: las tarjetas nuevas van en el siguiente depósito', true); return; }
+  const rows = lines.filter(l=>l.id).map(l=>({ product_id:l.product_id, code:l.product_code, name:l.product_name, hay:parseFloat(l.qty_delivered)||0, price:parseFloat(l.unit_price)||0, qty:0 }));
+  const el = MFUI.sheet('Añadir tarjetas', `<div class="add-sheet"><h2>Añadir tarjetas</h2>
+    <p>Suma tarjetas a este depósito sin hacer recuento (un paquete enviado, una reposición rápida).</p>
+    ${lockState().entrega ? '<div class="add-warn">La entrega está firmada: el PDF firmado sigue mostrando lo que firmó el cliente. Lo que añadas queda en el historial y entra en el recuento.</div>' : ''}
+    <div class="add-list" id="asList"></div>
+    <label>Otro producto<input type="search" id="asSearch" placeholder="código o nombre" autocomplete="off"></label>
+    <div class="add-found" id="asFound"></div>
+    <label>Fecha<input type="date" id="asDate" value="${todayISO()}" max="${todayISO()}"></label>
+    <label>Nota (opcional)<input type="text" id="asNote" maxlength="300" placeholder="Ej.: paquete de Navidad por mensajería"></label>
+    <div class="add-acts"><button type="button" id="asCancel">Cancelar</button><button type="button" class="go" id="asOk" disabled>Añadir tarjetas</button></div></div>`);
+  const total = ()=>rows.reduce((s,r)=>s+r.qty,0);
+  const paint = ()=>{
+    el.querySelector('#asList').innerHTML = rows.map((r,i)=>`<div class="add-row"><div>${escapeHtml(r.code)}<small>${escapeHtml(r.name||'')} · ${r.hay ? 'hay ' + r.hay : 'nuevo en este depósito'}</small></div>
+      <span class="stp"><button type="button" data-i="${i}" data-s="-1" aria-label="Una menos de ${escapeHtml(r.code)}">−</button><input type="number" class="recount" min="0" step="1" inputmode="numeric" pattern="[0-9]*" value="${r.qty||''}" placeholder="0" data-i="${i}" aria-label="Tarjetas a añadir de ${escapeHtml(r.code)}"><button type="button" data-i="${i}" data-s="1" aria-label="Una más de ${escapeHtml(r.code)}">+</button></span></div>`).join('');
+    sync();
+  };
+  const sync = ()=>{ const n = total(), b = el.querySelector('#asOk'); b.disabled = n<=0; b.textContent = n>0 ? `Añadir ${n} tarjeta${n===1?'':'s'}` : 'Añadir tarjetas'; };
+  el.querySelector('#asList').addEventListener('click', e=>{ const b = e.target.closest('button[data-s]'); if (!b) return;
+    const r = rows[+b.dataset.i]; r.qty = Math.max(0, r.qty + (+b.dataset.s)); b.parentElement.querySelector('input').value = r.qty || ''; sync(); });
+  el.querySelector('#asList').addEventListener('input', e=>{ const i = e.target.dataset.i; if (i==null) return; rows[+i].qty = Math.max(0, Math.floor(parseFloat(e.target.value)||0)); sync(); });
+  el.querySelector('#asSearch').addEventListener('input', e=>{
+    const q = e.target.value.trim().toLowerCase(), box = el.querySelector('#asFound');
+    if (q.length < 2){ box.innerHTML = ''; return; }
+    box.innerHTML = products.filter(p=>p.is_active && !rows.some(r=>r.product_id===p.id) && ((p.code||'')+' '+(p.name||'')).toLowerCase().includes(q)).slice(0,5)
+      .map(p=>`<button type="button" data-p="${p.id}">${escapeHtml(p.code)} · ${escapeHtml(p.name||'')}</button>`).join('') || '<p>Sin resultados.</p>';
+  });
+  el.querySelector('#asFound').addEventListener('click', e=>{ const b = e.target.closest('button[data-p]'); if (!b) return;
+    const p = products.find(x=>String(x.id)===b.dataset.p); if (!p) return;
+    rows.push({ product_id:p.id, code:p.code, name:p.name, hay:0, price:parseFloat(p.current_price)||0, vat:p.vat_rate, qty:1, nuevo:true });
+    el.querySelector('#asSearch').value = ''; el.querySelector('#asFound').innerHTML = ''; paint(); });
+  el.querySelector('#asCancel').addEventListener('click', MFUI.closeSheet);
+  el.querySelector('#asOk').addEventListener('click', guarded(async ()=>{
+    const add = rows.filter(r=>r.qty>0); if (!add.length) return;
+    const depId = editing.id, date = el.querySelector('#asDate').value || todayISO(), note = el.querySelector('#asNote').value.trim();
+    // Sobre lo que hay guardado ahora mismo (no sobre lo que se ve en pantalla)
+    const { data: dbLines, error: e0 } = await sb.from('deposit_lines').select(LINE_COLS).eq('deposit_id', depId);
+    if (e0){ showToast('Error: ' + e0.message, true); return; }
+    let orden = (dbLines||[]).reduce((m,l)=>Math.max(m, l.sort_order||0), -1);
+    for (const r of add){
+      const l = (dbLines||[]).find(x=>x.product_id===r.product_id);
+      const res = l
+        ? await sb.from('deposit_lines').update({ qty_delivered:(parseFloat(l.qty_delivered)||0) + r.qty, updated_at:new Date().toISOString() }).eq('id', l.id)
+        : await sb.from('deposit_lines').insert({ deposit_id:depId, product_id:r.product_id, product_code:r.code, product_name:r.name, qty_delivered:r.qty, qty_remaining:null, unit_price:r.price, vat_rate:r.vat==null?21:r.vat, sort_order:++orden });
+      if (res.error){ showToast('Error al añadir ' + r.code + ': ' + res.error.message, true); return; }
+    }
+    const evr = await saveEvent('reposicion', date, note, add.map(r=>({ product_id:r.product_id, code:r.code, name:r.name, qty:r.qty, unit_price:r.price })));
+    await sb.from('deposits').update({ updated_at:new Date().toISOString() }).eq('id', depId);
+    MFUI.closeSheet();
+    const n = add.reduce((s,r)=>s+r.qty,0);
+    showToast(evr.error ? `Añadidas ${n} tarjetas (sin anotar en el historial: ${evr.error.message})` : `Añadidas ${n} tarjetas al depósito`, !!evr.error);
+    await loadAll();
+    await openDeposit(depId);
+  }));
+  paint();
+}
 function uiClient(open){
+  if (open && $('detailView').classList.contains('ui-tab-hist')) uiTab('prod');
   $('detailView').classList.toggle('ui-client-closed', !open);
   $('uiDepToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
 }
@@ -2799,7 +3002,12 @@ function uiSync(){
   const all = [...document.querySelectorAll('#uiMore .right > button')];
   all.forEach(b=>b.classList.toggle('ui-proxied', b.id===main || b.id==='btnSave'));
   // Fila de acciones: las mismas que el estado deja a la vista, menos la que ya está en la barra de abajo
-  const html = all.filter(b=>b.style.display!=='none' && !b.classList.contains('ui-proxied') && UI_QUICK[b.id]).map(b=>
+  const extra = !editing ? '' :
+    (st==='abierto' ? `<button type="button" data-ui-square data-act="add" aria-disabled="false" title="Añadir tarjetas a este depósito sin hacer recuento">${MFUI.icon('mas')}<span>Añadir tarjetas</span></button>` : '') +
+    `<button type="button" data-ui-square data-act="visit" aria-disabled="false" title="Anotar una visita a la tienda, con o sin recuento">${MFUI.icon('editar')}<span>Nota de visita</span></button>`;
+  $('uiTabs').hidden = !editing;
+  if (!editing && $('detailView').classList.contains('ui-tab-hist')) uiTab('prod');
+  const html = extra + all.filter(b=>b.style.display!=='none' && !b.classList.contains('ui-proxied') && UI_QUICK[b.id]).map(b=>
     `<button type="button" data-ui-square data-for="${b.id}" aria-disabled="${b.disabled?'true':'false'}" title="${escapeHtml(b.title||b.textContent.trim())}">${MFUI.icon(UI_QUICK[b.id][0])}<span>${UI_QUICK[b.id][1]}</span></button>`).join('');
   if (uiSync._quick !== html){ uiSync._quick = html; $('uiQuick').innerHTML = html; }
 }
@@ -2807,7 +3015,11 @@ function uiInit(){
   document.querySelectorAll('[data-ui-icon]').forEach(el=>{ el.outerHTML = MFUI.icon(el.getAttribute('data-ui-icon')); });
   $('uiDepToggle').addEventListener('click', ()=>{ if (!$('uiDepToggle').classList.contains('fixed')) uiClient($('detailView').classList.contains('ui-client-closed')); });
   $('uiDepName').addEventListener('click', ()=>$('uiDepToggle').click());
+  $('uiTabs').addEventListener('click', e=>{ const b = e.target.closest('button[data-tab]'); if (b) uiTab(b.dataset.tab); });
+  $('uiHist').addEventListener('click', e=>{ const b = e.target.closest('button[data-open]'); if (b){ uiTab('prod'); openDeposit(b.dataset.open); window.scrollTo(0,0); } });
   $('uiQuick').addEventListener('click', e=>{
+    const x = e.target.closest('button[data-act]');
+    if (x){ (x.dataset.act==='add' ? openAddStock : openVisitNote)(); return; }
     const t = e.target.closest('button[data-for]'); if (!t) return;
     const b = $(t.dataset.for);
     if (b.disabled){ if (b.title) showToast(b.title, true); return; }

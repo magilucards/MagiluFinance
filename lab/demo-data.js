@@ -477,6 +477,19 @@
       });
     });
     db.settings.forEach(function (st) { if (st.user_id === J) st.next_deposit_number = jpN + 1; });
+    // Historial de la tienda: visitas sin recuento y reposiciones (tarjetas añadidas sin recontar)
+    db.deposit_events = [];
+    var capT = function (x) { return x > T ? T : x; };
+    var notas = ['Pide más infantiles para el escaparate.', 'Expositor movido junto a la caja: se ve mejor.', 'No quieren recontar hoy; vuelvo la semana que viene.',
+      'Faltan sobres de recambio. Llevar en la próxima visita.', 'Navidad se está vendiendo bien, reponer antes del puente.'];
+    db.deposits.filter(function (d) { return d.user_id === U; }).forEach(function (d, i) {
+      var ls = db.deposit_lines.filter(function (l) { return l.deposit_id === d.id; });
+      if (i % 2 === 0) db.deposit_events.push({ id: uid(), user_id: U, deposit_id: d.id, client_id: d.client_id, location_id: d.location_id || null, kind: 'visita',
+        event_date: capT(addDays(d.delivery_date, 6)), note: notas[i % notas.length], lines: null, created_by: U, created_at: capT(addDays(d.delivery_date, 6)) + 'T11:00:00.000Z' });
+      if (i % 3 === 1 && ls.length) db.deposit_events.push({ id: uid(), user_id: U, deposit_id: d.id, client_id: d.client_id, location_id: d.location_id || null, kind: 'reposicion',
+        event_date: capT(addDays(d.delivery_date, 3)), note: 'Paquete por mensajería.', created_by: U, created_at: capT(addDays(d.delivery_date, 3)) + 'T10:00:00.000Z',
+        lines: [{ product_id: ls[0].product_id, code: ls[0].product_code, name: ls[0].product_name, qty: 12, unit_price: num(ls[0].unit_price) }] });
+    });
     return db;
   }
 
@@ -556,6 +569,7 @@
         return p;
       }
     },
+    deposit_events: { defaults: function (r, db, ctx) { r.created_by = ctx.user.id; } },
     accounts: { touch: true },
     daily_records: { touch: true },
     expenses: { defaults: function (r) { if (!r.expense_date) r.expense_date = today(); } },
@@ -829,5 +843,5 @@
     holded_pay_invoice: function () { throw E('Holded no está disponible en el modo demo'); }
   };
 
-  window.MAGILU_DEMO_HOOKS = { version: 4, seed: seed, tables: tables, views: { v_deposit_totals: viewTotals }, rpc: rpc };
+  window.MAGILU_DEMO_HOOKS = { version: 6, seed: seed, tables: tables, views: { v_deposit_totals: viewTotals }, rpc: rpc };
 })();
