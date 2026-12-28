@@ -53,7 +53,9 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 .home-ruta .p .l { font-size: 12.5px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .home-ruta .p .l i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 .home-ruta .p .l b { color: var(--ink); font-weight: 650; }
-@media (max-width: 430px) { .home-ruta .people.two .p { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 760px) { .home-ruta .people.two .p { flex-direction: column; align-items: flex-start; } }
+.home-ruta .p .t { max-width: 100%; }
+.home-ruta .p .l { overflow: hidden; text-overflow: ellipsis; }
 .home-colab { position: relative; display: block; overflow: hidden; padding: 18px 20px 14px; text-decoration: none; color: var(--ink); }
 .home-colab > svg { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 120px; opacity: .9; }
 .home-colab > *:not(svg) { position: relative; }
