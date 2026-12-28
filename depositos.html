@@ -369,6 +369,7 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
       <div class="subtitle" id="headerStats">—</div>
     </div>
     <div class="ml-auto" data-privacy-slot></div>
+    <a class="btn-secondary" id="btnRuta" href="./ruta.html" style="text-decoration:none;">Ruta de hoy</a>
     <button class="btn-primary" id="btnNew" data-ui-proxy>+ Nuevo</button>
   </div>
 </header>
@@ -3632,6 +3633,11 @@ window.addEventListener('mf:synced', ()=>{
   try {
     const depId = new URLSearchParams(location.search).get('dep');
     if (depId && allDeposits.some(d=>d.id===depId)) await openDeposit(depId);
+    const nuevoCli = new URLSearchParams(location.search).get('nuevo');
+    if (!depId && nuevoCli && clients.some(c=>c.id===nuevoCli)) {
+      openNewForClient(nuevoCli, new URLSearchParams(location.search).get('loc'));
+      history.replaceState(null, '', location.pathname);
+    }
   } catch(e){ console.error('apertura por ?dep', e); }
 })();
 </script>

@@ -1,0 +1,10 @@
+-- Rutas del día (aplicado en producción el 28/12/2026 como migración «rutas_del_dia»)
+-- Tablas: rutas (owner_id, para, fecha) y ruta_paradas (orden, client_id, location_id, hecho_at, hecho_por).
+--   Sin acceso directo desde la app: todo pasa por estas funciones.
+-- Funciones: ruta_panel(fecha)  → rutas del día, visitas hechas y recaudado neto de día y mes por persona
+--            ruta_guardar(fecha, para, paradas) → solo el dueño del espacio; conserva lo ya visitado
+--            ruta_marcar(parada, hecho)         → el dueño o la persona de esa ruta
+-- Objetivos (en ruta_panel): 650–800 € netos al día, 7.200 € mínimo al mes.
+-- Vuelta atrás:
+--   drop function if exists public.ruta_panel(date), public.ruta_guardar(date, uuid, jsonb), public.ruta_marcar(uuid, boolean), public._ruta_recaudado(uuid, uuid, date, date);
+--   drop table if exists public.ruta_paradas, public.rutas;

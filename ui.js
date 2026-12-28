@@ -117,11 +117,11 @@
   if (!/\.html$/.test(page)) page = 'index.html';
   var TABS = [
     { id: 'inicio', name: 'Inicio', icon: 'casa', href: './index.html', pages: ['index.html'] },
-    { id: 'operativa', name: 'Operativa', icon: 'caja', href: './depositos.html', pages: ['depositos.html', 'contactos.html', 'colaboradores.html'] },
+    { id: 'operativa', name: 'Operativa', icon: 'caja', href: './depositos.html', pages: ['depositos.html', 'contactos.html', 'colaboradores.html', 'ruta.html'] },
     { id: 'finanzas', name: 'Finanzas', icon: 'barras', href: './tesoreria.html', pages: ['tesoreria.html', 'recaudacion.html', 'dashboard.html', 'plan_financiero_magilu.html'] },
     { id: 'catalogo', name: 'Catálogo', icon: 'carta', href: './productos.html', pages: ['productos.html'] }
   ];
-  var TITLES = { 'index.html': 'Inicio', 'depositos.html': 'Depósitos', 'contactos.html': 'Contactos', 'colaboradores.html': 'Colaboradores',
+  var TITLES = { 'index.html': 'Inicio', 'depositos.html': 'Depósitos', 'contactos.html': 'Contactos', 'colaboradores.html': 'Colaboradores', 'ruta.html': 'Ruta',
     'tesoreria.html': 'Tesorería', 'recaudacion.html': 'Recaudación', 'dashboard.html': 'Análisis', 'plan_financiero_magilu.html': 'Plan', 'productos.html': 'Catálogo' };
   var tab = TABS.filter(function (t) { return t.pages.indexOf(page) >= 0; })[0] || TABS[0];
   var isRoot = tab.pages[0] === page;
@@ -239,7 +239,7 @@
   var accountRows = [];
 
   function openNew() {
-    var items = [['Nuevo depósito', 'caja', './depositos.html#nuevo', ''], ['Recuento', 'check', './depositos.html#abiertos', 'green']];
+    var items = [['Nuevo depósito', 'caja', './depositos.html#nuevo', ''], ['Recuento', 'check', './depositos.html#abiertos', 'green'], ['Ruta de hoy', 'check', './ruta.html', 'violet']];
     if (!depOnly()) items = items.concat([['Factura', 'fact', './depositos.html#recontados', 'amber'], ['Cobro', 'euro', './tesoreria.html#cobros', 'green'],
       ['Gasto', 'gasto', './dashboard.html#gasto', 'red'], ['Contacto', 'persona', './contactos.html#nuevo', 'violet'], ['Producto', 'tag', './productos.html#nuevo', '']]);
     var s = openSheet('Crear nuevo',

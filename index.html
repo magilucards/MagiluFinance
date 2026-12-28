@@ -41,6 +41,19 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 .home-rows { display: flex; flex-direction: column; gap: 8px; }
 .home-rows .ui-li { border-radius: 32px; border: 0; }
 .home-foot { margin: 2px 4px 0; text-align: center; }
+.home-ruta { display: block; padding: 18px 20px 16px; text-decoration: none; color: var(--ink); }
+.home-ruta .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.home-ruta .top .ui-d { font-size: 16px; color: var(--ink); font-weight: 650; }
+.home-ruta .top .more { font-size: 13px; color: var(--blue); font-weight: 650; }
+.home-ruta .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 14px; }
+.home-ruta .p { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.home-ruta .p.solo svg { width: 104px; height: 104px; }
+.home-ruta .p .t { min-width: 0; display: grid; gap: 3px; }
+.home-ruta .p .nm { font-size: 15px; font-weight: 700; }
+.home-ruta .p .l { font-size: 12.5px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.home-ruta .p .l i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.home-ruta .p .l b { color: var(--ink); font-weight: 650; }
+@media (max-width: 430px) { .home-ruta .people.two .p { flex-direction: column; align-items: flex-start; } }
 .home-colab { position: relative; display: block; overflow: hidden; padding: 18px 20px 14px; text-decoration: none; color: var(--ink); }
 .home-colab > svg { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 120px; opacity: .9; }
 .home-colab > *:not(svg) { position: relative; }
@@ -90,6 +103,11 @@ main#home { max-width: 760px; margin: 0 auto; }
     <a class="ui-card home-tile" href="./tesoreria.html#cobros"><span class="ui-ic amber" data-ui-icon="dinero"></span><span><span class="ui-d">Cobros pend.</span><span class="ui-b" id="tileCobros">—</span></span></a>
     <a class="ui-card home-tile" href="./productos.html" id="cardStock"><span class="ui-ic" data-ui-icon="caja"></span><span><span class="ui-d">Stock en calle</span><span class="ui-b"><span id="stockN">—</span> uds</span></span></a>
   </div>
+
+  <a class="ui-card home-ruta" id="cardRuta" href="./ruta.html" style="display:none" aria-label="Ruta de hoy: ver detalle">
+    <div class="top"><span class="ui-d">Ruta de hoy</span><span class="more">Ver ruta ›</span></div>
+    <div class="people" id="rutaPeople"></div>
+  </a>
 
   <a class="ui-card home-colab" id="cardColab" href="./colaboradores.html" style="display:none" aria-label="Recaudado por tu colaborador: ver detalle">
     <svg viewBox="0 0 390 120" preserveAspectRatio="none" aria-hidden="true">
@@ -144,6 +162,7 @@ main#home { max-width: 760px; margin: 0 auto; }
 <!-- Modo sin cobertura: copia local, cola de cambios y sincronización -->
 <!-- Espacios (TOMÁS / JP): selector, franja y cabecera x-mf-space -->
 <script src="./space.js"></script>
+<script src="./ruta-anillos.js"></script>
 <script src="./offline.js"></script>
 
 <script>
@@ -199,6 +218,31 @@ async function fetchAll(make, pageSize = 1000) {
 // Recaudado por el colaborador este mes y cómo se reparte. Mismos datos y mismo cálculo que la pantalla
 // Colaboradores: facturas con fecha de este mes que cuentan para él; % e IRPF guardados (o los últimos; si no, 30 %).
 const COLAB_IVA = 21, COLAB_RET = 7;   // factura del colaborador autónomo (desde 2027): IVA y retención de IRPF
+// Ruta de hoy: anillos de visitas, objetivo del día y mínimo del mes (los tuyos y los de tu colaborador)
+async function loadRuta() {
+  const card = $('cardRuta');
+  try {
+    const { data, error } = await sb.rpc('ruta_panel', { p_fecha: null });
+    if (error || !data || !(data.personas || []).length) { card.style.display = 'none'; return; }
+    const box = $('rutaPeople'); box.textContent = '';
+    const eur = v => mfMaskMoney(new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' }).format(Math.round(v || 0)) + ' €');
+    box.className = 'people' + (data.personas.length > 1 ? ' two' : '');
+    data.personas.forEach(p => {
+      const n = mfRuta.nums(p, data.objetivo), d = document.createElement('div'); d.className = 'p' + (data.personas.length > 1 ? '' : ' solo');
+      const sv = document.createElement('span'); sv.innerHTML = mfRuta.svg(p, data.objetivo, 84); d.appendChild(sv);
+      const t = document.createElement('div'); t.className = 't';
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = p.mio ? 'Tú' : p.nombre; t.appendChild(nm);
+      const line = (color, strong, rest) => { const l = document.createElement('div'); l.className = 'l'; const i = document.createElement('i'); i.style.background = color; l.appendChild(i);
+        const b = document.createElement('b'); b.textContent = strong; l.appendChild(b); l.appendChild(document.createTextNode(rest)); t.appendChild(l); };
+      line(mfRuta.colores.visitas, n.hechas + '/' + n.total, ' tiendas');
+      line(mfRuta.colores.dia, eur(n.dia), ' hoy · ' + n.min + '–' + n.max);
+      line(mfRuta.colores.mes, eur(n.mes), ' mes · ' + eur(n.mesMin));
+      d.appendChild(t); box.appendChild(d);
+    });
+    card.style.display = 'block';
+  } catch (e) { card.style.display = 'none'; }
+}
+
 async function loadColab(mes) {
   const card = $('cardColab');
   try {
@@ -262,6 +306,7 @@ async function loadMetrics() {
   const mes = new Date(hoy.getFullYear(), hoy.getMonth(), 1), ant = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
   $('heroLabel').textContent = 'Beneficio de ' + MESES[mes.getMonth()];
   loadColab(mes);
+  loadRuta();
 
   // Beneficio del mes y stock en la calle: los mismos datos que el Análisis (dashboard_resumen)
   try {

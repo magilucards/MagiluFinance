@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eef3fb">
+<meta name="color-scheme" content="light dark">
+<script>
+/* Tema antes del CSS: sin destello al abrir en oscuro. Clave mf_theme: light | dark (sin clave = automático) */
+(function(){var t=null;try{t=localStorage.getItem('mf_theme')}catch(e){}
+var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),h=document.documentElement;
+h.setAttribute('data-theme',d?'dark':'light');h.style.colorScheme=d?'dark':'light';
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#eef3fb'})();
+</script>
+<title>Ruta · Magilu Finance</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://bgrsjftxwuduvlglfpky.supabase.co wss://bgrsjftxwuduvlglfpky.supabase.co; base-uri 'self'; form-action 'self';">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<script src="./privacy.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased; }
+.loading-screen { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:1000; color:var(--dim); font-size:12px; }
+.app-header { padding:calc(10px + env(safe-area-inset-top)) 16px 10px; }
+.header-inner { display:flex; align-items:center; gap:10px; max-width:760px; margin:0 auto; }
+h1 { font-size:22px; font-weight:500; flex:1; }
+.main { max-width:760px; margin:0 auto; padding:6px 14px 60px; display:grid; gap:14px; }
+.day-bar { display:flex; align-items:center; gap:8px; }
+.day-bar button { width:44px; height:44px; border-radius:50%; border:0; background:var(--card); color:var(--ink); box-shadow:var(--card-shadow); cursor:pointer; display:grid; place-items:center; }
+.day-bar button svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.day-label { flex:1; text-align:center; font-size:17px; font-weight:650; }
+.day-label small { display:block; font-size:12px; font-weight:500; color:var(--dim); }
+.who { padding:18px; }
+.who-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.who-top h2 { font-size:20px; font-weight:700; letter-spacing:-.01em; }
+.who-top .tag { font-size:12px; font-weight:650; padding:4px 10px; border-radius:99px; background:var(--soft); color:var(--blue); white-space:nowrap; }
+.who-top .tag.ok { background:var(--upbg); color:var(--up); }
+.rings { display:flex; align-items:center; gap:18px; }
+.rings .svgbox { flex:none; }
+.mf-ring-arc { transition:stroke-dasharray .6s ease; }
+.leg { flex:1; min-width:0; display:grid; gap:10px; }
+.leg div { display:grid; grid-template-columns:12px 1fr; column-gap:9px; align-items:center; }
+.leg i { width:12px; height:12px; border-radius:50%; grid-row:span 2; align-self:start; margin-top:4px; }
+.leg b { font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.2; }
+.leg span { font-size:12px; color:var(--dim); grid-column:2; }
+.stops { list-style:none; margin-top:16px; display:grid; gap:8px; }
+.stop { display:flex; align-items:center; gap:10px; padding:10px 10px 10px 12px; border-radius:18px; background:var(--elev, var(--soft)); min-height:60px; }
+.stop .n { flex:none; width:26px; height:26px; border-radius:50%; background:var(--card); color:var(--dim); font-size:12px; font-weight:700; display:grid; place-items:center; }
+.stop .go { flex:1; min-width:0; text-align:left; background:none; border:0; color:inherit; font:inherit; cursor:pointer; padding:4px 0; }
+.stop .nm { display:block; font-size:15px; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.stop .mt { display:block; font-size:12px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.stop .mt .pill { font-weight:650; color:var(--blue); }
+.stop .mt .pill.new { color:var(--warn); }
+.stop .eur { flex:none; font-size:14px; font-weight:700; color:var(--up); font-variant-numeric:tabular-nums; }
+.stop .chk { flex:none; width:44px; height:44px; border-radius:50%; border:2px solid var(--line, #c7d3e6); background:var(--card); color:transparent; cursor:pointer; display:grid; place-items:center; }
+.stop .chk svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.stop.done { opacity:.55; }
+.stop.done .nm { text-decoration:line-through; text-decoration-thickness:1px; }
+.stop.done .chk { background:var(--up); border-color:var(--up); color:var(--card); }
+.stop.next { outline:2px solid var(--blue); outline-offset:-2px; }
+.empty { color:var(--dim); font-size:14px; padding:14px 4px 2px; }
+.acts { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+.btn { border:0; border-radius:99px; padding:0 18px; height:44px; font:inherit; font-weight:650; cursor:pointer; background:var(--soft); color:var(--blue); }
+.btn.pri { background:var(--blue); color:#fff; }
+.btn:disabled { opacity:.5; cursor:default; }
+[data-theme="dark"] .btn.pri { color:#06101f; }
+/* Editor */
+.ed h3 { font-size:17px; font-weight:700; margin-bottom:4px; }
+.ed .sub { font-size:13px; color:var(--dim); margin-bottom:12px; }
+.ed input[type=search] { width:100%; height:46px; border-radius:14px; border:1px solid var(--line, #c7d3e6); background:var(--card); color:var(--ink); padding:0 14px; font:inherit; font-size:16px; }
+.res { list-style:none; margin-top:8px; display:grid; gap:6px; max-height:260px; overflow:auto; }
+.res button { width:100%; text-align:left; border:0; border-radius:14px; background:var(--soft); color:var(--ink); font:inherit; padding:10px 12px; cursor:pointer; min-height:44px; }
+.res button small { color:var(--dim); }
+.sel { list-style:none; margin-top:14px; display:grid; gap:6px; }
+.sel li { display:flex; align-items:center; gap:6px; padding:6px 6px 6px 12px; border-radius:14px; background:var(--elev, var(--soft)); }
+.sel .t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
+.sel .t small { color:var(--dim); font-weight:500; }
+.sel button { flex:none; width:40px; height:40px; border-radius:50%; border:0; background:var(--card); color:var(--ink); cursor:pointer; font-size:16px; }
+.sel button:disabled { opacity:.3; }
+.toast { position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(10px); background:var(--ink); color:var(--bg); border-radius:99px; padding:10px 18px; font-size:13px; opacity:0; pointer-events:none; transition:all .2s; z-index:50; max-width:90vw; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.note { font-size:12px; color:var(--dim); text-align:center; }
+</style>
+<link rel="stylesheet" href="./ui.css">
+</head>
+<body class="ui-kit">
+<script src="./ui.js"></script>
+
+<div id="loadingScreen" class="loading-screen">cargando ruta…</div>
+
+<div id="app" style="display:none;">
+<header class="app-header">
+  <div class="header-inner">
+    <a href="./index.html" class="back-link">← Inicio</a>
+    <h1>Ruta</h1>
+    <div data-privacy-slot></div>
+  </div>
+</header>
+
+<main class="main" id="main">
+  <div class="day-bar">
+    <button type="button" id="dPrev" aria-label="Día anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="day-label" id="dLabel">—</div>
+    <button type="button" id="dNext" aria-label="Día siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <div id="people" style="display:grid; gap:14px;"></div>
+  <section class="ui-card who ed" id="editor" style="display:none;">
+    <h3 id="edTitle">Ruta</h3>
+    <div class="sub" id="edSub"></div>
+    <input type="search" id="edSearch" placeholder="Buscar tienda o ciudad…" autocomplete="off">
+    <ul class="res" id="edRes"></ul>
+    <ul class="sel" id="edSel"></ul>
+    <div class="acts">
+      <button class="btn pri" id="edSave" type="button">Guardar ruta</button>
+      <button class="btn" id="edCancel" type="button">Cancelar</button>
+    </div>
+  </section>
+  <div class="note" id="note"></div>
+</main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="./vendor/supabase-js-2.100.1.js"></script>
+<script src="./space.js"></script>
+<script src="./ruta-anillos.js"></script>
+<script>
+'use strict';
+
+const SUPABASE_URL = 'https://bgrsjftxwuduvlglfpky.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3Uhr0TMJEtq4_9CJc1D19Q_nfrkRq_2';
+
+if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+  document.getElementById('loadingScreen').textContent = 'No se pudo cargar Supabase SDK. Recarga la página.';
+  throw new Error('Supabase SDK no disponible');
+}
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:false }
+});
+
+// ================= ESTADO =================
+let uid = null;
+let fecha = hoyMadrid();      // 'YYYY-MM-DD'
+let panel = null;             // respuesta de ruta_panel()
+let edit = null;              // { persona, nombre, paradas:[{client_id, location_id, nombre, ciudad}] }
+let tiendas = null;           // catálogo para el editor (se carga al abrirlo)
+let busy = false;
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function hoyMadrid(){ return new Intl.DateTimeFormat('en-CA', { timeZone:'Europe/Madrid' }).format(new Date()); }
+function addDays(iso, d){ const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); }
+function money(v){ const s = new Intl.NumberFormat('es-ES', { maximumFractionDigits:0, useGrouping:'always' }).format(Math.round(v || 0)) + ' €'; return window.mfMaskMoney ? mfMaskMoney(s) : s; }
+function showToast(msg){ const t = $('toast'); t.textContent = msg; t.className = 'toast show'; clearTimeout(showToast._t); showToast._t = setTimeout(() => { t.className = 'toast'; }, 2600); }
+function norm(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+
+// ================= PINTAR =================
+function dayLabel(){
+  const d = new Date(fecha + 'T12:00:00Z'), hoy = hoyMadrid();
+  const txt = new Intl.DateTimeFormat('es-ES', { weekday:'long', day:'numeric', month:'long', timeZone:'UTC' }).format(d);
+  const rel = fecha === hoy ? 'Hoy' : fecha === addDays(hoy, 1) ? 'Mañana' : fecha === addDays(hoy, -1) ? 'Ayer' : '';
+  const l = $('dLabel'); l.textContent = rel || (txt.charAt(0).toUpperCase() + txt.slice(1));
+  if (rel) l.appendChild(el('small', '', txt));
+}
+
+function render(){
+  dayLabel();
+  const box = $('people'); box.textContent = '';
+  if (!panel) return;
+  (panel.personas || []).forEach(p => box.appendChild(personCard(p)));
+  $('note').textContent = 'Recaudado = base sin IVA de lo recontado ese día. Se actualiza solo cada 30 segundos.';
+}
+
+function personCard(p){
+  const n = mfRuta.nums(p, panel.objetivo), card = el('section', 'ui-card who');
+  const top = el('div', 'who-top');
+  top.appendChild(el('h2', '', p.mio ? 'Tu ruta' : 'Ruta de ' + p.nombre));
+  const falta = n.total - n.hechas;
+  const tag = el('span', 'tag' + (n.total && !falta ? ' ok' : ''), !n.total ? 'Sin ruta' : !falta ? 'Ruta completa' : falta === 1 ? 'Queda 1 tienda' : 'Quedan ' + falta + ' tiendas');
+  top.appendChild(tag); card.appendChild(top);
+
+  const rings = el('div', 'rings'), sv = el('div', 'svgbox'); sv.innerHTML = mfRuta.svg(p, panel.objetivo, 132); rings.appendChild(sv);
+  const leg = el('div', 'leg');
+  const row = (color, big, small) => { const d = el('div'); const i = el('i'); i.style.background = color; d.appendChild(i); d.appendChild(el('b', '', big)); d.appendChild(el('span', '', small)); leg.appendChild(d); };
+  row(mfRuta.colores.visitas, n.hechas + ' de ' + n.total, 'tiendas visitadas');
+  row(mfRuta.colores.dia, money(n.dia), n.diaTop ? 'hoy · objetivo ideal superado' : n.diaOk ? 'hoy · dentro del objetivo (' + n.min + '–' + n.max + ' €)' : 'hoy · objetivo ' + n.min + '–' + n.max + ' € · faltan ' + money(n.min - n.dia));
+  row(mfRuta.colores.mes, money(n.mes), n.mesOk ? 'este mes · mínimo de ' + money(n.mesMin) + ' cumplido' : 'este mes · mínimo ' + money(n.mesMin) + ' · faltan ' + money(n.mesMin - n.mes));
+  rings.appendChild(leg); card.appendChild(rings);
+
+  if (!n.total) card.appendChild(el('div', 'empty', p.editable ? 'Todavía no hay ruta para este día.' : 'Todavía no te han puesto ruta para este día.'));
+  else {
+    const ul = el('ul', 'stops'); let nextSet = false;
+    p.paradas.forEach((s, i) => {
+      const li = el('li', 'stop' + (s.hecho_at ? ' done' : ''));
+      if (!s.hecho_at && !nextSet) { li.classList.add('next'); nextSet = true; }
+      li.appendChild(el('span', 'n', String(i + 1)));
+      const go = el('button', 'go'); go.type = 'button';
+      go.appendChild(el('span', 'nm', s.nombre + (s.tienda ? ' · ' + s.tienda : '')));
+      const mt = el('span', 'mt');
+      mt.appendChild(el('span', 'pill' + (s.deposito ? '' : ' new'), s.deposito ? 'Depósito abierto' : 'Nuevo depósito'));
+      if (s.ciudad) mt.appendChild(document.createTextNode(' · ' + s.ciudad));
+      go.appendChild(mt);
+      go.addEventListener('click', () => abrir(p, s));
+      li.appendChild(go);
+      if (parseFloat(s.recaudado) > 0) li.appendChild(el('span', 'eur', money(parseFloat(s.recaudado))));
+      const chk = el('button', 'chk'); chk.type = 'button'; chk.innerHTML = CHECK;
+      chk.setAttribute('aria-label', (s.hecho_at ? 'Desmarcar ' : 'Marcar como hecha ') + s.nombre);
+      chk.setAttribute('aria-pressed', s.hecho_at ? 'true' : 'false');
+      chk.addEventListener('click', () => marcar(s, !s.hecho_at));
+      li.appendChild(chk); ul.appendChild(li);
+    });
+    card.appendChild(ul);
+  }
+  if (p.editable) {
+    const acts = el('div', 'acts'), b = el('button', 'btn' + (n.total ? '' : ' pri'), n.total ? 'Editar ruta' : 'Armar ruta'); b.type = 'button';
+    b.addEventListener('click', () => abrirEditor(p)); acts.appendChild(b); card.appendChild(acts);
+  }
+  return card;
+}
+
+// ================= ACCIONES =================
+// Abre el depósito abierto de esa tienda o, si no tiene, uno nuevo ya con la tienda puesta
+function abrir(p, s){
+  try { const k = 'mf_space:' + uid; if (p.owner === uid) localStorage.removeItem(k); else localStorage.setItem(k, p.owner); } catch (e) {}
+  location.href = s.deposito ? './depositos.html?dep=' + encodeURIComponent(s.deposito)
+    : './depositos.html?nuevo=' + encodeURIComponent(s.client_id) + (s.location_id ? '&loc=' + encodeURIComponent(s.location_id) : '');
+}
+
+async function marcar(s, hecho){
+  if (busy) return; busy = true;
+  s.hecho_at = hecho ? new Date().toISOString() : null; render();   // se ve al instante
+  const { error } = await sb.rpc('ruta_marcar', { p_parada: s.id, p_hecho: hecho });
+  busy = false;
+  if (error) showToast('No se pudo guardar: ' + error.message);
+  await load(true);
+}
+
+async function load(silent){
+  const { data, error } = await sb.rpc('ruta_panel', { p_fecha: fecha });
+  if (error) { if (!silent) showToast('No se pudo cargar: ' + error.message); return false; }
+  panel = data; render(); return true;
+}
+
+// ================= EDITOR =================
+async function abrirEditor(p){
+  if (!tiendas) {
+    const [c, l] = await Promise.all([
+      sb.from('clients').select('id, commercial_name, legal_name, city').eq('is_client', true).eq('is_active', true).order('commercial_name').limit(2000),
+      sb.from('client_locations').select('id, client_id, name, city').eq('is_active', true).limit(2000)
+    ]);
+    if (c.error) { showToast('No se pudieron cargar las tiendas: ' + c.error.message); return; }
+    const locs = {}; (l.data || []).forEach(x => { (locs[x.client_id] = locs[x.client_id] || []).push(x); });
+    tiendas = [];
+    (c.data || []).forEach(x => {
+      const nombre = (x.commercial_name || '').trim() || x.legal_name || '(sin nombre)';
+      const ls = locs[x.id] || [];
+      if (ls.length > 1) ls.forEach(y => tiendas.push({ client_id: x.id, location_id: y.id, nombre: nombre + ' · ' + y.name, ciudad: y.city || x.city || '' }));
+      else tiendas.push({ client_id: x.id, location_id: null, nombre: nombre, ciudad: x.city || '' });
+    });
+    tiendas.forEach(t => { t.k = norm(t.nombre + ' ' + t.ciudad); });
+  }
+  edit = { persona: p.persona, nombre: p.nombre, mio: p.mio,
+    paradas: p.paradas.map(s => ({ client_id: s.client_id, location_id: s.location_id, nombre: s.nombre + (s.tienda ? ' · ' + s.tienda : ''), ciudad: s.ciudad })) };
+  $('edTitle').textContent = edit.mio ? 'Tu ruta' : 'Ruta de ' + edit.nombre;
+  $('edSub').textContent = 'Busca cada tienda y púlsala para añadirla. El orden de la lista es el orden de visita.';
+  $('edSearch').value = '';
+  $('people').style.display = 'none'; $('editor').style.display = 'block';
+  renderEditor(); $('edSearch').focus();
+}
+
+function renderEditor(){
+  const q = norm($('edSearch').value.trim()), res = $('edRes'); res.textContent = '';
+  const ya = new Set(edit.paradas.map(s => s.client_id + '|' + (s.location_id || '')));
+  if (q.length >= 2) {
+    const hits = tiendas.filter(t => t.k.indexOf(q) >= 0 && !ya.has(t.client_id + '|' + (t.location_id || ''))).slice(0, 12);
+    if (!hits.length) res.appendChild(el('li', 'empty', 'Ninguna tienda con ese nombre.'));
+    hits.forEach(t => {
+      const li = el('li'), b = el('button'); b.type = 'button'; b.textContent = t.nombre + ' ';
+      if (t.ciudad) b.appendChild(el('small', '', '· ' + t.ciudad));
+      b.addEventListener('click', () => { edit.paradas.push({ client_id: t.client_id, location_id: t.location_id, nombre: t.nombre, ciudad: t.ciudad }); $('edSearch').value = ''; renderEditor(); $('edSearch').focus(); });
+      li.appendChild(b); res.appendChild(li);
+    });
+  }
+  const sel = $('edSel'); sel.textContent = '';
+  if (!edit.paradas.length) sel.appendChild(el('li', 'empty', 'La ruta está vacía.'));
+  edit.paradas.forEach((s, i) => {
+    const li = el('li'), t = el('span', 't', (i + 1) + '. ' + s.nombre + ' ');
+    if (s.ciudad) t.appendChild(el('small', '', '· ' + s.ciudad));
+    li.appendChild(t);
+    const mk = (txt, label, dis, fn) => { const b = el('button', '', txt); b.type = 'button'; b.setAttribute('aria-label', label + ' ' + s.nombre); b.disabled = dis; b.addEventListener('click', fn); li.appendChild(b); };
+    mk('↑', 'Subir', i === 0, () => { edit.paradas.splice(i - 1, 0, edit.paradas.splice(i, 1)[0]); renderEditor(); });
+    mk('↓', 'Bajar', i === edit.paradas.length - 1, () => { edit.paradas.splice(i + 1, 0, edit.paradas.splice(i, 1)[0]); renderEditor(); });
+    mk('✕', 'Quitar', false, () => { edit.paradas.splice(i, 1); renderEditor(); });
+    sel.appendChild(li);
+  });
+}
+
+function cerrarEditor(){ edit = null; $('editor').style.display = 'none'; $('people').style.display = 'grid'; }
+
+async function guardar(){
+  if (busy || !edit) return; busy = true; $('edSave').disabled = true;
+  const { error } = await sb.rpc('ruta_guardar', { p_fecha: fecha, p_para: edit.persona,
+    p_paradas: edit.paradas.map(s => ({ client_id: s.client_id, location_id: s.location_id || '' })) });
+  busy = false; $('edSave').disabled = false;
+  if (error) { showToast('No se pudo guardar: ' + error.message); return; }
+  showToast('Ruta guardada'); cerrarEditor(); await load();
+}
+
+// ================= INICIO =================
+(async function init(){
+  const { data:{ session }, error } = await sb.auth.getSession();
+  if (error || !session){ window.location.href = './tesoreria.html'; return; }
+  uid = session.user.id;
+  $('dPrev').addEventListener('click', () => { if (edit) return; fecha = addDays(fecha, -1); load(); });
+  $('dNext').addEventListener('click', () => { if (edit) return; fecha = addDays(fecha, 1); load(); });
+  $('edSearch').addEventListener('input', renderEditor);
+  $('edSave').addEventListener('click', guardar);
+  $('edCancel').addEventListener('click', cerrarEditor);
+  await load();
+  $('loadingScreen').style.display = 'none';
+  $('app').style.display = 'block';
+  // "Tiempo real": se vuelve a leer cada 30 s y al volver a la pantalla
+  setInterval(() => { if (!edit && !busy && document.visibilityState === 'visible') load(true); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!edit && !busy && document.visibilityState === 'visible') load(true); });
+})();
+</script>
+</body>
+</html>
