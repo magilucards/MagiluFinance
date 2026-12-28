@@ -245,9 +245,13 @@ async function loadColab(mes) {
     if (sinIrpf && pago > 0) {
       const ivaF = pago * COLAB_IVA / 100, ret = pago * COLAB_RET / 100;
       pay.textContent = '';
-      const t1 = document.createTextNode('Le transfieres '), b1 = document.createElement('b'); b1.textContent = fmtMoney2(pago + ivaF - ret);
-      const t2 = document.createTextNode(' · su factura lleva ' + fmtMoney2(ivaF) + ' de IVA (' + COLAB_IVA + ' %, te lo deduces) y le retienes ' + fmtMoney2(ret) + ' (' + COLAB_RET + ' %, modelo 111).');
+      const t1 = document.createTextNode('Factura de ' + nombre + ' hasta hoy: '), b1 = document.createElement('b'); b1.textContent = fmtMoney2(pago + ivaF);
+      const t2 = document.createTextNode(' (' + fmtMoney2(pago) + ' + ' + COLAB_IVA + ' % de IVA). Le retienes ' + fmtMoney2(ret) + ' (' + COLAB_RET + ' %) y le transfieres ' + fmtMoney2(pago + ivaF - ret) + '.');
       pay.appendChild(t1); pay.appendChild(b1); pay.appendChild(t2); pay.style.display = 'block';
+    } else if (pago > 0) {
+      pay.textContent = '';
+      const t1 = document.createTextNode('Le debes a ' + nombre + ' hasta hoy: '), b1 = document.createElement('b'); b1.textContent = fmtMoney2(pago);
+      pay.appendChild(t1); pay.appendChild(b1); pay.style.display = 'block';
     } else pay.style.display = 'none';
     card.style.display = 'block';
   } catch (e) { console.error(e); card.style.display = 'none'; }

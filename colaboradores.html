@@ -179,6 +179,13 @@ h1 em { font-style:italic; color:var(--primary); font-weight:400; }
   </section>
 
   <section class="card full">
+    <h2><span id="jpTitle">Lo que le debes</span> <span class="when" id="jpWhen">—</span></h2>
+    <div class="sub" id="jpSub"></div>
+    <div style="overflow-x:auto;"><table class="hist" id="jpTable"></table></div>
+    <div class="rows" id="jpRows" style="margin-top:8px;"></div>
+  </section>
+
+  <section class="card full">
     <h2>Sus facturas del mes <span class="when" id="fCount">—</span></h2>
     <ul class="dlist" id="fList"></ul>
   </section>
@@ -316,6 +323,9 @@ function render(){
   else if (g) { si.textContent = 'Guardado ' + pctTxt(n(g.pct)) + ' (IRPF ' + pctTxt(n(g.irpf_pct)) + '). Estás probando otro.'; si.className = 'saved'; }
   else { si.textContent = 'Sin guardar: ' + nombre + ' aún no ve ningún % de este mes.'; si.className = 'saved'; }
 
+  // Lo que se le debe, tienda por tienda (en orden de fecha) y acumulado
+  renderDebe(vs, nombre);
+
   // Facturas del mes
   renderList($('fList'), vs, 'No hay facturas suyas con fecha de este mes.');
   $('fCount').textContent = vs.length + (vs.length === 1 ? ' factura' : ' facturas');
@@ -354,6 +364,41 @@ function renderList(ul, items, emptyTxt){
     li.appendChild(m);
     ul.appendChild(li);
   });
+}
+
+function renderDebe(vs, nombre){
+  const auton = sinIrpfTuyo(mes);
+  $('jpTitle').textContent = auton ? 'Factura de ' + nombre + ' · tienda por tienda' : 'Lo que le debes a ' + nombre + ' · tienda por tienda';
+  $('jpWhen').textContent = monthName(mes);
+  $('jpSub').textContent = 'Sube con cada tienda que se factura. Al ' + pctTxt(pct) + ' de la base' + (auton ? '; su factura añade ' + COLAB_IVA + ' % de IVA y le retienes el ' + COLAB_RET + ' %.' : '.');
+  const t = $('jpTable'); t.textContent = '';
+  const orden = vs.slice().sort((a, b) => (a.invoice_date || '').localeCompare(b.invoice_date || '') || (n(a.deposit_number) - n(b.deposit_number)));
+  if (!orden.length) { const tr = el('tr'); const td = el('td', 'empty', 'Aún no hay ninguna tienda facturada este mes.'); td.colSpan = 5; tr.appendChild(td); t.appendChild(tr); }
+  else {
+    const h = el('tr'); ['Día', 'Tienda', 'Base', 'Para ' + nombre, 'Acumulado'].forEach(x => h.appendChild(el('th', '', x))); t.appendChild(h);
+    let ac = 0;
+    orden.forEach(v => {
+      const c = n(v.base) * pct / 100; ac += c;
+      const tr = el('tr');
+      tr.appendChild(el('td', '', dm(v.invoice_date)));
+      tr.appendChild(el('td', '', (v.cliente || '(sin cliente)') + (v.deposit_number != null ? ' · #' + v.deposit_number : '')));
+      tr.appendChild(el('td', '', money(n(v.base))));
+      tr.appendChild(el('td', '', money(c)));
+      const tdA = el('td', '', money(ac)); tdA.style.fontWeight = '700'; tr.appendChild(tdA);
+      t.appendChild(tr);
+    });
+  }
+  const pago = vs.reduce((s, v) => s + n(v.base), 0) * pct / 100;
+  const rows = $('jpRows'); rows.textContent = '';
+  const add = (l, v, cls) => { const x = el('div', 'row' + (cls ? ' ' + cls : '')); x.appendChild(el('span', 'l', l)); x.appendChild(el('span', 'v', v)); rows.appendChild(x); };
+  if (auton) {
+    const ivaF = pago * COLAB_IVA / 100, ret = pago * COLAB_RET / 100;
+    add('Comisión (base de su factura)', money(pago));
+    add('+ IVA ' + COLAB_IVA + ' %', money(ivaF));
+    add('Total de su factura', money(pago + ivaF), 'total');
+    add('− Retención de IRPF ' + COLAB_RET + ' % (la ingresas tú)', money(ret));
+    add('Le transfieres', money(pago + ivaF - ret), 'hl');
+  } else add('Le debes este mes', money(pago), 'hl');
 }
 
 function renderHist(){
