@@ -111,3 +111,15 @@ begin
     'tono', p_tono, 'total', e.total);
 end $$;
 revoke all on function public._cobros_texto(uuid, uuid, int) from public, anon, authenticated;
+
+-- El panel enseña también el nombre fiscal y el NIF de cada tienda (para casar una transferencia con su deudor)
+do $do$
+declare s text;
+begin
+  select pg_get_functiondef('public.cobros_panel()'::regprocedure) into s;
+  if position('''fiscal''' in s) = 0 then
+    s := replace(s, 'jsonb_build_object(''eventos'',',
+      'jsonb_build_object(''fiscal'', (select c.legal_name from public.clients c where c.id = e.client_id), ''nif'', (select c.nif from public.clients c where c.id = e.client_id), ''eventos'',');
+    execute s;
+  end if;
+end $do$;

@@ -59,6 +59,8 @@ h1 { font-size:22px; font-weight:500; flex:1; }
 .deb-top .grow { flex:1; min-width:0; }
 .deb-top .nm { display:block; font-size:17px; font-weight:700; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .deb-top .eur { flex:none; font-size:17px; font-weight:700; }
+.deb-top .fis { display:block; color:var(--ink); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.deb-top .ui-d { display:block; }
 .deb-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
 .steps { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); margin-top:14px; }
 .steps div { text-align:center; font-size:12px; font-weight:500; color:var(--dim); }
@@ -307,6 +309,7 @@ function debCard(d){
   const card = el('section', 'ui-card deb'), st = estado(d), open = abierto === d.client_id;
   const top = el('button', 'deb-top'); top.type = 'button'; top.setAttribute('aria-expanded', open ? 'true' : 'false');
   const g = el('span', 'grow'); g.appendChild(el('span', 'nm', d.nombre));
+  if (d.fiscal && d.fiscal.trim().toLowerCase() !== d.nombre.trim().toLowerCase()) g.appendChild(el('span', 'ui-d fis', d.fiscal));
   g.appendChild(el('span', 'ui-d', plural(d.deudas.length, 'factura', 'facturas') + ' · ' + d.dias + ' días de retraso'));
   top.appendChild(g); top.appendChild(el('span', 'eur num', money(parseFloat(d.total))));
   top.addEventListener('click', () => { abierto = open ? null : d.client_id; renderList(); });
@@ -378,6 +381,8 @@ function detail(d){
   // Datos
   const sd = el('div'); sd.appendChild(el('h3', '', 'Seguimiento'));
   const dl = el('dl', 'kv'); const kv = (k, val) => { dl.appendChild(el('dt', '', k)); dl.appendChild(el('dd', '', val)); };
+  kv('Nombre fiscal', d.fiscal || 'Sin nombre fiscal en su ficha');
+  if (d.nif) kv('NIF', d.nif);
   kv('Correo', d.email ? d.email.split(',').join(', ') : 'Sin correo en su ficha');
   kv('Último aviso', d.ultimo_envio ? (TONO[d.paso] || 'Aviso') + ' · ' + fwhen(d.ultimo_envio) : 'Ninguno todavía');
   kv('Próximo aviso', d.pausado ? 'En pausa' : (TONO[d.tono] || 'Aviso') + ' · ' + fshort(laborable(d.proxima > panel.hoy ? d.proxima : panel.hoy)));
