@@ -7,7 +7,7 @@
 //  · Resto (iconos, librerías, estilos): primero la copia guardada.
 //  · Supabase: nunca se guarda aquí (los datos sin conexión los gestiona offline.js).
 
-const CACHE_NAME = 'magilu-finance-v75';  // ← subir este número en cada despliegue importante
+const CACHE_NAME = 'magilu-finance-v82';  // ← subir este número en cada despliegue importante
 const PRECACHE = [
   './',
   './index.html',

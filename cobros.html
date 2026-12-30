@@ -191,6 +191,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 // ================= ESTADO =================
 let panel = null;          // cobros_panel()
 let accounts = [];         // cuentas para registrar el cobro
+let hechoPor = null;         // reparto de lo pendiente entre tú y tus colaboradores
 let todos = [];             // todo lo pendiente de cobrar, cualquier forma de pago
 let soon = [];             // pendientes por transferencia que aún no llevan 7 días vencidos
 let stats = null;          // cobrado en los últimos 90 días (transferencia)
@@ -451,6 +452,21 @@ function renderSoon(){
   });
 }
 
+
+// Quién hizo cada factura pendiente: tú o un colaborador (quien recontó o facturó el depósito)
+async function quienHizo(lista){
+  const ids = [...new Set(lista.map(p => p.deposit_id).filter(Boolean))], por = {};
+  for (let i = 0; i < ids.length; i += 150) {
+    const { data, error } = await sb.from('deposits').select('id,recontado_por,facturado_por').in('id', ids.slice(i, i + 150));
+    if (error) return null;
+    (data || []).forEach(d => { por[d.id] = d.facturado_por || d.recontado_por || null; });
+  }
+  const yo = (window.MF_SPACE && MF_SPACE.id) || null, nombres = {};
+  (window.mfSpaces ? mfSpaces() : []).forEach(s => { nombres[s.id] = s.nombre; });
+  const g = {};
+  lista.forEach(p => { const q = por[p.deposit_id]; const k = q && q !== yo ? q : yo; (g[k] = g[k] || { quien: k === yo ? 'ti' : (nombres[k] || 'tu colaborador'), mio: k === yo, n: 0, eur: 0 }); g[k].n++; g[k].eur += parseFloat(p.amount) || 0; });
+  return Object.values(g).sort((a, b) => (b.mio ? 1 : 0) - (a.mio ? 1 : 0));
+}
 function renderTodo(){
   const box = $('todo'); box.textContent = '';
   const G = [['transferencia', 'Transferencias'], ['remesa', 'Remesas'], ['bizum', 'Bizum']], resto = todos.filter(p => !G.some(g => g[0] === p.payment_method));
@@ -459,6 +475,7 @@ function renderTodo(){
   G.forEach(g => fila(g[1], todos.filter(p => p.payment_method === g[0])));
   if (resto.length) fila('Otras formas de pago', resto);
   fila('Total pendiente de cobrar', todos, true);
+  if (hechoPor && hechoPor.length > 1) hechoPor.forEach(h => { const r = el('div', 'row'), g = el('span', 'grow'); g.appendChild(el('span', 't', 'Hecho por ' + h.quien)); g.appendChild(el('span', 's', plural(h.n, 'factura', 'facturas'))); r.appendChild(g); r.appendChild(el('span', 'eur num', money(h.eur))); box.appendChild(r); });
 }
 
 function renderCfg(){
@@ -596,11 +613,11 @@ async function load(silent){
   const desde = addDays(panel.hoy, -90);
   const [a, p, c] = await Promise.all([
     sb.from('accounts').select('id,label,last4,kind,sort_order').order('sort_order', { ascending:true }),
-    sb.from('pending_collections').select('id,amount,invoice_date,expected_date,client_name,payment_method').eq('status', 'pendiente').order('invoice_date').limit(2000),
+    sb.from('pending_collections').select('id,amount,invoice_date,expected_date,client_name,payment_method,deposit_id').eq('status', 'pendiente').order('invoice_date').limit(2000),
     sb.from('pending_collections').select('amount,invoice_date,expected_date,collected_date').eq('status', 'cobrado').eq('payment_method', 'transferencia').gte('collected_date', desde).limit(2000)
   ]);
   if (!a.error) accounts = a.data || [];
-  if (!p.error) { todos = p.data || []; soon = todos.filter(x => x.payment_method !== 'remesa' && !enPanel.has(x.id)); }
+  if (!p.error) { todos = p.data || []; soon = todos.filter(x => x.payment_method !== 'remesa' && !enPanel.has(x.id)); hechoPor = await quienHizo(todos).catch(() => null); }
   if (!c.error) {
     const rows = c.data || [], d30 = addDays(panel.hoy, -30);
     const dias = rows.filter(r => r.collected_date).map(r => Math.max(0, daysBetween(r.expected_date || r.invoice_date, r.collected_date)));
@@ -613,6 +630,8 @@ async function load(silent){
 (async function init(){
   const { data:{ session }, error } = await sb.auth.getSession();
   if (error || !session){ window.location.href = './tesoreria.html'; return; }
+  // Solo para quien tiene acceso completo: un colaborador de depósitos no entra aquí
+  if (window.MFUI && MFUI.depOnly()) { window.location.replace('./depositos.html'); return; }
   $('sys').addEventListener('click', () => $('cfgH').scrollIntoView({ behavior:'smooth', block:'start' }));
   const ok = await load();
   if (!ok) return;

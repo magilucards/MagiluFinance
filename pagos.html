@@ -199,7 +199,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 });
 
 // ================= ESTADO =================
-let uid = null, debts = [], fixed = [], accounts = [], pend = [], cobros = null, hoy = hoyMadrid(), dias = 30, busy = false;
+let uid = null, debts = [], fixed = [], accounts = [], pend = [], hechoPor = null, cobros = null, hoy = hoyMadrid(), dias = 30, busy = false;
 const PER = { mensual:'Cada mes', bimestral:'Cada 2 meses', trimestral:'Cada 3 meses', semestral:'Cada 6 meses', anual:'Una vez al año' };
 
 function $(id){ return document.getElementById(id); }
@@ -307,6 +307,21 @@ function renderSaldos(libres, disp, polizas, credito, hacienda){
   accounts.filter(a => a.kind === 'otro').forEach(a => mrow(box, a.label || 'Otra', 'no se suma', money(parseFloat(a.balance) || 0), 'off'));
   const m = el('a', 'more'); m.href = './tesoreria.html'; m.appendChild(el('span', '', 'Actualizar saldos en Tesorería')); m.appendChild(el('span', '', '›')); box.appendChild(m);
 }
+
+// Quién hizo cada factura pendiente: tú o un colaborador (quien recontó o facturó el depósito)
+async function quienHizo(lista){
+  const ids = [...new Set(lista.map(p => p.deposit_id).filter(Boolean))], por = {};
+  for (let i = 0; i < ids.length; i += 150) {
+    const { data, error } = await sb.from('deposits').select('id,recontado_por,facturado_por').in('id', ids.slice(i, i + 150));
+    if (error) return null;
+    (data || []).forEach(d => { por[d.id] = d.facturado_por || d.recontado_por || null; });
+  }
+  const yo = (window.MF_SPACE && MF_SPACE.id) || uid, nombres = {};
+  (window.mfSpaces ? mfSpaces() : []).forEach(s => { nombres[s.id] = s.nombre; });
+  const g = {};
+  lista.forEach(p => { const q = por[p.deposit_id]; const k = q && q !== yo ? q : yo; (g[k] = g[k] || { quien: k === yo ? 'ti' : (nombres[k] || 'tu colaborador'), mio: k === yo, n: 0, eur: 0 }); g[k].n++; g[k].eur += parseFloat(p.amount) || 0; });
+  return Object.values(g).sort((a, b) => (b.mio ? 1 : 0) - (a.mio ? 1 : 0));
+}
 function renderCobrar(total){
   const box = $('porCobrar'); box.textContent = '';
   const G = [['transferencia', 'Transferencias'], ['remesa', 'Remesas'], ['bizum', 'Bizum']], resto = pend.filter(p => !G.some(g => g[0] === p.payment_method));
@@ -314,6 +329,7 @@ function renderCobrar(total){
   G.forEach(g => { const l = pend.filter(p => p.payment_method === g[0]); mrow(box, g[1], plural(l.length, 'factura', 'facturas'), money(suma(l)), l.length ? '' : 'off'); });
   if (resto.length) mrow(box, 'Otras formas de pago', plural(resto.length, 'factura', 'facturas'), money(suma(resto)));
   mrow(box, 'Te deben en total', '', money(total), 'sum');
+  if (hechoPor && hechoPor.length > 1) hechoPor.forEach(h => mrow(box, 'Hecho por ' + h.quien, plural(h.n, 'factura', 'facturas'), money(h.eur), 'off'));
   const m = el('a', 'more'); m.href = './tesoreria.html#cobros'; m.appendChild(el('span', '', 'Ver y marcar cobros en Tesorería')); m.appendChild(el('span', '', '›')); box.appendChild(m);
   // Cómo van los recordatorios automáticos (solo en tu propio espacio)
   const bot = $('bot'); bot.style.display = cobros ? 'flex' : 'none'; if (!cobros) return;
@@ -463,10 +479,11 @@ async function load(){
     sb.from('debts').select('*').order('sort_order').order('id').limit(500),
     sb.from('fixed_expenses').select('*').order('sort_order').order('id').limit(1000),
     sb.from('accounts').select('id,label,bank,last4,kind,balance,credit_limit,sort_order').order('sort_order', { ascending:true }),
-    sb.from('pending_collections').select('id,amount,payment_method').eq('status', 'pendiente').limit(2000),
+    sb.from('pending_collections').select('id,amount,payment_method,deposit_id').eq('status', 'pendiente').limit(2000),
     sb.rpc('cobros_panel').then(r => r, () => ({ error: true }))
   ]);
   pend = pc.error ? [] : (pc.data || []); cobros = cp && !cp.error ? cp.data : null;
+  hechoPor = await quienHizo(pend).catch(() => null);
   if (d.error || f.error) { showToast('No se pudo cargar: ' + (d.error || f.error).message); return false; }
   debts = d.data || []; fixed = f.data || []; accounts = a.error ? [] : (a.data || []); hoy = hoyMadrid();
   render(); return true;
@@ -475,6 +492,8 @@ async function load(){
 (async function init(){
   const { data:{ session }, error } = await sb.auth.getSession();
   if (error || !session){ window.location.href = './tesoreria.html'; return; }
+  // Solo para quien tiene acceso completo: un colaborador de depósitos no entra aquí
+  if (window.MFUI && MFUI.depOnly()) { window.location.replace('./depositos.html'); return; }
   uid = session.user.id;
   $('addFin').addEventListener('click', () => editFin(null));
   $('addRec').addEventListener('click', () => editRec(null));
