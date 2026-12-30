@@ -123,12 +123,11 @@
   ];
   var TITLES = { 'index.html': 'Inicio', 'depositos.html': 'Depósitos', 'contactos.html': 'Contactos', 'colaboradores.html': 'Colaboradores', 'ruta.html': 'Ruta',
     'tesoreria.html': 'Tesorería', 'cobros.html': 'Cobros', 'pagos.html': 'Pagos', 'recaudacion.html': 'Recaudación', 'dashboard.html': 'Análisis', 'plan_financiero_magilu.html': 'Plan', 'productos.html': 'Catálogo' };
-  // Colaborador de depósitos: solo lo que necesita para visitar tiendas
+  // Colaborador de depósitos: solo lo que necesita para visitar tiendas (la Ruta se abre desde Inicio, Depósitos y «+»)
   var DEP_TABS = [
     { id: 'inicio', name: 'Inicio', icon: 'casa', href: './index.html', pages: ['index.html'] },
-    { id: 'operativa', name: 'Depósitos', icon: 'caja', href: './depositos.html', pages: ['depositos.html'] },
+    { id: 'operativa', name: 'Depósitos', icon: 'caja', href: './depositos.html', pages: ['depositos.html', 'ruta.html'] },
     { id: 'contactos', name: 'Contactos', icon: 'persona', href: './contactos.html', pages: ['contactos.html'] },
-    { id: 'ruta', name: 'Ruta', icon: 'check', href: './ruta.html', pages: ['ruta.html'] },
     { id: 'finanzas', name: 'Finanzas', icon: 'barras', href: './tesoreria.html', pages: ['tesoreria.html', 'pagos.html', 'recaudacion.html', 'dashboard.html', 'plan_financiero_magilu.html', 'cobros.html'] }
   ];
   var tab = TABS.filter(function (t) { return t.pages.indexOf(page) >= 0; })[0] || TABS[0];
