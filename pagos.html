@@ -475,6 +475,8 @@ async function load(){
 (async function init(){
   const { data:{ session }, error } = await sb.auth.getSession();
   if (error || !session){ window.location.href = './tesoreria.html'; return; }
+  // Solo para quien tiene acceso completo: un colaborador de depósitos no entra aquí
+  if (window.MFUI && MFUI.depOnly()) { window.location.replace('./depositos.html'); return; }
   uid = session.user.id;
   $('addFin').addEventListener('click', () => editFin(null));
   $('addRec').addEventListener('click', () => editRec(null));

@@ -117,9 +117,9 @@
   if (!/\.html$/.test(page)) page = 'index.html';
   var TABS = [
     { id: 'inicio', name: 'Inicio', icon: 'casa', href: './index.html', pages: ['index.html'] },
-    { id: 'operativa', name: 'Operativa', icon: 'caja', href: './depositos.html', pages: ['depositos.html', 'contactos.html', 'colaboradores.html', 'ruta.html'] },
-    { id: 'finanzas', name: 'Finanzas', icon: 'barras', href: './tesoreria.html', pages: ['tesoreria.html', 'cobros.html', 'pagos.html', 'recaudacion.html', 'dashboard.html', 'plan_financiero_magilu.html'] },
-    { id: 'catalogo', name: 'Catálogo', icon: 'carta', href: './productos.html', pages: ['productos.html'] }
+    { id: 'operativa', name: 'Depósitos', icon: 'caja', href: './depositos.html', pages: ['depositos.html', 'contactos.html', 'colaboradores.html', 'ruta.html', 'productos.html'] },
+    { id: 'finanzas', name: 'Finanzas', icon: 'barras', href: './tesoreria.html', pages: ['tesoreria.html', 'pagos.html', 'recaudacion.html', 'dashboard.html', 'plan_financiero_magilu.html'] },
+    { id: 'cobros', name: 'Cobros', icon: 'correo', href: './cobros.html', pages: ['cobros.html'] }
   ];
   var TITLES = { 'index.html': 'Inicio', 'depositos.html': 'Depósitos', 'contactos.html': 'Contactos', 'colaboradores.html': 'Colaboradores', 'ruta.html': 'Ruta',
     'tesoreria.html': 'Tesorería', 'cobros.html': 'Cobros', 'pagos.html': 'Pagos', 'recaudacion.html': 'Recaudación', 'dashboard.html': 'Análisis', 'plan_financiero_magilu.html': 'Plan', 'productos.html': 'Catálogo' };

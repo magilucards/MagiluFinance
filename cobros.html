@@ -613,6 +613,8 @@ async function load(silent){
 (async function init(){
   const { data:{ session }, error } = await sb.auth.getSession();
   if (error || !session){ window.location.href = './tesoreria.html'; return; }
+  // Solo para quien tiene acceso completo: un colaborador de depósitos no entra aquí
+  if (window.MFUI && MFUI.depOnly()) { window.location.replace('./depositos.html'); return; }
   $('sys').addEventListener('click', () => $('cfgH').scrollIntoView({ behavior:'smooth', block:'start' }));
   const ok = await load();
   if (!ok) return;
