@@ -84,6 +84,13 @@ body {
   background-image: var(--bg-grad) !important; background-attachment: fixed !important; margin: 0; min-height: 100vh; overflow-x: hidden;
   padding: calc(var(--chrome-top) + var(--top-h)) var(--safe-r) calc(var(--tab-h) + 44px + var(--safe-b)) var(--safe-l) !important;
 }
+/* Nada se desplaza hacia los lados: la página solo sube y baja */
+html { overscroll-behavior-x: none; }
+@supports (overflow: clip) { html, body { overflow-x: clip; max-width: 100%; } }
+/* Cambio de pantalla con fundido corto en vez de parpadeo en blanco */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 body.ui-has-hero { padding-top: calc(var(--lab-h, 0px) + var(--mf-band-h, 0px)) !important; }
 body.ui-no-tabbar { padding-bottom: calc(24px + var(--safe-b)) !important; }
 *, *::before, *::after { -webkit-tap-highlight-color: transparent; }
