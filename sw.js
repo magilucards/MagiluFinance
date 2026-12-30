@@ -2,12 +2,12 @@
 // Estrategia:
 //  · Al instalarse descarga TODAS las páginas y librerías: la app abre sin cobertura
 //    aunque no se haya visitado antes cada pantalla.
-//  · Páginas (HTML): primero la red, pero si no responde en 4 s se sirve la copia
-//    guardada (cobertura floja = la app no se queda en blanco).
+//  · Páginas (HTML): la copia guardada al instante; la red la renueva por detrás
+//    (un cambio publicado se ve la segunda vez que se abre la pantalla).
 //  · Resto (iconos, librerías, estilos): primero la copia guardada.
 //  · Supabase: nunca se guarda aquí (los datos sin conexión los gestiona offline.js).
 
-const CACHE_NAME = 'magilu-finance-v74';  // ← subir este número en cada despliegue importante
+const CACHE_NAME = 'magilu-finance-v75';  // ← subir este número en cada despliegue importante
 const PRECACHE = [
   './',
   './index.html',
@@ -43,7 +43,6 @@ const PRECACHE = [
   './favicon-16.png',
   './favicon-32.png',
 ];
-const NETWORK_TIMEOUT_MS = 4000;
 
 // Install: precargar todo (si falla un archivo suelto, el resto se guarda igual)
 self.addEventListener('install', (event) => {
@@ -82,25 +81,21 @@ self.addEventListener('fetch', (event) => {
     || (event.request.headers.get('accept') || '').includes('text/html');
 
   if (isHTML) {
-    event.respondWith(new Promise((resolve) => {
-      let settled = false;
-      const done = (resp) => { if (!settled && resp) { settled = true; resolve(resp); } };
-
-      const net = fetch(event.request).then((response) => {
-        if (response.ok && url.origin === self.location.origin) {
-          const clone = response.clone();
-          // Se guarda sin la parte ?… para que valga para cualquier depósito
-          caches.open(CACHE_NAME).then((cache) => cache.put(url.origin + url.pathname, clone));
-        }
-        return response;
-      });
-
-      // Red lenta: a los 4 s se sirve la copia (si existe) y la red sigue en segundo plano
-      const timer = setTimeout(() => { cachedPage(event.request).then(done); }, NETWORK_TIMEOUT_MS);
-
-      net.then((resp) => { clearTimeout(timer); done(resp); })
-        .catch(() => { clearTimeout(timer); cachedPage(event.request).then((hit) => done(hit || Response.error())); });
-    }));
+    // Copia guardada al instante; la red la renueva por detrás para la próxima vez.
+    // Solo se espera a la red si no hay copia (primera visita a esa pantalla).
+    const net = fetch(event.request).then((response) => {
+      if (response.ok && url.origin === self.location.origin) {
+        const clone = response.clone();
+        // Se guarda sin la parte ?… para que valga para cualquier depósito
+        return caches.open(CACHE_NAME).then((cache) => cache.put(url.origin + url.pathname, clone)).then(() => response);
+      }
+      return response;
+    });
+    event.waitUntil(net.catch(() => null));
+    event.respondWith(
+      caches.match(url.origin + url.pathname).then((hit) => hit
+        || net.catch(() => cachedPage(event.request).then((h) => h || Response.error())))
+    );
     return;
   }
 
