@@ -128,11 +128,14 @@
     { id: 'inicio', name: 'Inicio', icon: 'casa', href: './index.html', pages: ['index.html'] },
     { id: 'operativa', name: 'Depósitos', icon: 'caja', href: './depositos.html', pages: ['depositos.html'] },
     { id: 'contactos', name: 'Contactos', icon: 'persona', href: './contactos.html', pages: ['contactos.html'] },
-    { id: 'ruta', name: 'Ruta', icon: 'check', href: './ruta.html', pages: ['ruta.html'] }
+    { id: 'ruta', name: 'Ruta', icon: 'check', href: './ruta.html', pages: ['ruta.html'] },
+    { id: 'finanzas', name: 'Finanzas', icon: 'barras', href: './tesoreria.html', pages: ['tesoreria.html', 'pagos.html', 'recaudacion.html', 'dashboard.html', 'plan_financiero_magilu.html', 'cobros.html'] }
   ];
   var tab = TABS.filter(function (t) { return t.pages.indexOf(page) >= 0; })[0] || TABS[0];
   var isRoot = tab.pages[0] === page;
   // ¿Solo Depósitos en este espacio? (space.js; se sabe al terminar de cargar la página)
+  // Colaborador: trabaja en el espacio del dueño y lleva sus finanzas en el suyo, sin cambiar de espacio a mano
+  function colab() { return !!(window.MF_SPACE && window.MF_SPACE.colab); }
   function depOnly() { return !!(window.MF_SPACE && !window.MF_SPACE.propio && window.MF_SPACE.rol === 'depositos'); }
   function foreign() { return !!(window.MF_SPACE && !window.MF_SPACE.propio); }
 
@@ -164,7 +167,7 @@
   fab.addEventListener('click', openNew);
   nav.appendChild(tabsBox); nav.appendChild(fab);
   function renderTabs() {
-    var dep = depOnly(), list = dep ? DEP_TABS : TABS;
+    var dep = depOnly() || colab(), list = dep ? DEP_TABS : TABS;
     if (dep) tab = DEP_TABS.filter(function (t) { return t.pages.indexOf(page) >= 0; })[0] || DEP_TABS[1];
     var at = list.indexOf(tab);
     tabsBox.innerHTML = '<span class="ui-tab-pill" style="width:calc((100% - 10px) / ' + list.length + ');transform:translateX(' + (Math.max(at, 0) * 100) + '%);' + (at < 0 ? 'opacity:0' : '') + '"></span>'
@@ -248,8 +251,9 @@
 
   function openNew() {
     var items = [['Nuevo depósito', 'caja', './depositos.html#nuevo', ''], ['Recuento', 'check', './depositos.html#abiertos', 'green'], ['Ruta de hoy', 'check', './ruta.html', 'violet']];
-    if (depOnly()) items.push(['Contacto', 'persona', './contactos.html#nuevo', 'violet']);
-    if (!depOnly()) items = items.concat([['Factura', 'fact', './depositos.html#recontados', 'amber'], ['Cobro', 'euro', './tesoreria.html#cobros', 'green'],
+    var solo = depOnly() || colab();
+    if (solo) items.push(['Contacto', 'persona', './contactos.html#nuevo', 'violet']);
+    if (!solo) items = items.concat([['Factura', 'fact', './depositos.html#recontados', 'amber'], ['Cobro', 'euro', './tesoreria.html#cobros', 'green'],
       ['Gasto', 'gasto', './dashboard.html#gasto', 'red'], ['Contacto', 'persona', './contactos.html#nuevo', 'violet'], ['Producto', 'tag', './productos.html#nuevo', '']]);
     var s = openSheet('Crear nuevo',
       '<div class="ui-new">' + items.map(function (n) { return '<a href="' + n[2] + '"><span class="ui-ic ' + n[3] + '">' + icon(n[1]) + '</span>' + n[0] + '</a>'; }).join('')
@@ -367,6 +371,7 @@
   onScroll();
   function ready() {
     if (depOnly()) html.classList.add('ui-dep-only');
+    if (colab()) html.classList.add('ui-colab');
     if (foreign()) html.classList.add('ui-foreign');
     renderTabs();
     paintIdentity();
@@ -410,6 +415,6 @@
     addAccountRow: function (fn) { accountRows.push(fn); },
     setTitle: function (t) { title.textContent = t; },
     refresh: function () { onScroll(); checkModals(); applyTheme(); },
-    depOnly: depOnly, foreign: foreign, tab: tab.id, page: page
+    depOnly: depOnly, colab: colab, foreign: foreign, tab: tab.id, page: page
   };
 })();

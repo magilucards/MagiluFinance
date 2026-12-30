@@ -5,6 +5,8 @@
 //   · rol 'depositos' → solo Depósitos (JP en el de Tomás)
 // El espacio elegido se manda al servidor en la cabecera x-mf-space y es el
 // servidor (RLS, current_space()) quien decide qué se ve y qué se puede hacer.
+// Un colaborador (rol 'depositos') no elige espacio: Inicio, Depósitos, Contactos y Ruta van al espacio
+// del dueño y el resto (sus finanzas) al suyo, sin franja ni selector.
 // Aquí solo: selector arriba a la derecha, franja grande cuando NO estás en lo
 // tuyo, y llevar a Depósitos si en ese espacio solo tienes Depósitos.
 // En tu propio espacio no se manda cabecera: todo funciona como siempre.
@@ -43,11 +45,18 @@
   function ownEntry() {
     return list.find(function (s) { return s.propio; }) || { id: uid, nombre: '', rol: 'propio', propio: true };
   }
+  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   var sel = KEY_SEL ? ls(KEY_SEL) : null;
   var active = (sel && list.find(function (s) { return s.id === sel; })) || ownEntry();
+  // Colaborador (rol 'depositos' en el espacio de otro): no elige espacio. Su trabajo diario
+  // (Inicio, Depósitos, Contactos, Ruta) vive en el espacio del dueño; sus finanzas, en el suyo.
+  var WORK = ['index.html', 'depositos.html', 'contactos.html', 'ruta.html'];
+  function bossOf(l) { return l.find(function (s) { return !s.propio && s.rol === 'depositos'; }) || null; }
+  var boss = bossOf(list);
+  if (boss) active = WORK.indexOf(page) >= 0 ? boss : ownEntry();
   var foreign = !!(uid && active && !active.propio);
 
-  window.MF_SPACE = uid ? { id: active.id, nombre: active.nombre, rol: active.rol, propio: !foreign, uid: uid } : null;
+  window.MF_SPACE = uid ? { id: active.id, nombre: active.nombre, rol: active.rol, propio: !foreign, uid: uid, colab: !!boss } : null;
   // Usuario "del espacio": mismo usuario, pero su id es el del espacio activo
   window.mfSpaceUser = function (u) {
     if (!u || !window.MF_SPACE || u.id !== uid) return u;
@@ -65,8 +74,6 @@
   };
   // ¿Tienes colaboradores? (alguien con acceso a tus Depósitos): hoy, tener acceso completo a otro espacio
   window.mfHasColabs = function () { return list.some(function (x) { return x.rol === 'completo'; }); };
-
-  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
   // En un espacio donde solo tienes Depósitos (más Contactos y Ruta), cualquier otra pantalla lleva a Depósitos
   if (foreign && active.rol === 'depositos' && page !== 'depositos.html' && page !== 'ruta.html' && page !== 'contactos.html' && page !== 'index.html') {
@@ -115,6 +122,8 @@
       var before = JSON.stringify(list);
       list = fresh;
       ls(KEY_LIST, JSON.stringify(fresh));
+      // Acabas de pasar a ser (o dejar de ser) colaborador: la pantalla se recoloca sola
+      if (!!bossOf(fresh) !== !!boss || (boss && bossOf(fresh).id !== boss.id)) { location.reload(); return; }
       // Te han quitado el acceso al espacio en el que estabas: vuelta a lo tuyo
       if (foreign && !fresh.some(function (x) { return x.id === active.id && x.rol === active.rol; })) {
         ls(KEY_SEL, null);
@@ -140,7 +149,7 @@
     + 'font:700 14px/1 var(--font,system-ui,sans-serif);cursor:pointer}';
 
   function renderSelector() {
-    if (!uid || list.length < 2) return;
+    if (!uid || list.length < 2 || boss) return;
     var slot = document.querySelector('[data-privacy-slot]') || document.querySelector('.header-inner');
     if (!slot) return;
     var old = document.getElementById('mfSpaceSel');
@@ -162,7 +171,7 @@
   }
 
   function renderBand() {
-    if (!foreign) return;
+    if (!foreign || boss) return;
     document.documentElement.classList.add('mf-foreign');
     var b = document.createElement('div');
     b.className = 'mf-band';
