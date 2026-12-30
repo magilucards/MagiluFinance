@@ -125,6 +125,7 @@
     'tesoreria.html': 'Tesorería', 'cobros.html': 'Cobros', 'pagos.html': 'Pagos', 'recaudacion.html': 'Recaudación', 'dashboard.html': 'Análisis', 'plan_financiero_magilu.html': 'Plan', 'productos.html': 'Catálogo' };
   // Colaborador de depósitos: solo lo que necesita para visitar tiendas
   var DEP_TABS = [
+    { id: 'inicio', name: 'Inicio', icon: 'casa', href: './index.html', pages: ['index.html'] },
     { id: 'operativa', name: 'Depósitos', icon: 'caja', href: './depositos.html', pages: ['depositos.html'] },
     { id: 'contactos', name: 'Contactos', icon: 'persona', href: './contactos.html', pages: ['contactos.html'] },
     { id: 'ruta', name: 'Ruta', icon: 'check', href: './ruta.html', pages: ['ruta.html'] }
@@ -164,7 +165,7 @@
   nav.appendChild(tabsBox); nav.appendChild(fab);
   function renderTabs() {
     var dep = depOnly(), list = dep ? DEP_TABS : TABS;
-    if (dep) tab = DEP_TABS.filter(function (t) { return t.pages.indexOf(page) >= 0; })[0] || DEP_TABS[0];
+    if (dep) tab = DEP_TABS.filter(function (t) { return t.pages.indexOf(page) >= 0; })[0] || DEP_TABS[1];
     var at = list.indexOf(tab);
     tabsBox.innerHTML = '<span class="ui-tab-pill" style="width:calc((100% - 10px) / ' + list.length + ');transform:translateX(' + (Math.max(at, 0) * 100) + '%);' + (at < 0 ? 'opacity:0' : '') + '"></span>'
       + list.map(function (t) {

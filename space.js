@@ -69,7 +69,7 @@
   var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
   // En un espacio donde solo tienes Depósitos (más Contactos y Ruta), cualquier otra pantalla lleva a Depósitos
-  if (foreign && active.rol === 'depositos' && page !== 'depositos.html' && page !== 'ruta.html' && page !== 'contactos.html') {
+  if (foreign && active.rol === 'depositos' && page !== 'depositos.html' && page !== 'ruta.html' && page !== 'contactos.html' && page !== 'index.html') {
     location.replace('./depositos.html');
     return;
   }
@@ -95,7 +95,7 @@
     var s = list.find(function (x) { return x.id === id; });
     if (!s) return;
     ls(KEY_SEL, s.propio ? null : s.id);
-    if (s.rol === 'depositos') location.href = './depositos.html';
+    if (s.rol === 'depositos') location.href = './index.html';
     else location.href = location.pathname;   // sin ?dep=… de otro espacio
   }
 
