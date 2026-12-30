@@ -7,6 +7,7 @@ Panel financiero personal — gestión de cuentas, pólizas, movimientos y liqui
 - Dashboard de liquidez en tiempo real (KPIs con cálculo automático).
 - Gestión de cuentas bancarias, pólizas y cuentas separadas (Hacienda, colchón).
 - Registro de movimientos (ingresos, gastos, traspasos, pagos Hacienda, amortizaciones).
+- **Cobros** (`cobros.html`): persigue las facturas por transferencia vencidas hasta cobrarlas. Avisos escalonados (7, 15, 30 y 45 días) que salen del Gmail del dueño mediante un programa de Google Apps Script (`cobros-gmail.txt`); si la tienda contesta, el seguimiento se para y el dueño decide. El cobro siempre lo marca el dueño. Detalle en `sql/2026-12-30_cobros_reclamacion.sql`.
 - Alertas inteligentes (liquidez baja, pagos trimestrales próximos, pólizas excedidas).
 - PWA instalable. **Modo sin cobertura** (`offline.js` + `sw.js`): la app abre sin internet (todas las páginas y librerías precargadas, librerías en `vendor/`), las lecturas salen de una copia en el iPhone (IndexedDB) y, en Depósitos, crear, editar, recontar y liquidar se guardan en una cola que se sube sola al volver la cobertura. Holded, firmas, emails y cobrar en Tesorería necesitan conexión.
 - Copias de seguridad: historial de cambios en Supabase (`audit_log`), copia de cada depósito en el iPhone (`localbackup.js`), botón de copia completa en Inicio y copia diaria cifrada en el repositorio privado `magilu-backups`.
