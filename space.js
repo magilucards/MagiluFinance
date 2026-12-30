@@ -68,8 +68,8 @@
 
   var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
-  // En un espacio donde solo tienes Depósitos, cualquier otra pantalla lleva a Depósitos
-  if (foreign && active.rol === 'depositos' && page !== 'depositos.html' && page !== 'ruta.html') {
+  // En un espacio donde solo tienes Depósitos (más Contactos y Ruta), cualquier otra pantalla lleva a Depósitos
+  if (foreign && active.rol === 'depositos' && page !== 'depositos.html' && page !== 'ruta.html' && page !== 'contactos.html') {
     location.replace('./depositos.html');
     return;
   }

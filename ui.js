@@ -123,6 +123,12 @@
   ];
   var TITLES = { 'index.html': 'Inicio', 'depositos.html': 'Depósitos', 'contactos.html': 'Contactos', 'colaboradores.html': 'Colaboradores', 'ruta.html': 'Ruta',
     'tesoreria.html': 'Tesorería', 'cobros.html': 'Cobros', 'pagos.html': 'Pagos', 'recaudacion.html': 'Recaudación', 'dashboard.html': 'Análisis', 'plan_financiero_magilu.html': 'Plan', 'productos.html': 'Catálogo' };
+  // Colaborador de depósitos: solo lo que necesita para visitar tiendas
+  var DEP_TABS = [
+    { id: 'operativa', name: 'Depósitos', icon: 'caja', href: './depositos.html', pages: ['depositos.html'] },
+    { id: 'contactos', name: 'Contactos', icon: 'persona', href: './contactos.html', pages: ['contactos.html'] },
+    { id: 'ruta', name: 'Ruta', icon: 'check', href: './ruta.html', pages: ['ruta.html'] }
+  ];
   var tab = TABS.filter(function (t) { return t.pages.indexOf(page) >= 0; })[0] || TABS[0];
   var isRoot = tab.pages[0] === page;
   // ¿Solo Depósitos en este espacio? (space.js; se sabe al terminar de cargar la página)
@@ -157,11 +163,12 @@
   fab.addEventListener('click', openNew);
   nav.appendChild(tabsBox); nav.appendChild(fab);
   function renderTabs() {
-    var list = depOnly() ? TABS.filter(function (t) { return t.id === 'operativa'; }) : TABS;
+    var dep = depOnly(), list = dep ? DEP_TABS : TABS;
+    if (dep) tab = DEP_TABS.filter(function (t) { return t.pages.indexOf(page) >= 0; })[0] || DEP_TABS[0];
     var at = list.indexOf(tab);
     tabsBox.innerHTML = '<span class="ui-tab-pill" style="width:calc((100% - 10px) / ' + list.length + ');transform:translateX(' + (Math.max(at, 0) * 100) + '%);' + (at < 0 ? 'opacity:0' : '') + '"></span>'
       + list.map(function (t) {
-        var name = depOnly() ? 'Depósitos' : t.name;
+        var name = t.name;
         return '<a class="ui-tab" href="' + t.href + '"' + (t === tab ? ' aria-current="page"' : '') + '>' + icon(t.icon) + esc(name) + '</a>';
       }).join('');
     nav.style.visibility = '';
@@ -240,6 +247,7 @@
 
   function openNew() {
     var items = [['Nuevo depósito', 'caja', './depositos.html#nuevo', ''], ['Recuento', 'check', './depositos.html#abiertos', 'green'], ['Ruta de hoy', 'check', './ruta.html', 'violet']];
+    if (depOnly()) items.push(['Contacto', 'persona', './contactos.html#nuevo', 'violet']);
     if (!depOnly()) items = items.concat([['Factura', 'fact', './depositos.html#recontados', 'amber'], ['Cobro', 'euro', './tesoreria.html#cobros', 'green'],
       ['Gasto', 'gasto', './dashboard.html#gasto', 'red'], ['Contacto', 'persona', './contactos.html#nuevo', 'violet'], ['Producto', 'tag', './productos.html#nuevo', '']]);
     var s = openSheet('Crear nuevo',
