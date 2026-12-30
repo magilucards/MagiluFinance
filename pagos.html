@@ -27,6 +27,25 @@ html,body { background:var(--bg); color:var(--ink); font-family:var(--font); fon
 h1 { font-size:22px; font-weight:500; flex:1; }
 .main { max-width:760px; margin:0 auto; padding:6px 14px 60px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
 .num { font-variant-numeric:tabular-nums; }
+.calc { margin-top:16px; display:grid; }
+.calc div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; font-size:15px; }
+.calc div ~ div { border-top:1px solid var(--line); }
+.calc div span:last-child { flex:none; font-weight:700; white-space:nowrap; }
+.calc div.tot { font-weight:700; font-size:16px; } .calc div.tot.bad span:last-child { color:var(--bad); } .calc div.tot.ok span:last-child { color:var(--up); }
+.calc small { display:block; font-size:12px; color:var(--dim); font-weight:400; }
+.mini { padding:6px 16px; }
+.mini .mrow { display:flex; align-items:center; gap:10px; min-height:44px; padding:7px 0; font-size:14px; }
+.mini .mrow ~ .mrow { border-top:1px solid var(--line); }
+.mini .mrow .grow { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mini .mrow .grow small { color:var(--dim); }
+.mini .mrow b { flex:none; font-weight:700; } .mini .mrow b.neg { color:var(--bad); }
+.mini .mrow.sum { font-weight:700; font-size:15px; }
+.mini .mrow.off { color:var(--dim); } .mini .mrow.off b { font-weight:600; }
+.mini a.more { display:flex; justify-content:space-between; align-items:center; min-height:48px; padding:8px 0; border-top:1px solid var(--line); color:var(--blue); font-weight:650; text-decoration:none; }
+.bot { display:flex; align-items:center; gap:12px; padding:14px 16px; text-decoration:none; color:inherit; }
+.bot .grow { flex:1; min-width:0; } .bot .ui-b, .bot .ui-d { display:block; }
+.dot { flex:none; width:12px; height:12px; border-radius:50%; background:var(--line-strong); }
+.dot.on { background:var(--up); box-shadow:0 0 0 5px var(--upbg); } .dot.warn { background:var(--warn); box-shadow:0 0 0 5px var(--warnbg); }
 .hero { padding:20px; }
 .hero .top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
 .hero .top .ui-d { font-size:16px; color:var(--ink); }
@@ -116,25 +135,39 @@ h1 { font-size:22px; font-weight:500; flex:1; }
   <section class="ui-card form" id="editor" style="display:none;"></section>
 
   <div id="view" style="display:grid; grid-template-columns:minmax(0,1fr); gap:14px;">
-    <section class="ui-card hero" aria-label="Resumen de pagos">
-      <div class="top"><span class="ui-d">Te van a cobrar en 30 días</span><span class="ui-tag" id="heroTag"></span></div>
+    <div class="ui-chips" id="jump" role="navigation" aria-label="Ir a una parte"></div>
+
+    <section class="ui-card hero" id="s-resumen" aria-label="¿Te llega el dinero?">
+      <div class="top"><span class="ui-d">Disponible hoy</span><span class="ui-tag" id="heroTag"></span></div>
       <div class="big num" id="heroBig">—</div>
       <div class="ui-d sub" id="heroSub"></div>
-      <div class="duo"><div><b class="num" id="h7">—</b><span>en los próximos 7 días</span></div><div><b class="num" id="hFin">—</b><span>pendiente en financiaciones</span></div></div>
+      <div class="calc" id="calc"></div>
+      <div class="duo"><div><b class="num" id="h7">—</b><span>te cobran en 7 días</span></div><div><b class="num" id="hFin">—</b><span>pendiente en financiaciones</span></div></div>
     </section>
 
-    <h2 class="ui-h2">Dinero que necesitas en cada cuenta</h2>
+    <h2 class="ui-h2" id="s-cuentas">Tus cuentas</h2>
+    <section class="ui-card mini" id="saldos"></section>
+
+    <h2 class="ui-h2" id="s-cobrar">Lo que te deben</h2>
+    <section class="ui-card mini" id="porCobrar"></section>
+    <a class="ui-card bot" id="bot" href="./cobros.html" style="display:none">
+      <span class="dot" id="botDot"></span>
+      <span class="grow"><span class="ui-b" id="botTitle"></span><span class="ui-d" id="botSub"></span></span>
+      <span class="ui-chev" data-ui-icon="chev"></span>
+    </a>
+
+    <h2 class="ui-h2" id="s-necesitas">Dinero que necesitas en cada cuenta</h2>
     <div id="accs" style="display:grid; gap:12px;"></div>
 
-    <h2 class="ui-h2">Calendario de cargos</h2>
+    <h2 class="ui-h2" id="s-calendario">Calendario de cargos</h2>
     <div class="ui-chips" id="chips" role="group" aria-label="Periodo"></div>
     <section class="ui-card day" id="cal"></section>
 
-    <h2 class="ui-h2">Financiaciones</h2>
+    <h2 class="ui-h2" id="s-fin">Financiaciones</h2>
     <div id="fins" style="display:grid; gap:12px;"></div>
     <div class="acts"><button class="btn" type="button" id="addFin">+ Añadir financiación</button></div>
 
-    <h2 class="ui-h2">Recibos</h2>
+    <h2 class="ui-h2" id="s-recibos">Recibos</h2>
     <section class="ui-card list" id="recs"></section>
     <div class="acts"><button class="btn" type="button" id="addRec">+ Añadir recibo</button></div>
 
@@ -166,7 +199,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 });
 
 // ================= ESTADO =================
-let uid = null, debts = [], fixed = [], accounts = [], hoy = hoyMadrid(), dias = 30, busy = false;
+let uid = null, debts = [], fixed = [], accounts = [], pend = [], cobros = null, hoy = hoyMadrid(), dias = 30, busy = false;
 const PER = { mensual:'Cada mes', bimestral:'Cada 2 meses', trimestral:'Cada 3 meses', semestral:'Cada 6 meses', anual:'Una vez al año' };
 
 function $(id){ return document.getElementById(id); }
@@ -186,12 +219,29 @@ function finFecha(d){ return !!(d.charge_day || d.first_payment_date); }
 function render(){
   const ev30 = mfPagos.eventos(debts, fixed, hoy, 30), en7 = mfPagos.addDays(hoy, 7);
   const t30 = ev30.reduce((s, e) => s + e.importe, 0), t7 = ev30.filter(e => e.fecha <= en7).reduce((s, e) => s + e.importe, 0);
-  $('heroBig').textContent = money(t30); $('h7').textContent = money(t7);
+  $('h7').textContent = money(t7);
+  // Dinero disponible = cuentas operativas, colchón y efectivo (igual que «Liquidez libre» en Tesorería)
+  const nb = a => parseFloat(a.balance) || 0, LIBRE = { operativa: 1, colchon: 1, efectivo: 1 };
+  const libres = accounts.filter(a => LIBRE[a.kind]), disp = libres.reduce((s, a) => s + Math.max(0, nb(a)), 0);
+  const polizas = accounts.filter(a => a.kind === 'poliza'), credito = polizas.reduce((s, a) => s + Math.max(0, (parseFloat(a.credit_limit) || 0) + nb(a)), 0);
+  const hacienda = accounts.filter(a => a.kind === 'hacienda').reduce((s, a) => s + nb(a), 0);
+  const cobrar = pend.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0), queda = disp - t30;
+  $('heroBig').textContent = money(disp);
+  const calc = $('calc'); calc.textContent = '';
+  const line = (txt, sub, val, cls) => { const d = el('div', cls || ''), l = el('span', '', txt); if (sub) l.appendChild(el('small', '', sub)); d.appendChild(l); d.appendChild(el('span', 'num', val)); calc.appendChild(d); };
+  line('Te van a cobrar en 30 días', plural(ev30.length, 'cargo con fecha', 'cargos con fecha'), '− ' + money(t30));
+  line(queda >= 0 ? 'Te sobra' : 'Te falta', 'solo con lo que tienes hoy', money(Math.abs(queda)), 'tot ' + (queda >= 0 ? 'ok' : 'bad'));
+  line('Te deben', plural(pend.length, 'factura pendiente', 'facturas pendientes'), '+ ' + money(cobrar));
+  line(queda + cobrar >= 0 ? 'Te sobraría' : 'Te faltaría', 'si cobras todo lo pendiente', money(Math.abs(queda + cobrar)), 'tot ' + (queda + cobrar >= 0 ? 'ok' : 'bad'));
+  renderSaldos(libres, disp, polizas, credito, hacienda); renderCobrar(cobrar);
   const fs = debts.map(d => ({ d, f: mfPagos.financiacion(d, hoy) }));
   $('hFin').textContent = money(fs.filter(x => !x.f.terminada).reduce((s, x) => s + (x.f.porPagar || 0), 0));
-  $('heroSub').textContent = ev30.length ? plural(ev30.length, 'cargo', 'cargos') + ' · el siguiente: ' + ev30[0].concepto + ', ' + (ev30[0].fecha === hoy ? 'hoy' : 'el ' + fdate(ev30[0].fecha)) : 'Todavía no hay ningún cargo con fecha. Empieza poniendo el día de cobro a tus recibos y financiaciones.';
+  $('heroSub').textContent = 'Suma de ' + plural(libres.length, 'cuenta', 'cuentas') + ' (sin pólizas ni la cuenta de Hacienda)' + (ev30.length ? ' · siguiente cargo: ' + ev30[0].concepto + ', ' + (ev30[0].fecha === hoy ? 'hoy' : 'el ' + fdate(ev30[0].fecha)) : '');
   const cuentas = mfPagos.porCuenta(ev30, accounts, hoy), faltan = cuentas.filter(c => c.falta).length, tag = $('heroTag');
-  tag.className = 'ui-tag ' + (faltan ? 'warn' : 'up'); tag.textContent = !ev30.length ? '' : faltan ? plural(faltan, 'cuenta no llega', 'cuentas no llegan') : 'Saldo suficiente'; tag.style.display = ev30.length ? '' : 'none';
+  tag.className = 'ui-tag ' + (queda < 0 ? 'bad' : faltan ? 'warn' : 'up'); tag.style.display = '';
+  tag.textContent = queda < 0 ? 'No te llega' : faltan ? (faltan === 1 ? 'Llegas, pero 1 cuenta no' : 'Llegas, pero ' + faltan + ' cuentas no') : ev30.length ? 'Te llega' : 'Sin cargos con fecha';
+  const jump = $('jump'); if (!jump.childNodes.length) [['s-resumen', 'Resumen'], ['s-cuentas', 'Cuentas'], ['s-cobrar', 'Te deben'], ['s-necesitas', 'Por cuenta'], ['s-calendario', 'Calendario'], ['s-fin', 'Financiaciones'], ['s-recibos', 'Recibos']].forEach(j => {
+    const b = el('button', 'ui-chip', j[1]); b.type = 'button'; b.addEventListener('click', () => { const t = $(j[0]); const y = t.getBoundingClientRect().top + window.scrollY - 110; window.scrollTo({ top: y, behavior: 'smooth' }); }); jump.appendChild(b); });
 
   // Cuentas
   const ab = $('accs'); ab.textContent = '';
@@ -241,6 +291,38 @@ function render(){
   $('sinH').textContent = 'Sin fecha de cobro · ' + (sin.length + sinFin.length);
   sinFin.forEach(d => { const r = el('button', 'row'); r.type = 'button'; const g = el('span', 'grow'); g.appendChild(el('span', 't', d.creditor)); g.appendChild(el('span', 's', 'Financiación · toca para poner día y cuenta')); r.appendChild(g); r.appendChild(el('span', 'eur num', money(parseFloat(d.monthly_payment) || 0))); r.addEventListener('click', () => editFin(d)); sb2.appendChild(r); });
   sin.forEach(x => sb2.appendChild(recRow(x, null)));
+}
+
+function mrow(box, txt, sub, val, cls, neg){
+  const r = el('div', 'mrow' + (cls ? ' ' + cls : '')), g = el('span', 'grow', txt); if (sub) { g.appendChild(document.createTextNode(' ')); g.appendChild(el('small', '', sub)); }
+  r.appendChild(g); r.appendChild(el('b', 'num' + (neg ? ' neg' : ''), val)); box.appendChild(r); return r;
+}
+function renderSaldos(libres, disp, polizas, credito, hacienda){
+  const box = $('saldos'); box.textContent = '';
+  if (!accounts.length) { box.appendChild(el('div', 'empty', 'No hay cuentas. Créalas en Tesorería.')); return; }
+  libres.forEach(a => { const v = parseFloat(a.balance) || 0; mrow(box, a.label || 'Cuenta', [a.bank, a.last4 ? '···' + a.last4 : ''].filter(Boolean).join(' '), money(v), '', v < 0); });
+  mrow(box, 'Disponible en total', '', money(disp), 'sum');
+  polizas.forEach(a => mrow(box, a.label || 'Póliza', 'crédito que queda · no cuenta como tuyo', money(Math.max(0, (parseFloat(a.credit_limit) || 0) + (parseFloat(a.balance) || 0))), 'off'));
+  accounts.filter(a => a.kind === 'hacienda').forEach(a => mrow(box, a.label || 'Hacienda', 'reservado para impuestos', money(parseFloat(a.balance) || 0), 'off'));
+  accounts.filter(a => a.kind === 'otro').forEach(a => mrow(box, a.label || 'Otra', 'no se suma', money(parseFloat(a.balance) || 0), 'off'));
+  const m = el('a', 'more'); m.href = './tesoreria.html'; m.appendChild(el('span', '', 'Actualizar saldos en Tesorería')); m.appendChild(el('span', '', '›')); box.appendChild(m);
+}
+function renderCobrar(total){
+  const box = $('porCobrar'); box.textContent = '';
+  const G = [['transferencia', 'Transferencias'], ['remesa', 'Remesas'], ['bizum', 'Bizum']], resto = pend.filter(p => !G.some(g => g[0] === p.payment_method));
+  const suma = l => l.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+  G.forEach(g => { const l = pend.filter(p => p.payment_method === g[0]); mrow(box, g[1], plural(l.length, 'factura', 'facturas'), money(suma(l)), l.length ? '' : 'off'); });
+  if (resto.length) mrow(box, 'Otras formas de pago', plural(resto.length, 'factura', 'facturas'), money(suma(resto)));
+  mrow(box, 'Te deben en total', '', money(total), 'sum');
+  const m = el('a', 'more'); m.href = './tesoreria.html#cobros'; m.appendChild(el('span', '', 'Ver y marcar cobros en Tesorería')); m.appendChild(el('span', '', '›')); box.appendChild(m);
+  // Cómo van los recordatorios automáticos (solo en tu propio espacio)
+  const bot = $('bot'); bot.style.display = cobros ? 'flex' : 'none'; if (!cobros) return;
+  const ds = cobros.deudores || [], venc = ds.reduce((s, d) => s + parseFloat(d.total), 0);
+  const decide = ds.filter(d => (d.pausado && d.pausa_motivo === 'respuesta') || (!d.pausado && d.toca && d.aprobar) || !d.email).length;
+  const marcha = cobros.activo && cobros.conectado;
+  $('botDot').className = 'dot' + (marcha ? (decide ? ' warn' : ' on') : cobros.tiene_clave ? ' warn' : '');
+  $('botTitle').textContent = 'Recordatorios de cobro ' + (marcha ? 'encendidos' : !cobros.tiene_clave ? 'sin conectar' : !cobros.conectado ? 'sin conexión con Gmail' : 'apagados');
+  $('botSub').textContent = ds.length ? plural(ds.length, 'tienda con', 'tiendas con') + ' ' + money(venc) + ' vencidos' + (decide ? ' · ' + plural(decide, 'espera tu decisión', 'esperan tu decisión') : ' · todo en marcha') : 'Ninguna factura vencida que reclamar';
 }
 
 function recRow(x, f){
@@ -377,11 +459,14 @@ async function guardar(tabla, id, row, extraNuevo){
 
 // ================= CARGA =================
 async function load(){
-  const [d, f, a] = await Promise.all([
+  const [d, f, a, pc, cp] = await Promise.all([
     sb.from('debts').select('*').order('sort_order').order('id').limit(500),
     sb.from('fixed_expenses').select('*').order('sort_order').order('id').limit(1000),
-    sb.from('accounts').select('id,label,bank,last4,kind,balance,credit_limit,sort_order').order('sort_order', { ascending:true })
+    sb.from('accounts').select('id,label,bank,last4,kind,balance,credit_limit,sort_order').order('sort_order', { ascending:true }),
+    sb.from('pending_collections').select('id,amount,payment_method').eq('status', 'pendiente').limit(2000),
+    sb.rpc('cobros_panel').then(r => r, () => ({ error: true }))
   ]);
+  pend = pc.error ? [] : (pc.data || []); cobros = cp && !cp.error ? cp.data : null;
   if (d.error || f.error) { showToast('No se pudo cargar: ' + (d.error || f.error).message); return false; }
   debts = d.data || []; fixed = f.data || []; accounts = a.error ? [] : (a.data || []); hoy = hoyMadrid();
   render(); return true;
@@ -397,6 +482,7 @@ async function load(){
   if (!ok) { $('loadingScreen').textContent = 'No se pudo cargar. Recarga la página.'; return; }
   $('loadingScreen').style.display = 'none';
   $('app').style.display = 'block';
+  if (window.MFUI) document.querySelectorAll('[data-ui-icon]').forEach(e => { e.innerHTML = MFUI.icon(e.getAttribute('data-ui-icon')); });
   document.addEventListener('visibilitychange', () => { if (!busy && $('editor').style.display === 'none' && document.visibilityState === 'visible') load(); });
 })();
 </script>
