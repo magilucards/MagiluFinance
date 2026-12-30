@@ -1,22 +1,52 @@
--- Una sola serie de facturas por NIF. El espacio de un colaborador que comparte el NIF del dueño no emite
--- facturas propias: llevaría su propia numeración (2027-0001) y la duplicaría. Se factura desde el espacio del dueño.
--- Aplicado en producción el 2026-12-30 (migración factura_serie_unica).
-do $$
-declare v_def text; v_old text := $o$  if auth.uid() is null or v_space is null then raise exception 'No autenticado'; end if;
-$o$; v_new text;
+-- UNA SOLA FACTURACIÓN (aplicado en producción el 2026-12-30)
+-- Migraciones: factura_serie_unica, factura_serie_unica_desde_cualquier_espacio, firmas_siguen_al_deposito.
+--
+-- · La serie y el libro de facturas son del titular fiscal. El espacio de un colaborador (rol «depositos») que
+--   comparte el NIF del dueño emite con los datos y la numeración del dueño; la factura se guarda con
+--   user_id = dueño aunque el depósito esté en el espacio del colaborador.
+-- · Número con formato 2027/001 (rectificativas R2027/001); a partir de 1000 se usan las cifras que hagan falta.
+-- · Quien lleva el depósito puede leer su factura y guardar su PDF.
+-- · Las firmas no se modifican: se ven y se anulan desde el espacio que lleva el depósito.
+--
+-- emit_invoice y rectify_invoice se parchearon sobre su definición vigente (pg_get_functiondef + replace):
+--   emit_invoice: v_fiscal := dueño si el espacio es de un colaborador con el mismo NIF, si no v_space;
+--                 settings, invoice_next_number, comprobación de fechas e insert usan v_fiscal;
+--                 v_full := v_year || '/' || lpad(v_n::text, greatest(3, length(v_n::text)), '0').
+--   rectify_invoice: v_full := 'R' || v_year || '/' || lpad(v_n::text, greatest(3, length(v_n::text)), '0').
+
+alter policy space_select on public.invoices
+  using (user_id = (select public.current_space())
+         or exists (select 1 from public.deposits d where d.id = invoices.deposit_id and d.user_id = (select public.current_space())));
+
+create or replace function public.invoice_pdf_guardar(p_invoice uuid, p_b64 text)
+returns boolean language plpgsql security definer set search_path to '' as $function$
+declare v_space uuid := public.current_space(); v_owner uuid;
 begin
-  select pg_get_functiondef(oid) into v_def from pg_proc where proname = 'emit_invoice' and pronamespace = 'public'::regnamespace;
-  if position(v_old in v_def) = 0 then raise exception 'emit_invoice ha cambiado: no se aplica el parche'; end if;
-  if position('SERIE_UNICA' in v_def) > 0 then return; end if;
-  v_new := v_old || $n$
-  if exists (select 1 from app_members m
-               join settings sd on sd.user_id = m.owner_id
-               join settings sc on sc.user_id = m.user_id
-              where m.user_id = v_space and m.activo and m.role = 'depositos'
-                and coalesce(btrim(sc.company_cif), '') <> ''
-                and upper(btrim(sc.company_cif)) = upper(btrim(sd.company_cif))) then
-    raise exception 'SERIE_UNICA: las facturas se emiten desde el espacio principal para llevar una sola numeración. Cambia de espacio y factura allí.';
-  end if;
-$n$;
-  execute replace(v_def, v_old, v_new);
-end $$;
+  if auth.uid() is null or v_space is null then raise exception 'No autenticado'; end if;
+  if p_b64 is null or length(p_b64) < 1000 or length(p_b64) > 4000000 or left(p_b64, 5) <> 'JVBER' then return false; end if;
+  select i.user_id into v_owner from public.invoices i
+   where i.id = p_invoice
+     and (i.user_id = v_space or exists (select 1 from public.deposits d where d.id = i.deposit_id and d.user_id = v_space));
+  if v_owner is null then return false; end if;
+  insert into public.invoice_pdfs (invoice_id, user_id, pdf_b64) values (p_invoice, v_owner, p_b64) on conflict do nothing;
+  return true;
+end $function$;
+
+alter policy space_select on public.deposit_signatures
+  using (user_id = (select public.current_space())
+         or exists (select 1 from public.deposits d where d.id = deposit_signatures.deposit_id and d.user_id = (select public.current_space())));
+
+create or replace function public.void_signature(p_signature_id uuid, p_reason text)
+returns void language plpgsql security definer set search_path to 'public' as $function$
+begin
+  if auth.uid() is null then raise exception 'No autenticado'; end if;
+  if coalesce(trim(p_reason), '') = '' then raise exception 'Indica el motivo de la anulación'; end if;
+  update deposit_signatures s
+     set voided_at = now(), void_reason = trim(p_reason)
+   where s.id = p_signature_id
+     and (s.user_id = public.current_space()
+          or exists (select 1 from deposits d where d.id = s.deposit_id and d.user_id = public.current_space()))
+     and s.voided_at is null;
+  if not found then raise exception 'Firma no encontrada o ya anulada'; end if;
+end;
+$function$;

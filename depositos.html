@@ -1477,7 +1477,7 @@ function guardarPdfFactura(inv, doc){
 function shareInvoice(inv){
   const doc = buildInvoicePdf(inv);
   guardarPdfFactura(inv, doc);
-  sharePdfs([{ doc, fname: `Factura_${inv.full_number}.pdf`, tipo:'factura' }]);
+  sharePdfs([{ doc, fname: `Factura_${String(inv.full_number).replace(/[^0-9A-Za-z]+/g, '-')}.pdf`, tipo:'factura' }]);
 }
 
 // Tras emitir: aviso con el número y botón para compartir el PDF (un toque nuevo = Safari deja compartir)
