@@ -393,6 +393,7 @@ function detail(d){
   const sm = el('div'); sm.appendChild(el('h3', '', 'Correo que recibirá'));
   if (v.correo) {
     sm.appendChild(el('div', 'mail-subj', v.correo.asunto)); sm.appendChild(el('pre', 'mail', v.correo.cuerpo));
+    sm.appendChild(el('div', 'ui-d', v.correo.adjuntos >= d.deudas.length ? (d.deudas.length === 1 ? 'Lleva adjunta la factura en PDF.' : 'Lleva adjuntas las ' + d.deudas.length + ' facturas en PDF.') : 'Sale sin adjuntos: falta el PDF de alguna factura.'));
     const a = el('div', 'acts'); a.style.marginTop = '10px';
     a.appendChild(btn(navigator.share ? 'Compartir (WhatsApp, Mail…)' : 'Copiar texto', '', () => compartir(v.correo)));
     a.appendChild(btn('Lo he enviado yo', '', () => { if (confirm('¿Apuntar que este aviso ya lo has enviado tú? El siguiente se programará a partir de hoy.')) accion(d, 'manual', null, 'Apuntado como enviado'); }));

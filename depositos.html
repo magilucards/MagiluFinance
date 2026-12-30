@@ -1464,8 +1464,20 @@ function buildInvoicePdf(inv){
 }
 
 // Compartir (Mail, WhatsApp…) el PDF de una factura. Sin await antes: Safari exige que vaya pegado al toque.
+// Copia del PDF en el servidor (una vez por factura): Cobros la adjunta a los recordatorios de pago
+const pdfGuardado = {};
+function guardarPdfFactura(inv, doc){
+  try {
+    if (!inv || !inv.id || pdfGuardado[inv.id] || !navigator.onLine) return;
+    pdfGuardado[inv.id] = true;
+    const b64 = (doc || buildInvoicePdf(inv)).output('datauristring').split(',').pop();
+    sb.rpc('invoice_pdf_guardar', { p_invoice: inv.id, p_b64: b64 }).then(r => { if (r.error) pdfGuardado[inv.id] = false; }, () => { pdfGuardado[inv.id] = false; });
+  } catch (e) { console.warn('guardarPdfFactura', e); }
+}
 function shareInvoice(inv){
-  sharePdfs([{ doc: buildInvoicePdf(inv), fname: `Factura_${inv.full_number}.pdf`, tipo:'factura' }]);
+  const doc = buildInvoicePdf(inv);
+  guardarPdfFactura(inv, doc);
+  sharePdfs([{ doc, fname: `Factura_${inv.full_number}.pdf`, tipo:'factura' }]);
 }
 
 // Tras emitir: aviso con el número y botón para compartir el PDF (un toque nuevo = Safari deja compartir)
@@ -1513,6 +1525,7 @@ async function emitOwnInvoice(id){
     return { error: msg };
   }
   const inv = await loadInvoice(data.invoice_id);
+  if (inv) guardarPdfFactura(inv);
   return { inv, num: data.invoiceNum };
 }
 

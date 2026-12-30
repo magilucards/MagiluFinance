@@ -3,7 +3,8 @@
  * y mira si las tiendas contestan. Se ejecuta en tu cuenta de Google, cada hora.
  *
  * Qué hace:
- *   1. Pregunta a Magilu Finance qué avisos tocan y los envía desde tu Gmail.
+ *   1. Pregunta a Magilu Finance qué avisos tocan y los envía desde tu Gmail,
+ *      con la factura en PDF adjunta.
  *   2. Busca correos de las tiendas a las que ya has avisado. Si una contesta,
  *      Magilu Finance para el seguimiento de esa tienda y tú recibes un correo.
  * Qué NO hace: no marca nada como cobrado y no lee correos de nadie más.
@@ -62,6 +63,20 @@ function contarAdjuntos(m) {
     .filter(function (a) { return a.getSize() > 30000; }).length;
 }
 
+// Las facturas en PDF de esa tienda. Si algo falla, el aviso sale igual, sin adjuntos.
+function facturas(clientId) {
+  try {
+    return (llamar('cobros_bot_pdfs', { p_client: clientId }) || []).map(function (f) {
+      var bytes = Utilities.base64Decode(f.b64), ini = 0;
+      // Holded pone unas cabeceras delante: el PDF empieza donde aparece «%PDF»
+      for (var i = 0; i < Math.min(bytes.length - 4, 2000); i++) {
+        if (bytes[i] === 37 && bytes[i + 1] === 80 && bytes[i + 2] === 68 && bytes[i + 3] === 70) { ini = i; break; }
+      }
+      return Utilities.newBlob(ini ? bytes.slice(ini) : bytes, 'application/pdf', f.nombre);
+    });
+  } catch (err) { return []; }
+}
+
 function cobros() {
   var yo = Session.getActiveUser().getEmail();
   var plan = llamar('cobros_bot_plan', { p_email: yo });
@@ -89,7 +104,9 @@ function cobros() {
   (plan.enviar || []).forEach(function (e) {
     if (!llamar('cobros_bot_reservar', { p_client: e.client_id, p_tono: e.tono })) return;
     try {
-      var msg = GmailApp.createDraft(e.para, e.asunto, e.cuerpo).send();
+      var adjuntos = facturas(e.client_id);
+      var todo = adjuntos.length > 0 && adjuntos.length >= (e.n || 1) && e.cuerpo_adj;
+      var msg = GmailApp.createDraft(e.para, e.asunto, todo ? e.cuerpo_adj : e.cuerpo, { attachments: adjuntos }).send();
       llamar('cobros_bot_enviado', { p_client: e.client_id, p_ok: true, p_thread: msg.getThread().getId() });
     } catch (err) {
       llamar('cobros_bot_enviado', { p_client: e.client_id, p_ok: false, p_error: String(err) });
@@ -99,8 +116,11 @@ function cobros() {
 
   // 3. Correo de prueba (lo pides desde la app; te llega a ti, no a la tienda)
   if (plan.prueba) {
+    var adjPrueba = plan.prueba.client_id ? facturas(plan.prueba.client_id) : [];
+    var todoPrueba = adjPrueba.length > 0 && adjPrueba.length >= (plan.prueba.n || 1) && plan.prueba.cuerpo_adj;
     GmailApp.sendEmail(yo, '[PRUEBA] ' + plan.prueba.asunto,
-      'Esto es una prueba. Así es el próximo aviso que recibiría ' + plan.prueba.nombre + ':\n\n— — —\n\n' + plan.prueba.cuerpo);
+      'Esto es una prueba. Así es el próximo aviso que recibiría ' + plan.prueba.nombre + ':\n\n— — —\n\n' + (todoPrueba ? plan.prueba.cuerpo_adj : plan.prueba.cuerpo),
+      { attachments: adjPrueba });
   }
 
   // 4. Avisos firmes que esperan tu visto bueno
