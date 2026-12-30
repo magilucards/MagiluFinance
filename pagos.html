@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eef3fb">
+<meta name="color-scheme" content="light dark">
+<script>
+/* Tema antes del CSS: sin destello al abrir en oscuro. Clave mf_theme: light | dark (sin clave = automático) */
+(function(){var t=null;try{t=localStorage.getItem('mf_theme')}catch(e){}
+var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),h=document.documentElement;
+h.setAttribute('data-theme',d?'dark':'light');h.style.colorScheme=d?'dark':'light';
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#eef3fb'})();
+</script>
+<title>Pagos · Magilu Finance</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://bgrsjftxwuduvlglfpky.supabase.co wss://bgrsjftxwuduvlglfpky.supabase.co; base-uri 'self'; form-action 'self';">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<script src="./privacy.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased; }
+.loading-screen { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:1000; color:var(--dim); font-size:12px; }
+.app-header { padding:calc(10px + env(safe-area-inset-top)) 16px 10px; }
+.header-inner { display:flex; align-items:center; gap:10px; max-width:760px; margin:0 auto; }
+h1 { font-size:22px; font-weight:500; flex:1; }
+.main { max-width:760px; margin:0 auto; padding:6px 14px 60px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.num { font-variant-numeric:tabular-nums; }
+.hero { padding:20px; }
+.hero .top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.hero .top .ui-d { font-size:16px; color:var(--ink); }
+.hero .big { margin-top:2px; font-size:clamp(34px, 11.5vw, 46px); font-weight:700; letter-spacing:-.025em; line-height:1.1; white-space:nowrap; }
+.hero .sub { margin-top:4px; }
+.hero .duo { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-top:16px; }
+.hero .duo div { padding:12px 14px; border-radius:18px; background:var(--elev); }
+.hero .duo b { display:block; font-size:18px; font-weight:700; }
+.hero .duo span { display:block; font-size:12px; line-height:1.3; color:var(--dim); }
+/* Cuentas */
+.acc { padding:16px; }
+.acc-top { display:flex; align-items:flex-start; gap:10px; }
+.acc-top .grow { flex:1; min-width:0; }
+.acc-top .nm { display:block; font-size:17px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.acc-nums { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:12px; }
+.acc-nums div { min-width:0; }
+.acc-nums b { display:block; font-size:16px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.acc-nums span { display:block; font-size:12px; color:var(--dim); }
+.alert { margin-top:12px; padding:12px 14px; border-radius:16px; background:var(--warnbg); color:var(--warn); font-size:14px; font-weight:600; }
+.okline { margin-top:12px; padding:12px 14px; border-radius:16px; background:var(--upbg); color:var(--up); font-size:14px; font-weight:600; }
+/* Calendario */
+.day { padding:6px 16px 8px; }
+.day h3 { font-size:13px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.04em; padding:10px 0 2px; display:flex; justify-content:space-between; gap:10px; }
+.day h3 span:last-child { flex:none; white-space:nowrap; }
+.row { display:flex; justify-content:space-between; gap:10px; align-items:center; min-height:52px; padding:8px 0; width:100%; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.row ~ .row { border-top:1px solid var(--line); }
+.row .grow { flex:1; min-width:0; } .row .t { display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .row .s { display:block; font-size:12px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.row .eur { flex:none; font-weight:700; }
+.row .pt { flex:none; width:10px; height:10px; border-radius:50%; background:var(--blue); } .row .pt.cuo { background:#12a58a; }
+/* Financiaciones */
+.fin { padding:18px; display:block; width:100%; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.fin-top { display:flex; align-items:flex-start; gap:10px; }
+.fin-top .grow { flex:1; min-width:0; }
+.fin-top .nm { display:block; font-size:18px; font-weight:700; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fin-top .cu { flex:none; text-align:right; }
+.fin-top .cu b { display:block; font-size:18px; font-weight:700; white-space:nowrap; } .fin-top .cu b small { font-size:13px; font-weight:500; color:var(--dim); }
+.fin-mid { display:flex; align-items:center; gap:18px; margin-top:14px; }
+.ring { flex:none; position:relative; width:104px; height:104px; }
+.ring svg { width:104px; height:104px; transform:rotate(-90deg); }
+.ring circle { fill:none; stroke-width:9; stroke-linecap:round; }
+.ring .bg { stroke:var(--line); } .ring .fg { stroke:#12a58a; transition:stroke-dasharray .6s ease; }
+.ring .in { position:absolute; inset:0; display:grid; place-content:center; text-align:center; }
+.ring .in b { font-size:24px; font-weight:700; line-height:1; } .ring .in span { font-size:11px; color:var(--dim); margin-top:3px; }
+.fin-mid .inf { flex:1; min-width:0; }
+.fin-mid .lab { font-size:12px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.05em; }
+.fin-mid .pp { font-size:clamp(24px, 8vw, 32px); font-weight:700; letter-spacing:-.02em; line-height:1.15; white-space:nowrap; }
+.fin-mid .hp { font-size:13px; color:var(--dim); } .fin-mid .hp b { color:#12a58a; font-weight:700; }
+.segs { display:flex; gap:4px; margin-top:16px; }
+.segs i { flex:1; height:8px; border-radius:4px; background:var(--line); min-width:2px; } .segs i.on { background:#12a58a; }
+.bar { height:8px; border-radius:4px; background:var(--line); margin-top:16px; overflow:hidden; } .bar i { display:block; height:100%; background:#12a58a; border-radius:4px; }
+.fin-foot { display:flex; justify-content:space-between; gap:10px; margin-top:8px; font-size:14px; }
+.fin-foot b { font-weight:700; } .fin-foot span:last-child { flex:none; color:var(--dim); text-align:right; }
+.fin .miss { margin-top:12px; font-size:13px; color:var(--warn); font-weight:600; }
+.list { padding:4px 16px; }
+.empty { color:var(--dim); font-size:14px; padding:14px 2px; }
+.acts { display:flex; gap:8px; flex-wrap:wrap; }
+.btn { border:0; border-radius:99px; padding:0 18px; min-height:44px; font:inherit; font-weight:650; cursor:pointer; background:var(--soft); color:var(--blue); text-decoration:none; display:inline-flex; align-items:center; }
+.btn.pri { background:var(--cta-solid); color:#fff; } .btn.bad { background:var(--badbg); color:var(--bad); }
+.btn:disabled { opacity:.5; }
+.form { padding:18px; display:grid; gap:12px; }
+.form h3 { font-size:18px; font-weight:700; }
+.form label { display:grid; gap:4px; font-size:13px; color:var(--dim); }
+.form input, .form select { height:46px; border-radius:14px; border:1px solid var(--line-strong); background:var(--card); color:var(--ink); padding:0 12px; font:inherit; font-size:16px; width:100%; }
+.form .g2 { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+.form .hint { font-size:12px; color:var(--dim); }
+.toast { position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(10px); background:var(--ink); color:var(--bg); border-radius:99px; padding:10px 18px; font-size:13px; opacity:0; pointer-events:none; transition:all .2s; z-index:50; max-width:90vw; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.note { font-size:12px; color:var(--dim); text-align:center; }
+</style>
+<link rel="stylesheet" href="./ui.css">
+</head>
+<body class="ui-kit">
+<script src="./ui.js"></script>
+
+<div id="loadingScreen" class="loading-screen">cargando pagos…</div>
+
+<div id="app" style="display:none;">
+<header class="app-header">
+  <div class="header-inner">
+    <a href="./index.html" class="back-link">← Inicio</a>
+    <h1>Pagos</h1>
+    <div data-privacy-slot></div>
+  </div>
+</header>
+
+<main class="main" id="main">
+  <section class="ui-card form" id="editor" style="display:none;"></section>
+
+  <div id="view" style="display:grid; grid-template-columns:minmax(0,1fr); gap:14px;">
+    <section class="ui-card hero" aria-label="Resumen de pagos">
+      <div class="top"><span class="ui-d">Te van a cobrar en 30 días</span><span class="ui-tag" id="heroTag"></span></div>
+      <div class="big num" id="heroBig">—</div>
+      <div class="ui-d sub" id="heroSub"></div>
+      <div class="duo"><div><b class="num" id="h7">—</b><span>en los próximos 7 días</span></div><div><b class="num" id="hFin">—</b><span>pendiente en financiaciones</span></div></div>
+    </section>
+
+    <h2 class="ui-h2">Dinero que necesitas en cada cuenta</h2>
+    <div id="accs" style="display:grid; gap:12px;"></div>
+
+    <h2 class="ui-h2">Calendario de cargos</h2>
+    <div class="ui-chips" id="chips" role="group" aria-label="Periodo"></div>
+    <section class="ui-card day" id="cal"></section>
+
+    <h2 class="ui-h2">Financiaciones</h2>
+    <div id="fins" style="display:grid; gap:12px;"></div>
+    <div class="acts"><button class="btn" type="button" id="addFin">+ Añadir financiación</button></div>
+
+    <h2 class="ui-h2">Recibos</h2>
+    <section class="ui-card list" id="recs"></section>
+    <div class="acts"><button class="btn" type="button" id="addRec">+ Añadir recibo</button></div>
+
+    <h2 class="ui-h2" id="sinH" style="display:none">Sin fecha de cobro</h2>
+    <section class="ui-card list" id="sin" style="display:none"></section>
+
+    <div class="note">Todo sale de lo que apuntas tú. El saldo de cada cuenta es el que tienes puesto en Tesorería: si no está al día, los avisos tampoco. No se tienen en cuenta los ingresos que vayan a entrar.</div>
+  </div>
+</main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="./vendor/supabase-js-2.100.1.js"></script>
+<script src="./space.js"></script>
+<script src="./pagos-calc.js"></script>
+<script>
+'use strict';
+
+const SUPABASE_URL = 'https://bgrsjftxwuduvlglfpky.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3Uhr0TMJEtq4_9CJc1D19Q_nfrkRq_2';
+
+if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+  document.getElementById('loadingScreen').textContent = 'No se pudo cargar Supabase SDK. Recarga la página.';
+  throw new Error('Supabase SDK no disponible');
+}
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:false }
+});
+
+// ================= ESTADO =================
+let uid = null, debts = [], fixed = [], accounts = [], hoy = hoyMadrid(), dias = 30, busy = false;
+const PER = { mensual:'Cada mes', bimestral:'Cada 2 meses', trimestral:'Cada 3 meses', semestral:'Cada 6 meses', anual:'Una vez al año' };
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function hoyMadrid(){ return new Intl.DateTimeFormat('en-CA', { timeZone:'Europe/Madrid' }).format(new Date()); }
+function money(v){ const s = new Intl.NumberFormat('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2, useGrouping:'always' }).format(v || 0) + ' €'; return window.mfMaskMoney ? mfMaskMoney(s) : s; }
+function fdate(iso){ return new Intl.DateTimeFormat('es-ES', { day:'numeric', month:'long', timeZone:'UTC' }).format(new Date(iso + 'T12:00:00Z')); }
+function fday(iso){ const t = new Intl.DateTimeFormat('es-ES', { weekday:'long', day:'numeric', month:'long', timeZone:'UTC' }).format(new Date(iso + 'T12:00:00Z')); return iso === hoy ? 'Hoy · ' + t : iso === mfPagos.addDays(hoy, 1) ? 'Mañana · ' + t : t; }
+function fmes(iso){ const t = new Intl.DateTimeFormat('es-ES', { month:'long', year:'numeric', timeZone:'UTC' }).format(new Date(iso + 'T12:00:00Z')); return t.charAt(0).toUpperCase() + t.slice(1); }
+function plural(n, a, b){ return n + ' ' + (n === 1 ? a : b); }
+function showToast(msg){ const t = $('toast'); t.textContent = msg; t.className = 'toast show'; clearTimeout(showToast._t); showToast._t = setTimeout(() => { t.className = 'toast'; }, 3200); }
+function accName(id){ const a = accounts.find(x => x.id === id); return a ? (a.label || 'Cuenta') + (a.bank ? ' · ' + a.bank : '') : 'Sin cuenta asignada'; }
+function tieneFecha(x){ return (x.periodicity || 'mensual') === 'mensual' ? !!x.charge_day : !!x.next_date; }
+function finFecha(d){ return !!(d.charge_day || d.first_payment_date); }
+
+// ================= PINTAR =================
+function render(){
+  const ev30 = mfPagos.eventos(debts, fixed, hoy, 30), en7 = mfPagos.addDays(hoy, 7);
+  const t30 = ev30.reduce((s, e) => s + e.importe, 0), t7 = ev30.filter(e => e.fecha <= en7).reduce((s, e) => s + e.importe, 0);
+  $('heroBig').textContent = money(t30); $('h7').textContent = money(t7);
+  const fs = debts.map(d => ({ d, f: mfPagos.financiacion(d, hoy) }));
+  $('hFin').textContent = money(fs.filter(x => !x.f.terminada).reduce((s, x) => s + (x.f.porPagar || 0), 0));
+  $('heroSub').textContent = ev30.length ? plural(ev30.length, 'cargo', 'cargos') + ' · el siguiente: ' + ev30[0].concepto + ', ' + (ev30[0].fecha === hoy ? 'hoy' : 'el ' + fdate(ev30[0].fecha)) : 'Todavía no hay ningún cargo con fecha. Empieza poniendo el día de cobro a tus recibos y financiaciones.';
+  const cuentas = mfPagos.porCuenta(ev30, accounts, hoy), faltan = cuentas.filter(c => c.falta).length, tag = $('heroTag');
+  tag.className = 'ui-tag ' + (faltan ? 'warn' : 'up'); tag.textContent = !ev30.length ? '' : faltan ? plural(faltan, 'cuenta no llega', 'cuentas no llegan') : 'Saldo suficiente'; tag.style.display = ev30.length ? '' : 'none';
+
+  // Cuentas
+  const ab = $('accs'); ab.textContent = '';
+  if (!cuentas.length) { const c = el('section', 'ui-card'); c.appendChild(el('div', 'ui-empty', 'Cuando pongas fechas de cobro, aquí verás cuánto necesita cada cuenta.')); ab.appendChild(c); }
+  cuentas.forEach(c => {
+    const card = el('section', 'ui-card acc'), top = el('div', 'acc-top'), g = el('span', 'grow');
+    g.appendChild(el('span', 'nm', c.cuenta ? (c.cuenta.label || 'Cuenta') : 'Sin cuenta asignada'));
+    g.appendChild(el('span', 'ui-d', c.cuenta ? [c.cuenta.bank, c.cuenta.last4 ? '···' + c.cuenta.last4 : ''].filter(Boolean).join(' ') || 'Cuenta' : 'Asigna una cuenta a estos cargos para saber dónde tener el dinero'));
+    top.appendChild(g); top.appendChild(el('span', 'ui-tag ' + (c.falta ? 'warn' : c.cuenta ? 'up' : 'neutral'), c.falta ? 'No llega' : c.cuenta ? 'Cubierto' : plural(c.ev.length, 'cargo', 'cargos')));
+    card.appendChild(top);
+    const nums = el('div', 'acc-nums'), n = (v, l) => { const d = el('div'); d.appendChild(el('b', 'num', v)); d.appendChild(el('span', '', l)); nums.appendChild(d); };
+    n(money(c.n7), 'en 7 días'); n(money(c.n30), 'en 30 días'); n(c.cuenta ? money(c.disponible) : '—', c.cuenta && c.cuenta.kind === 'poliza' ? 'disponible' : 'saldo apuntado');
+    card.appendChild(nums);
+    if (c.falta) card.appendChild(el('div', 'alert', 'Con el saldo apuntado, te faltan ' + money(c.falta.importe) + ' para el cargo del ' + fdate(c.falta.fecha) + (c.faltaTotal > c.falta.importe + 0.005 ? ' y ' + money(c.faltaTotal) + ' para cubrir los 30 días.' : '.')));
+    else if (c.cuenta) card.appendChild(el('div', 'okline', 'Próximo cargo: ' + c.ev[0].concepto + ', ' + money(c.ev[0].importe) + ' ' + (c.ev[0].fecha === hoy ? 'hoy' : 'el ' + fdate(c.ev[0].fecha)) + '.'));
+    ab.appendChild(card);
+  });
+
+  // Calendario
+  const chips = $('chips'); chips.textContent = '';
+  [[7, '7 días'], [30, '30 días'], [90, '3 meses']].forEach(c => { const b = el('button', 'ui-chip', c[1]); b.type = 'button'; b.setAttribute('aria-pressed', dias === c[0] ? 'true' : 'false'); b.addEventListener('click', () => { dias = c[0]; render(); }); chips.appendChild(b); });
+  const ev = dias === 30 ? ev30 : mfPagos.eventos(debts, fixed, hoy, dias), cal = $('cal'); cal.textContent = '';
+  if (!ev.length) cal.appendChild(el('div', 'empty', 'Ningún cargo en este periodo.'));
+  let last = null, box = null;
+  ev.forEach(e => {
+    if (e.fecha !== last) { last = e.fecha; const h = el('h3'); h.appendChild(el('span', '', fday(e.fecha))); h.appendChild(el('span', 'num', money(ev.filter(x => x.fecha === e.fecha).reduce((s, x) => s + x.importe, 0)))); cal.appendChild(h); box = el('div'); cal.appendChild(box); }
+    const r = el('button', 'row'); r.type = 'button'; r.appendChild(el('span', 'pt' + (e.tipo === 'financiacion' ? ' cuo' : '')));
+    const g = el('span', 'grow'); g.appendChild(el('span', 't', e.concepto)); g.appendChild(el('span', 's', (e.tipo === 'financiacion' ? 'Financiación · ' : 'Recibo · ') + accName(e.cuenta))); r.appendChild(g);
+    r.appendChild(el('span', 'eur num', money(e.importe)));
+    r.addEventListener('click', () => e.tipo === 'financiacion' ? editFin(debts.find(d => d.id === e.id)) : editRec(fixed.find(x => x.id === e.id)));
+    box.appendChild(r);
+  });
+
+  // Financiaciones
+  const fb = $('fins'); fb.textContent = '';
+  fs.sort((a, b) => (a.f.terminada ? 1 : 0) - (b.f.terminada ? 1 : 0) || (a.f.proximo || '9') .localeCompare(b.f.proximo || '9'));
+  if (!fs.length) { const c = el('section', 'ui-card'); c.appendChild(el('div', 'ui-empty', 'No tienes financiaciones apuntadas.')); fb.appendChild(c); }
+  fs.forEach(x => fb.appendChild(finCard(x.d, x.f)));
+
+  // Recibos
+  const act = fixed.filter(x => x.is_active !== false), con = act.filter(tieneFecha), sin = act.filter(x => !tieneFecha(x)).concat([]);
+  const rb = $('recs'); rb.textContent = '';
+  if (!con.length) rb.appendChild(el('div', 'empty', 'Ningún recibo tiene fecha de cobro todavía. Tócalos en la lista de abajo para ponérsela.'));
+  con.map(x => ({ x, f: mfPagos.eventos([], [x], hoy, 400)[0] })).sort((a, b) => ((a.f && a.f.fecha) || '9').localeCompare((b.f && b.f.fecha) || '9')).forEach(o => rb.appendChild(recRow(o.x, o.f)));
+  const sb2 = $('sin'); sb2.textContent = ''; const sinFin = debts.filter(d => !finFecha(d) && !mfPagos.financiacion(d, hoy).terminada);
+  const haySin = sin.length + sinFin.length > 0; sb2.style.display = haySin ? 'block' : 'none'; $('sinH').style.display = haySin ? 'block' : 'none';
+  $('sinH').textContent = 'Sin fecha de cobro · ' + (sin.length + sinFin.length);
+  sinFin.forEach(d => { const r = el('button', 'row'); r.type = 'button'; const g = el('span', 'grow'); g.appendChild(el('span', 't', d.creditor)); g.appendChild(el('span', 's', 'Financiación · toca para poner día y cuenta')); r.appendChild(g); r.appendChild(el('span', 'eur num', money(parseFloat(d.monthly_payment) || 0))); r.addEventListener('click', () => editFin(d)); sb2.appendChild(r); });
+  sin.forEach(x => sb2.appendChild(recRow(x, null)));
+}
+
+function recRow(x, f){
+  const r = el('button', 'row'); r.type = 'button'; const g = el('span', 'grow');
+  g.appendChild(el('span', 't', x.concept));
+  g.appendChild(el('span', 's', f ? (PER[x.periodicity] || 'Cada mes') + ' · próximo ' + (f.fecha === hoy ? 'hoy' : 'el ' + fdate(f.fecha)) + ' · ' + accName(x.account_id) : 'Toca para poner día y cuenta'));
+  r.appendChild(g); r.appendChild(el('span', 'eur num', money(x.charge_amount != null ? parseFloat(x.charge_amount) : parseFloat(x.monthly_amount) || 0)));
+  r.addEventListener('click', () => editRec(x)); return r;
+}
+
+function finCard(d, f){
+  const card = el('button', 'ui-card fin'); card.type = 'button'; card.setAttribute('aria-label', 'Financiación ' + d.creditor + ': editar');
+  const top = el('div', 'fin-top'), g = el('span', 'grow');
+  g.appendChild(el('span', 'nm', d.creditor));
+  g.appendChild(el('span', 'ui-d', f.terminada ? 'Terminada' : d.account_id ? accName(d.account_id) : 'Sin cuenta asignada'));
+  top.appendChild(g);
+  const cu = el('span', 'cu'), b = el('b', 'num', money(f.cuota)); b.appendChild(el('small', '', '/mes')); cu.appendChild(b);
+  cu.appendChild(el('span', 'ui-tag ' + (f.terminada ? 'up' : 'neutral'), f.terminada ? 'Pagada' : f.total ? 'Fraccionada' : d.end_date ? 'Con fecha de fin' : 'Sin fecha de fin'));
+  top.appendChild(cu); card.appendChild(top);
+
+  const mid = el('div', 'fin-mid');
+  if (f.pct != null) {
+    const C = 2 * Math.PI * 44, ring = el('div', 'ring');
+    ring.innerHTML = '<svg viewBox="0 0 104 104" aria-hidden="true"><circle class="bg" cx="52" cy="52" r="44"></circle><circle class="fg" cx="52" cy="52" r="44" stroke-dasharray="' + (C * f.pct).toFixed(1) + ' ' + C.toFixed(1) + '"></circle></svg>';
+    const inn = el('div', 'in'); inn.appendChild(el('b', 'num', Math.round(f.pct * 100) + ' %')); inn.appendChild(el('span', '', 'pagado')); ring.appendChild(inn); mid.appendChild(ring);
+  }
+  const inf = el('div', 'inf'); inf.appendChild(el('div', 'lab', 'Por pagar'));
+  inf.appendChild(el('div', 'pp num', f.porPagar != null ? money(f.porPagar) : '—'));
+  if (f.pagado != null) { const hp = el('div', 'hp'); hp.appendChild(document.createTextNode('Has pagado ')); hp.appendChild(el('b', 'num', money(f.pagado))); if (f.importeTotal) hp.appendChild(document.createTextNode(' de ' + money(f.importeTotal))); inf.appendChild(hp); }
+  mid.appendChild(inf); card.appendChild(mid);
+
+  if (f.total) {
+    if (f.total <= 36) { const s = el('div', 'segs'); for (let i = 0; i < f.total; i++) s.appendChild(el('i', i < f.pagadas ? 'on' : '')); card.appendChild(s); }
+    else { const bar = el('div', 'bar'), i = el('i'); i.style.width = (f.pct * 100).toFixed(1) + '%'; bar.appendChild(i); card.appendChild(bar); }
+  } else if (f.pct != null) { const bar = el('div', 'bar'), i = el('i'); i.style.width = (f.pct * 100).toFixed(1) + '%'; bar.appendChild(i); card.appendChild(bar); }
+
+  const foot = el('div', 'fin-foot'), l = el('span');
+  if (f.terminada) l.textContent = 'Sin más pagos';
+  else if (f.proximo) { l.appendChild(document.createTextNode('Próximo pago: ')); l.appendChild(el('b', '', f.proximo === hoy ? 'hoy' : fdate(f.proximo))); }
+  else l.textContent = 'Sin día de cobro';
+  foot.appendChild(l);
+  foot.appendChild(el('span', '', f.total ? f.pagadas + ' de ' + f.total + ' cuotas' : f.quedan != null ? plural(f.quedan, 'cuota pendiente', 'cuotas pendientes') : ''));
+  card.appendChild(foot);
+  if (!f.terminada && f.fin) card.appendChild(el('div', 'ui-d', 'Terminas de pagar en ' + fmes(f.fin).toLowerCase()));
+  if (!f.terminada && !f.total) card.appendChild(el('div', 'miss', f.pct == null ? 'Para ver el progreso, apunta el número de cuotas y la fecha de la primera.' : 'El progreso sale del saldo pendiente que apuntas tú.'));
+  card.addEventListener('click', () => editFin(d));
+  return card;
+}
+
+// ================= EDITAR =================
+function field(form, label, type, value, attrs){
+  const l = el('label', '', label), i = el(type === 'select' ? 'select' : 'input'); if (type !== 'select') i.type = type;
+  if (attrs) Object.keys(attrs).forEach(k => i.setAttribute(k, attrs[k]));
+  if (value != null && type !== 'select') i.value = value;
+  l.appendChild(i); form.appendChild(l); return i;
+}
+function accSelect(form, value){
+  const s = field(form, 'Cuenta en la que se cobra', 'select'); const o0 = el('option', '', 'Sin asignar'); o0.value = ''; s.appendChild(o0);
+  accounts.forEach(a => { const o = el('option', '', (a.label || 'Cuenta') + (a.bank ? ' · ' + a.bank : '') + (a.last4 ? ' ···' + a.last4 : '')); o.value = a.id; if (a.id === value) o.selected = true; s.appendChild(o); });
+  return s;
+}
+function openEditor(){ $('view').style.display = 'none'; const e = $('editor'); e.style.display = 'grid'; e.textContent = ''; window.scrollTo(0, 0); return e; }
+function closeEditor(){ $('editor').style.display = 'none'; $('view').style.display = 'grid'; }
+function numOrNull(v){ const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; }
+function intOrNull(v){ const n = parseInt(v, 10); return isFinite(n) ? n : null; }
+
+function editFin(d){
+  d = d || {}; const e = openEditor(); e.appendChild(el('h3', '', d.id ? 'Financiación' : 'Nueva financiación'));
+  const nm = field(e, 'Nombre', 'text', d.creditor || '', { maxlength: 80 });
+  const g1 = el('div', 'g2'); e.appendChild(g1);
+  const cu = field(g1, 'Cuota de cada mes (€)', 'text', d.monthly_payment != null ? String(d.monthly_payment).replace('.', ',') : '', { inputmode: 'decimal' });
+  const di = field(g1, 'Día del mes en que se cobra', 'number', d.charge_day || '', { min: 1, max: 31, inputmode: 'numeric' });
+  const ac = accSelect(e, d.account_id);
+  e.appendChild(el('div', 'hint', 'Si es una compra a plazos con un número fijo de cuotas, rellena estos dos datos y la app llevará la cuenta sola:'));
+  const g2 = el('div', 'g2'); e.appendChild(g2);
+  const tn = field(g2, 'Número total de cuotas', 'number', d.total_installments || '', { min: 1, max: 600, inputmode: 'numeric' });
+  const fp = field(g2, 'Fecha de la primera cuota', 'date', d.first_payment_date || '');
+  e.appendChild(el('div', 'hint', 'Si no tiene un número fijo de cuotas (tarjeta, póliza, préstamo con saldo):'));
+  const g3 = el('div', 'g2'); e.appendChild(g3);
+  const sa = field(g3, 'Saldo pendiente hoy (€)', 'text', d.current_balance != null ? String(d.current_balance).replace('.', ',') : '', { inputmode: 'decimal' });
+  const or = field(g3, 'Importe inicial (€)', 'text', d.original_amount != null ? String(d.original_amount).replace('.', ',') : '', { inputmode: 'decimal' });
+  const en = field(e, 'Fecha del último pago (si la sabes)', 'date', d.end_date || '');
+  const a = el('div', 'acts');
+  const ok = el('button', 'btn pri', 'Guardar'); ok.type = 'button'; a.appendChild(ok);
+  const no = el('button', 'btn', 'Cancelar'); no.type = 'button'; no.addEventListener('click', closeEditor); a.appendChild(no); e.appendChild(a);
+  ok.addEventListener('click', async () => {
+    const day = intOrNull(di.value), tot = intOrNull(tn.value);
+    if (!nm.value.trim()) { showToast('Pon un nombre'); return; }
+    if (day != null && (day < 1 || day > 31)) { showToast('El día va del 1 al 31'); return; }
+    if ((tot != null) !== !!fp.value) { showToast('Rellena las dos cosas: número de cuotas y fecha de la primera'); return; }
+    const row = { creditor: nm.value.trim(), monthly_payment: numOrNull(cu.value) || 0, charge_day: day, account_id: ac.value || null, total_installments: tot,
+      first_payment_date: fp.value || null, current_balance: numOrNull(sa.value), original_amount: numOrNull(or.value), end_date: en.value || null, updated_at: new Date().toISOString() };
+    await guardar('debts', d.id, row, { user_id: uid, scope: 'autonomo', debt_type: 'financiacion', sort_order: 0 });
+  });
+}
+
+function editRec(x){
+  x = x || {}; const e = openEditor(); e.appendChild(el('h3', '', x.id ? 'Recibo' : 'Nuevo recibo'));
+  const nm = field(e, 'Concepto', 'text', x.concept || '', { maxlength: 80 });
+  const g1 = el('div', 'g2'); e.appendChild(g1);
+  const imp = field(g1, 'Importe de cada recibo (€)', 'text', String(x.charge_amount != null ? x.charge_amount : (x.monthly_amount != null ? x.monthly_amount : '')).replace('.', ','), { inputmode: 'decimal' });
+  const pe = field(g1, 'Cada cuánto se cobra', 'select'); Object.keys(PER).forEach(k => { const o = el('option', '', PER[k]); o.value = k; if ((x.periodicity || 'mensual') === k) o.selected = true; pe.appendChild(o); });
+  const g2 = el('div', 'g2'); e.appendChild(g2);
+  const di = field(g2, 'Día del mes', 'number', x.charge_day || '', { min: 1, max: 31, inputmode: 'numeric' });
+  const nx = field(g2, 'Fecha del próximo cargo', 'date', x.next_date || '');
+  const hint = el('div', 'hint'); e.appendChild(hint);
+  const sync = () => { const m = pe.value === 'mensual'; di.parentNode.style.display = m ? '' : 'none'; nx.parentNode.style.display = m ? 'none' : ''; hint.textContent = m ? 'Si el mes no tiene ese día (por ejemplo el 31), se cuenta el último día del mes.' : 'A partir de esa fecha la app calcula los siguientes cargos sola.'; };
+  pe.addEventListener('change', sync); sync();
+  const ac = accSelect(e, x.account_id);
+  const a = el('div', 'acts');
+  const ok = el('button', 'btn pri', 'Guardar'); ok.type = 'button'; a.appendChild(ok);
+  const no = el('button', 'btn', 'Cancelar'); no.type = 'button'; no.addEventListener('click', closeEditor); a.appendChild(no);
+  if (x.id) { const baja = el('button', 'btn bad', 'Dar de baja'); baja.type = 'button'; baja.addEventListener('click', async () => { if (!confirm('¿Dar de baja «' + x.concept + '»? Dejará de salir en Pagos y en el Plan. No se borra: se puede reactivar desde el Plan.')) return; await guardar('fixed_expenses', x.id, { is_active: false }); }); a.appendChild(baja); }
+  e.appendChild(a);
+  ok.addEventListener('click', async () => {
+    const m = pe.value === 'mensual', day = intOrNull(di.value), v = numOrNull(imp.value);
+    if (!nm.value.trim()) { showToast('Pon un concepto'); return; }
+    if (v == null || v < 0) { showToast('Pon el importe'); return; }
+    if (m && day != null && (day < 1 || day > 31)) { showToast('El día va del 1 al 31'); return; }
+    // En el Plan el importe es mensual: un recibo anual de 600 € cuenta allí como 50 € al mes
+    const row = { concept: nm.value.trim(), charge_amount: v, monthly_amount: Math.round(v / mfPagos.PASO[pe.value] * 100) / 100, periodicity: pe.value,
+      charge_day: m ? day : null, next_date: m ? null : (nx.value || null), account_id: ac.value || null };
+    await guardar('fixed_expenses', x.id, row, { user_id: uid, scope: 'autonomo', is_active: true, sort_order: 99 });
+  });
+}
+
+async function guardar(tabla, id, row, extraNuevo){
+  if (busy) return; busy = true;
+  const q = id ? sb.from(tabla).update(row).eq('id', id) : sb.from(tabla).insert(Object.assign({}, extraNuevo, row));
+  const { error } = await q; busy = false;
+  if (error) { showToast('No se pudo guardar: ' + error.message); return; }
+  showToast('Guardado'); closeEditor(); await load();
+}
+
+// ================= CARGA =================
+async function load(){
+  const [d, f, a] = await Promise.all([
+    sb.from('debts').select('*').order('sort_order').order('id').limit(500),
+    sb.from('fixed_expenses').select('*').order('sort_order').order('id').limit(1000),
+    sb.from('accounts').select('id,label,bank,last4,kind,balance,credit_limit,sort_order').order('sort_order', { ascending:true })
+  ]);
+  if (d.error || f.error) { showToast('No se pudo cargar: ' + (d.error || f.error).message); return false; }
+  debts = d.data || []; fixed = f.data || []; accounts = a.error ? [] : (a.data || []); hoy = hoyMadrid();
+  render(); return true;
+}
+
+(async function init(){
+  const { data:{ session }, error } = await sb.auth.getSession();
+  if (error || !session){ window.location.href = './tesoreria.html'; return; }
+  uid = session.user.id;
+  $('addFin').addEventListener('click', () => editFin(null));
+  $('addRec').addEventListener('click', () => editRec(null));
+  const ok = await load();
+  if (!ok) { $('loadingScreen').textContent = 'No se pudo cargar. Recarga la página.'; return; }
+  $('loadingScreen').style.display = 'none';
+  $('app').style.display = 'block';
+  document.addEventListener('visibilitychange', () => { if (!busy && $('editor').style.display === 'none' && document.visibilityState === 'visible') load(); });
+})();
+</script>
+</body>
+</html>

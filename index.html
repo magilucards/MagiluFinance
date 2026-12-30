@@ -39,6 +39,8 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 .home-tile .ui-b { display: block; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 18px; font-weight: 600; }
 .home-rows { display: flex; flex-direction: column; gap: 8px; }
+.home-pagos { border-radius: 32px; border: 0; }
+.home-pagos.warn .ui-d { color: var(--warn); font-weight: 600; }
 .home-rows .ui-li { border-radius: 32px; border: 0; }
 .home-foot { margin: 2px 4px 0; text-align: center; }
 .home-ruta { display: block; padding: 18px 20px 16px; text-decoration: none; color: var(--ink); }
@@ -106,6 +108,12 @@ main#home { max-width: 760px; margin: 0 auto; }
     <a class="ui-card home-tile" href="./productos.html" id="cardStock"><span class="ui-ic" data-ui-icon="caja"></span><span><span class="ui-d">Stock en calle</span><span class="ui-b"><span id="stockN">—</span> uds</span></span></a>
   </div>
 
+  <a class="ui-card ui-li home-pagos" id="cardPagos" href="./pagos.html" style="display:none">
+    <span class="ui-ic red" data-ui-icon="reloj"></span>
+    <span class="grow"><span class="ui-b" id="pagosTitle">Próximos pagos</span><span class="ui-d" id="pagosSub"></span></span>
+    <span class="ui-chev" data-ui-icon="chev"></span>
+  </a>
+
   <a class="ui-card home-ruta" id="cardRuta" href="./ruta.html" style="display:none" aria-label="Ruta de hoy: ver detalle">
     <div class="top"><span class="ui-d">Ruta de hoy</span><span class="more">Ver ruta ›</span></div>
     <div class="people" id="rutaPeople"></div>
@@ -164,6 +172,7 @@ main#home { max-width: 760px; margin: 0 auto; }
 <!-- Modo sin cobertura: copia local, cola de cambios y sincronización -->
 <!-- Espacios (TOMÁS / JP): selector, franja y cabecera x-mf-space -->
 <script src="./space.js"></script>
+<script src="./pagos-calc.js"></script>
 <script src="./ruta-anillos.js"></script>
 <script src="./offline.js"></script>
 
@@ -364,6 +373,28 @@ async function loadMetrics() {
     console.error(e);
     $('recSub').textContent = 'No se ha podido cargar'; $('firmaSub').textContent = 'No se ha podido cargar';
   }
+
+  // Próximos pagos (recibos y financiaciones con fecha de cobro): acceso rápido a Pagos
+  try {
+    if (window.mfPagos && !(window.MFUI && MFUI.depOnly())) {
+      const [pd, pf, pa] = await Promise.all([
+        sb.from('debts').select('*').limit(500), sb.from('fixed_expenses').select('*').limit(1000),
+        sb.from('accounts').select('id,label,bank,kind,balance,credit_limit')]);
+      if (!pd.error && !pf.error) {
+        const hoyP = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+        const ev = mfPagos.eventos(pd.data, pf.data, hoyP, 30), en7 = mfPagos.addDays(hoyP, 7);
+        const t7 = ev.filter(e => e.fecha <= en7).reduce((s, e) => s + e.importe, 0);
+        const faltan = mfPagos.porCuenta(ev, pa.error ? [] : pa.data, hoyP).filter(c => c.falta);
+        const fcorta = iso => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
+        $('cardPagos').style.display = '';
+        $('cardPagos').classList.toggle('warn', faltan.length > 0);
+        $('pagosTitle').textContent = ev.length ? 'Pagos en 7 días: ' + fmtMoney2(t7) : 'Pagos y financiaciones';
+        $('pagosSub').textContent = !ev.length ? 'Apunta las fechas de cobro de tus recibos'
+          : faltan.length ? 'Falta saldo en ' + ((faltan[0].cuenta && faltan[0].cuenta.label) || 'una cuenta') + ' para el ' + fcorta(faltan[0].falta.fecha)
+          : 'Siguiente: ' + ev[0].concepto + ' · ' + fcorta(ev[0].fecha);
+      }
+    }
+  } catch (e) { console.error(e); }
 
   // Facturas por cobrar (cobros pendientes de Tesorería)
   try {
