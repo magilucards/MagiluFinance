@@ -1,0 +1,114 @@
+/**
+ * Magilu Finance · Cobros — programa que envía los avisos de pago desde TU Gmail
+ * y mira si las tiendas contestan. Se ejecuta en tu cuenta de Google, cada hora.
+ *
+ * Qué hace:
+ *   1. Pregunta a Magilu Finance qué avisos tocan y los envía desde tu Gmail.
+ *   2. Busca correos de las tiendas a las que ya has avisado. Si una contesta,
+ *      Magilu Finance para el seguimiento de esa tienda y tú recibes un correo.
+ * Qué NO hace: no marca nada como cobrado y no lee correos de nadie más.
+ *
+ * Cómo ponerlo en marcha: ejecuta una vez la función «instalar» (botón Ejecutar).
+ * Cómo pararlo: ejecuta la función «desinstalar».
+ */
+var CLAVE = '__CLAVE__';
+var API = 'https://bgrsjftxwuduvlglfpky.supabase.co/rest/v1/rpc/';
+var LLAVE_PUBLICA = 'sb_publishable_3Uhr0TMJEtq4_9CJc1D19Q_nfrkRq_2';
+var APP = 'https://magilucards.github.io/MagiluFinance/cobros.html';
+
+function instalar() {
+  desinstalar();
+  ScriptApp.newTrigger('cobros').timeBased().everyHours(1).create();
+  cobros();
+  Logger.log('Listo. Magilu Finance revisará los cobros cada hora.');
+}
+
+function desinstalar() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
+}
+
+function llamar(fn, datos) {
+  datos = datos || {};
+  datos.p_key = CLAVE;
+  var r = UrlFetchApp.fetch(API + fn, {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { apikey: LLAVE_PUBLICA }, payload: JSON.stringify(datos)
+  });
+  if (r.getResponseCode() >= 300) throw new Error(fn + ': ' + r.getContentText().slice(0, 300));
+  var t = r.getContentText();
+  return t ? JSON.parse(t) : null;
+}
+
+function soloEmail(remitente) {
+  var m = /<([^>]+)>/.exec(remitente || '');
+  return (m ? m[1] : (remitente || '')).trim().toLowerCase();
+}
+
+function textoNuevo(cuerpo) {
+  var lineas = String(cuerpo || '').split(/\r?\n/), out = [];
+  for (var i = 0; i < lineas.length; i++) {
+    var l = lineas[i];
+    if (/^\s*>/.test(l) || /^(El|On) .{5,120}(escribió|wrote):?\s*$/.test(l.trim()) || /^-{2,} ?(Mensaje original|Original Message)/i.test(l.trim())) break;
+    out.push(l);
+  }
+  return out.join(' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+}
+
+function contarAdjuntos(m) {
+  var n = m.getAttachments({ includeInlineImages: false, includeAttachments: true }).length;
+  if (n) return n;
+  // Fotos pegadas dentro del correo (típico del móvil); se ignoran los logos pequeños de las firmas
+  return m.getAttachments({ includeInlineImages: true, includeAttachments: false })
+    .filter(function (a) { return a.getSize() > 30000; }).length;
+}
+
+function cobros() {
+  var yo = Session.getActiveUser().getEmail();
+  var plan = llamar('cobros_bot_plan', { p_email: yo });
+  var avisos = [];
+
+  // 1. ¿Ha contestado alguna tienda?
+  (plan.vigilar || []).forEach(function (v) {
+    if (v.email === yo.toLowerCase()) return;
+    GmailApp.search('from:(' + v.email + ') after:' + v.desde, 0, 20).forEach(function (hilo) {
+      hilo.getMessages().forEach(function (m) {
+        if (m.getDate().getTime() / 1000 < v.desde) return;
+        if (soloEmail(m.getFrom()) !== v.email) return;
+        var adj = contarAdjuntos(m);
+        var r = llamar('cobros_bot_respuesta', {
+          p_client: v.client_id, p_message_id: m.getId(), p_thread: hilo.getId(),
+          p_fecha: m.getDate().toISOString(), p_asunto: m.getSubject(),
+          p_extracto: textoNuevo(m.getPlainBody()), p_adjuntos: adj
+        });
+        if (r && r.nuevo) avisos.push('· ' + v.nombre + ' ha contestado' + (adj ? ' con ' + adj + (adj === 1 ? ' adjunto (posible justificante)' : ' adjuntos (posible justificante)') : '') + '. Su seguimiento queda en pausa hasta que tú decidas.');
+      });
+    });
+  });
+
+  // 2. Avisos que tocan
+  (plan.enviar || []).forEach(function (e) {
+    if (!llamar('cobros_bot_reservar', { p_client: e.client_id, p_tono: e.tono })) return;
+    try {
+      var msg = GmailApp.createDraft(e.para, e.asunto, e.cuerpo).send();
+      llamar('cobros_bot_enviado', { p_client: e.client_id, p_ok: true, p_thread: msg.getThread().getId() });
+    } catch (err) {
+      llamar('cobros_bot_enviado', { p_client: e.client_id, p_ok: false, p_error: String(err) });
+      avisos.push('· No se pudo enviar el aviso a ' + e.nombre + ' (' + e.para + '): ' + err);
+    }
+  });
+
+  // 3. Correo de prueba (lo pides desde la app; te llega a ti, no a la tienda)
+  if (plan.prueba) {
+    GmailApp.sendEmail(yo, '[PRUEBA] ' + plan.prueba.asunto,
+      'Esto es una prueba. Así es el próximo aviso que recibiría ' + plan.prueba.nombre + ':\n\n— — —\n\n' + plan.prueba.cuerpo);
+  }
+
+  // 4. Avisos firmes que esperan tu visto bueno
+  (plan.aprobar || []).forEach(function (a) {
+    avisos.push('· ' + a.nombre + ' (' + a.dias + ' días de retraso): el aviso firme espera tu aprobación.');
+  });
+
+  if (avisos.length) {
+    GmailApp.sendEmail(yo, 'Cobros Magilu: necesita que lo mires', avisos.join('\n') + '\n\nÁbrelo aquí: ' + APP);
+  }
+}

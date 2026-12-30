@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eef3fb">
+<meta name="color-scheme" content="light dark">
+<script>
+/* Tema antes del CSS: sin destello al abrir en oscuro. Clave mf_theme: light | dark (sin clave = automático) */
+(function(){var t=null;try{t=localStorage.getItem('mf_theme')}catch(e){}
+var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),h=document.documentElement;
+h.setAttribute('data-theme',d?'dark':'light');h.style.colorScheme=d?'dark':'light';
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#eef3fb'})();
+</script>
+<title>Cobros · Magilu Finance</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://bgrsjftxwuduvlglfpky.supabase.co wss://bgrsjftxwuduvlglfpky.supabase.co; base-uri 'self'; form-action 'self';">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<script src="./privacy.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased; }
+.loading-screen { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:1000; color:var(--dim); font-size:12px; }
+.app-header { padding:calc(10px + env(safe-area-inset-top)) 16px 10px; }
+.header-inner { display:flex; align-items:center; gap:10px; max-width:760px; margin:0 auto; }
+h1 { font-size:22px; font-weight:500; flex:1; }
+.main { max-width:760px; margin:0 auto; padding:6px 14px 60px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.num { font-variant-numeric:tabular-nums; }
+/* Estado del sistema */
+.sys { display:flex; align-items:center; gap:12px; padding:14px 16px; width:100%; border:0; text-align:left; font:inherit; color:inherit; cursor:pointer; }
+.sys .grow { flex:1; min-width:0; }
+.sys .ui-b, .sys .ui-d { display:block; }
+.dot { flex:none; width:12px; height:12px; border-radius:50%; background:var(--line-strong); }
+.dot.on { background:var(--up); box-shadow:0 0 0 5px var(--upbg); }
+.dot.warn { background:var(--warn); box-shadow:0 0 0 5px var(--warnbg); }
+/* Resumen */
+.hero { padding:20px; }
+.hero .top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.hero .top .ui-d { font-size:16px; color:var(--ink); }
+.hero .big { margin-top:2px; font-size:clamp(34px, 11.5vw, 46px); font-weight:700; letter-spacing:-.025em; line-height:1.1; white-space:nowrap; }
+.hero .sub { margin-top:4px; }
+.age-bar { display:flex; height:14px; border-radius:7px; overflow:hidden; margin-top:18px; background:var(--line); gap:2px; }
+.age-bar i { display:block; min-width:4px; }
+.age-leg { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 14px; margin-top:14px; }
+.age-leg div { display:grid; grid-template-columns:12px 1fr; column-gap:9px; align-items:center; }
+.age-leg i { width:12px; height:12px; border-radius:50%; grid-row:span 2; align-self:start; margin-top:4px; }
+.age-leg b { font-size:16px; font-weight:700; line-height:1.2; }
+.age-leg span { font-size:12px; color:var(--dim); grid-column:2; }
+.c1 { background:#1f8fd8; } .c2 { background:#e0a11a; } .c3 { background:#e0701a; } .c4 { background:#c8372d; }
+.tiles { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+.tile { display:flex; align-items:center; gap:10px; padding:12px; min-width:0; text-decoration:none; }
+.tile > span:last-child { min-width:0; }
+.tile .ui-d { display:block; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tile .ui-b { display:block; font-size:16px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Tiendas */
+.deb { padding:16px; }
+.deb-top { display:flex; align-items:flex-start; gap:10px; width:100%; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.deb-top .grow { flex:1; min-width:0; }
+.deb-top .nm { display:block; font-size:17px; font-weight:700; letter-spacing:-.01em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.deb-top .eur { flex:none; font-size:17px; font-weight:700; }
+.deb-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.steps { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); margin-top:14px; }
+.steps div { text-align:center; font-size:12px; font-weight:500; color:var(--dim); }
+.steps div::before { content:""; display:block; height:8px; margin:0 2px 6px; border-radius:4px; background:var(--line); }
+.steps div.done { color:var(--ink); }
+.steps div.done:nth-child(1)::before { background:#1f8fd8; } .steps div.done:nth-child(2)::before { background:#e0a11a; }
+.steps div.done:nth-child(3)::before { background:#e0701a; } .steps div.done:nth-child(4)::before { background:#c8372d; }
+.next { margin-top:12px; font-size:14px; }
+.next b { font-weight:650; }
+.alert { margin-top:12px; padding:12px 14px; border-radius:16px; background:var(--warnbg); color:var(--warn); font-size:14px; }
+.alert b { display:block; font-weight:700; }
+.alert q { display:block; margin-top:4px; font-style:italic; quotes:"«" "»"; }
+.det { margin-top:14px; border-top:1px solid var(--line); padding-top:14px; display:grid; gap:16px; }
+.det h3 { font-size:13px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.04em; margin-bottom:6px; }
+.inv { display:flex; align-items:center; gap:10px; min-height:48px; padding:6px 0; }
+.inv ~ .inv { border-top:1px solid var(--line); }
+.inv input { width:22px; height:22px; flex:none; accent-color:var(--cta-solid); }
+.inv .grow { flex:1; min-width:0; }
+.inv .t { display:block; font-weight:600; } .inv .s { display:block; font-size:12px; color:var(--dim); }
+.inv .eur { flex:none; font-weight:700; }
+.kv { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:14px; }
+.kv dt { color:var(--dim); } .kv dd { min-width:0; overflow-wrap:anywhere; }
+.tl { list-style:none; display:grid; gap:10px; }
+.tl li { display:grid; grid-template-columns:10px 1fr; column-gap:10px; font-size:14px; }
+.tl li i { width:10px; height:10px; border-radius:50%; margin-top:5px; background:var(--line-strong); }
+.tl li.envio i, .tl li.manual i { background:var(--blue); } .tl li.respuesta i { background:var(--warn); } .tl li.fallo i { background:var(--bad); } .tl li.aprobado i { background:var(--up); }
+.tl small { display:block; color:var(--dim); font-size:12px; }
+.acts { display:flex; gap:8px; flex-wrap:wrap; }
+.btn { border:0; border-radius:99px; padding:0 18px; min-height:44px; font:inherit; font-weight:650; cursor:pointer; background:var(--soft); color:var(--blue); text-decoration:none; display:inline-flex; align-items:center; }
+.btn.pri { background:var(--cta-solid); color:#fff; }
+.btn.ok { background:var(--upbg); color:var(--up); }
+.btn:disabled { opacity:.5; cursor:default; }
+.form { display:grid; gap:10px; padding:14px; border-radius:18px; background:var(--elev); }
+.form label { display:grid; gap:4px; font-size:13px; color:var(--dim); }
+.form input, .form select, .cfg input[type=text] { height:46px; border-radius:14px; border:1px solid var(--line-strong); background:var(--card); color:var(--ink); padding:0 12px; font:inherit; font-size:16px; width:100%; }
+pre.mail { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; font-size:14px; padding:14px; border-radius:18px; background:var(--elev); }
+.mail-subj { font-weight:700; margin-bottom:6px; }
+.row { display:flex; justify-content:space-between; gap:10px; align-items:center; min-height:48px; padding:8px 0; }
+.row ~ .row { border-top:1px solid var(--line); }
+.row .grow { flex:1; min-width:0; } .row .t { display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .row .s { display:block; font-size:12px; color:var(--dim); }
+.row .eur { flex:none; font-weight:700; }
+.cfg { padding:18px; display:grid; gap:16px; }
+.cfg h3 { font-size:17px; font-weight:700; }
+.sw { display:flex; align-items:center; gap:12px; }
+.sw .grow { flex:1; }
+.sw button { flex:none; width:58px; height:34px; border-radius:17px; border:0; background:var(--line-strong); position:relative; cursor:pointer; }
+.sw button::after { content:""; position:absolute; top:3px; left:3px; width:28px; height:28px; border-radius:50%; background:#fff; transition:transform .2s; }
+.sw button[aria-checked="true"] { background:var(--up); } .sw button[aria-checked="true"]::after { transform:translateX(24px); }
+.cfg ol { padding-left:20px; display:grid; gap:8px; font-size:14px; }
+.cal { display:grid; gap:0; }
+.empty { color:var(--dim); font-size:14px; padding:6px 2px; }
+.toast { position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(10px); background:var(--ink); color:var(--bg); border-radius:99px; padding:10px 18px; font-size:13px; opacity:0; pointer-events:none; transition:all .2s; z-index:50; max-width:90vw; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.note { font-size:12px; color:var(--dim); text-align:center; }
+</style>
+<link rel="stylesheet" href="./ui.css">
+</head>
+<body class="ui-kit">
+<script src="./ui.js"></script>
+
+<div id="loadingScreen" class="loading-screen">cargando cobros…</div>
+
+<div id="app" style="display:none;">
+<header class="app-header">
+  <div class="header-inner">
+    <a href="./index.html" class="back-link">← Inicio</a>
+    <h1>Cobros</h1>
+    <div data-privacy-slot></div>
+  </div>
+</header>
+
+<main class="main" id="main">
+  <button type="button" class="ui-card sys" id="sys" aria-label="Estado de los avisos automáticos: abrir ajustes">
+    <span class="dot" id="sysDot"></span>
+    <span class="grow"><span class="ui-b" id="sysTitle">—</span><span class="ui-d" id="sysSub"></span></span>
+    <span class="ui-chev" data-ui-icon="chev"></span>
+  </button>
+
+  <section class="ui-card hero" aria-label="Resumen de lo vencido">
+    <div class="top"><span class="ui-d">Vencido sin cobrar</span><span class="ui-tag" id="heroTag"></span></div>
+    <div class="big num" id="heroBig">—</div>
+    <div class="ui-d sub" id="heroSub"></div>
+    <div class="age-bar" id="ageBar" aria-hidden="true"></div>
+    <div class="age-leg" id="ageLeg"></div>
+  </section>
+
+  <div class="tiles" id="tiles"></div>
+
+  <h2 class="ui-h2">Tiendas con facturas vencidas</h2>
+  <div class="ui-chips" id="chips" role="group" aria-label="Filtrar tiendas"></div>
+  <div id="list" style="display:grid; gap:12px;"></div>
+
+  <h2 class="ui-h2" id="soonH" style="display:none">Todavía sin vencer</h2>
+  <section class="ui-card pad" id="soon" style="display:none"></section>
+
+  <h2 class="ui-h2" id="cfgH">Ajustes y conexión</h2>
+  <section class="ui-card cfg" id="cfg"></section>
+  <div class="note">Las remesas no se reclaman aquí: las cobras tú por el banco desde Tesorería.</div>
+</main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="./vendor/supabase-js-2.100.1.js"></script>
+<script src="./space.js"></script>
+<script>
+'use strict';
+
+const SUPABASE_URL = 'https://bgrsjftxwuduvlglfpky.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3Uhr0TMJEtq4_9CJc1D19Q_nfrkRq_2';
+
+if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+  document.getElementById('loadingScreen').textContent = 'No se pudo cargar Supabase SDK. Recarga la página.';
+  throw new Error('Supabase SDK no disponible');
+}
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:false }
+});
+
+// ================= ESTADO =================
+let panel = null;          // cobros_panel()
+let accounts = [];         // cuentas para registrar el cobro
+let soon = [];             // pendientes por transferencia que aún no llevan 7 días vencidos
+let stats = null;          // cobrado en los últimos 90 días (transferencia)
+let filtro = 'todas';
+let abierto = null;        // client_id desplegado
+let vista = {};            // por tienda: { correo:{asunto,cuerpo}, cobrar:true }
+let busy = false;
+let claveNueva = null;     // clave recién creada (solo se enseña una vez)
+const PASOS = ['1.er aviso', '2.º aviso', '3.er aviso', 'Último aviso'];
+const TONO = { 1:'1.er recordatorio', 2:'2.º recordatorio', 3:'3.er aviso', 4:'Último aviso', 5:'Aviso firme de seguimiento' };
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function hoyMadrid(){ return new Intl.DateTimeFormat('en-CA', { timeZone:'Europe/Madrid' }).format(new Date()); }
+function addDays(iso, d){ const x = new Date(iso + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); }
+function daysBetween(a, b){ return Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000); }
+function money(v){ const s = new Intl.NumberFormat('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2, useGrouping:'always' }).format(v || 0) + ' €'; return window.mfMaskMoney ? mfMaskMoney(s) : s; }
+function fdate(iso){ if (!iso) return '—'; return new Intl.DateTimeFormat('es-ES', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' }).format(new Date(String(iso).slice(0, 10) + 'T12:00:00Z')); }
+function fshort(iso){ return new Intl.DateTimeFormat('es-ES', { weekday:'short', day:'numeric', month:'short', timeZone:'UTC' }).format(new Date(iso + 'T12:00:00Z')); }
+function fwhen(ts){ return new Intl.DateTimeFormat('es-ES', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Europe/Madrid' }).format(new Date(ts)); }
+function plural(n, a, b){ return n + ' ' + (n === 1 ? a : b); }
+function showToast(msg){ const t = $('toast'); t.textContent = msg; t.className = 'toast show'; clearTimeout(showToast._t); showToast._t = setTimeout(() => { t.className = 'toast'; }, 3200); }
+function pintaIconos(root){ if (!window.MFUI) return; root.querySelectorAll('[data-ui-icon]').forEach(e => { e.innerHTML = MFUI.icon(e.getAttribute('data-ui-icon')); }); }
+function btn(txt, cls, fn){ const b = el('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.addEventListener('click', fn); return b; }
+// Siguiente día laborable (los avisos solo salen de lunes a viernes)
+function laborable(iso){ let d = iso; for (;;) { const w = new Date(d + 'T12:00:00Z').getUTCDay(); if (w !== 0 && w !== 6) return d; d = addDays(d, 1); } }
+function gmailUrl(thread){ return 'https://mail.google.com/mail/' + (panel.bot_email ? '?authuser=' + encodeURIComponent(panel.bot_email) : '') + '#all/' + encodeURIComponent(thread); }
+
+// Qué le pasa a cada tienda: decide (te toca a ti) · pausa · marcha
+function estado(d){
+  if (d.pausado && d.pausa_motivo === 'respuesta') return 'decide';
+  if (d.pausado) return 'pausa';
+  if (d.toca && d.aprobar) return 'decide';
+  if (!d.email) return 'decide';
+  return 'marcha';
+}
+
+// ================= PINTAR =================
+function render(){
+  if (!panel) return;
+  renderSys(); renderHero(); renderTiles(); renderChips(); renderList(); renderSoon(); renderCfg();
+}
+
+function renderSys(){
+  const dot = $('sysDot'), on = panel.activo, con = panel.conectado;
+  dot.className = 'dot' + (on && con ? ' on' : on || panel.tiene_clave ? ' warn' : '');
+  $('sysTitle').textContent = !panel.tiene_clave ? 'Avisos automáticos sin conectar'
+    : !con ? 'Tu Gmail no responde' : on ? 'Avisos automáticos encendidos' : 'Avisos automáticos apagados';
+  $('sysSub').textContent = !panel.tiene_clave ? 'Conecta tu Gmail para que los avisos salgan solos'
+    : !con ? (panel.bot_last_seen ? 'Última revisión: ' + fwhen(panel.bot_last_seen) + '. Revisa la conexión' : 'Falta terminar la conexión con tu Gmail')
+    : (panel.bot_email || 'Gmail conectado') + ' · última revisión ' + fwhen(panel.bot_last_seen);
+}
+
+function renderHero(){
+  const ds = panel.deudores, total = ds.reduce((s, d) => s + parseFloat(d.total), 0);
+  $('heroBig').textContent = money(total);
+  const nf = ds.reduce((s, d) => s + d.deudas.length, 0), max = ds.reduce((m, d) => Math.max(m, d.dias), 0);
+  $('heroSub').textContent = ds.length ? plural(nf, 'factura', 'facturas') + ' de ' + plural(ds.length, 'tienda', 'tiendas') + ' · la más antigua lleva ' + max + ' días vencida' : 'Ninguna factura por transferencia lleva 7 días o más vencida.';
+  const dec = ds.filter(d => estado(d) === 'decide').length, tag = $('heroTag');
+  tag.className = 'ui-tag ' + (dec ? 'warn' : 'up'); tag.textContent = dec ? plural(dec, 'espera tu decisión', 'esperan tu decisión') : ds.length ? 'Todo en marcha' : 'Al día';
+  // Antigüedad, factura a factura
+  const tr = [['De 7 a 14 días', 'c1', 0, 0], ['De 15 a 29 días', 'c2', 0, 0], ['De 30 a 44 días', 'c3', 0, 0], ['45 días o más', 'c4', 0, 0]];
+  ds.forEach(d => d.deudas.forEach(f => { const i = f.dias >= 45 ? 3 : f.dias >= 30 ? 2 : f.dias >= 15 ? 1 : 0; tr[i][2] += parseFloat(f.importe); tr[i][3]++; }));
+  const bar = $('ageBar'), leg = $('ageLeg'); bar.textContent = ''; leg.textContent = '';
+  bar.style.display = total ? 'flex' : 'none'; leg.style.display = total ? 'grid' : 'none';
+  tr.forEach(t => {
+    if (t[2] > 0) { const i = el('i', t[1]); i.style.flex = String(t[2]); bar.appendChild(i); }
+    const d = el('div'); d.appendChild(el('i', t[1])); d.appendChild(el('b', 'num', money(t[2]))); d.appendChild(el('span', '', t[0] + ' · ' + plural(t[3], 'factura', 'facturas'))); leg.appendChild(d);
+  });
+}
+
+function tile(icon, color, label, value, href){
+  const a = el(href ? 'a' : 'div', 'ui-card tile'); if (href) a.href = href;
+  const ic = el('span', 'ui-ic' + (color ? ' ' + color : '')); ic.setAttribute('data-ui-icon', icon); a.appendChild(ic);
+  const s = el('span'); s.appendChild(el('span', 'ui-d', label)); s.appendChild(el('span', 'ui-b num', value)); a.appendChild(s);
+  return a;
+}
+function renderTiles(){
+  const ds = panel.deudores, box = $('tiles'); box.textContent = '';
+  const marcha = ds.filter(d => estado(d) === 'marcha').length, pausa = ds.filter(d => d.pausado).length;
+  const resp = ds.filter(d => d.pausado && d.pausa_motivo === 'respuesta').length;
+  const apr = ds.filter(d => !d.pausado && d.toca && d.aprobar).length;
+  const hoy = ds.filter(d => !d.pausado && d.toca && !d.aprobar && d.email).length;
+  box.appendChild(tile('correo', '', 'Avisos hoy', String(hoy)));
+  box.appendChild(tile('reloj', 'amber', 'Por aprobar', String(apr)));
+  box.appendChild(tile('persona', 'violet', 'Han contestado', String(resp)));
+  box.appendChild(tile('check', 'green', 'En seguimiento', marcha + ' de ' + ds.length));
+  box.appendChild(tile('dinero', '', 'Aún sin vencer', money(soon.reduce((s, p) => s + parseFloat(p.amount), 0))));
+  box.appendChild(tile('banco', '', 'Remesas', money(parseFloat(panel.remesas.total)), './tesoreria.html#cobros'));
+  if (stats) {
+    box.appendChild(tile('euro', 'green', 'Cobrado 30 días', money(stats.cobrado30)));
+    box.appendChild(tile('barras', 'violet', 'Plazo de cobro', stats.plazo == null ? '—' : stats.plazo + ' días'));
+  }
+  pintaIconos(box);
+}
+
+function renderChips(){
+  const ds = panel.deudores, box = $('chips'); box.textContent = '';
+  const n = k => ds.filter(d => estado(d) === k).length;
+  [['todas', 'Todas', ds.length], ['decide', 'Te toca a ti', n('decide')], ['marcha', 'En marcha', n('marcha')], ['pausa', 'En pausa', n('pausa')]].forEach(c => {
+    const b = el('button', 'ui-chip', c[1] + ' · ' + c[2]); b.type = 'button'; b.setAttribute('aria-pressed', filtro === c[0] ? 'true' : 'false');
+    b.addEventListener('click', () => { filtro = c[0]; renderChips(); renderList(); }); box.appendChild(b);
+  });
+}
+
+function proximoTexto(d){
+  if (d.pausado) return d.pausado_hasta ? 'En pausa hasta el ' + fdate(d.pausado_hasta) : 'En pausa hasta que tú lo reanudes';
+  const que = TONO[d.tono] || 'Aviso';
+  if (!d.email) return que + ': esta tienda no tiene correo. Envíaselo tú o añade su correo en Contactos.';
+  if (d.toca && d.aprobar) return que + ' listo. No sale hasta que lo apruebes.';
+  const dia = laborable(d.proxima > panel.hoy ? d.proxima : panel.hoy);
+  const cuando = dia === panel.hoy ? 'hoy, entre las 9 y las 14 h' : 'el ' + fshort(dia);
+  if (!panel.activo || !panel.conectado) return que + ' previsto ' + cuando + ', pero los avisos automáticos no están en marcha.';
+  return que + ' ' + cuando + (d.aprobar ? ' (te pediré aprobación)' : '');
+}
+
+function renderList(){
+  const box = $('list'); box.textContent = '';
+  const ds = panel.deudores.filter(d => filtro === 'todas' || estado(d) === filtro);
+  if (!ds.length) { const c = el('section', 'ui-card'); c.appendChild(el('div', 'ui-empty', panel.deudores.length ? 'Ninguna tienda en este grupo.' : 'No hay nada vencido que reclamar.')); box.appendChild(c); return; }
+  ds.forEach(d => box.appendChild(debCard(d)));
+}
+
+function debCard(d){
+  const card = el('section', 'ui-card deb'), st = estado(d), open = abierto === d.client_id;
+  const top = el('button', 'deb-top'); top.type = 'button'; top.setAttribute('aria-expanded', open ? 'true' : 'false');
+  const g = el('span', 'grow'); g.appendChild(el('span', 'nm', d.nombre));
+  g.appendChild(el('span', 'ui-d', plural(d.deudas.length, 'factura', 'facturas') + ' · ' + d.dias + ' días de retraso'));
+  top.appendChild(g); top.appendChild(el('span', 'eur num', money(parseFloat(d.total))));
+  top.addEventListener('click', () => { abierto = open ? null : d.client_id; renderList(); });
+  card.appendChild(top);
+
+  const tags = el('div', 'deb-tags');
+  if (d.pausado && d.pausa_motivo === 'respuesta') tags.appendChild(el('span', 'ui-tag warn', 'Ha contestado'));
+  else if (d.pausado) tags.appendChild(el('span', 'ui-tag neutral', 'En pausa'));
+  else if (d.toca && d.aprobar) tags.appendChild(el('span', 'ui-tag warn', 'Espera tu aprobación'));
+  else if (!d.email) tags.appendChild(el('span', 'ui-tag bad', 'Sin correo'));
+  else tags.appendChild(el('span', 'ui-tag blue', 'En seguimiento'));
+  tags.appendChild(el('span', 'ui-tag ' + (d.dias >= 45 ? 'bad' : d.dias >= 30 ? 'warn' : 'neutral'), d.paso ? plural(Math.min(d.paso, 99), 'aviso enviado', 'avisos enviados') : 'Sin avisar todavía'));
+  card.appendChild(tags);
+
+  const steps = el('div', 'steps'); steps.setAttribute('aria-label', 'Avisos enviados: ' + Math.min(d.paso, 4) + ' de 4');
+  PASOS.forEach((p, i) => steps.appendChild(el('div', i < d.paso ? 'done' : '', p)));
+  card.appendChild(steps);
+
+  const resp = d.eventos.find(e => e.tipo === 'respuesta');
+  if (d.pausado && d.pausa_motivo === 'respuesta' && resp) {
+    const a = el('div', 'alert');
+    a.appendChild(el('b', '', 'Contestó el ' + fwhen(resp.created_at) + (resp.adjuntos ? ' con ' + plural(resp.adjuntos, 'adjunto', 'adjuntos') + ' (posible justificante)' : ', sin adjuntos')));
+    if (resp.extracto) a.appendChild(el('q', '', resp.extracto));
+    a.appendChild(document.createTextNode('Comprueba en el banco que el dinero ha entrado y marca el cobro, o reanuda los avisos.'));
+    card.appendChild(a);
+  }
+  const nx = el('div', 'next'); nx.appendChild(el('b', '', 'Próximo paso: ')); nx.appendChild(document.createTextNode(proximoTexto(d))); card.appendChild(nx);
+
+  // Acciones principales, siempre a la vista
+  const acts = el('div', 'acts'); acts.style.marginTop = '12px';
+  if (resp && resp.thread_id && d.pausado) { const a = el('a', 'btn', 'Abrir su correo'); a.href = gmailUrl(resp.thread_id); a.target = '_blank'; a.rel = 'noopener'; acts.appendChild(a); }
+  acts.appendChild(btn('Marcar cobrado', 'ok', () => { abierto = d.client_id; (vista[d.client_id] = vista[d.client_id] || {}).cobrar = true; renderList(); }));
+  if (!d.pausado && d.toca && d.aprobar) acts.appendChild(btn('Aprobar aviso', 'pri', () => accion(d, 'aprobar', null, 'Aprobado: saldrá en la próxima revisión, en horario de mañana')));
+  if (d.pausado) acts.appendChild(btn('Reanudar avisos', '', () => accion(d, 'reanudar', null, 'Avisos reanudados')));
+  card.appendChild(acts);
+
+  if (open) card.appendChild(detail(d));
+  return card;
+}
+
+function detail(d){
+  const v = vista[d.client_id] = vista[d.client_id] || {}, box = el('div', 'det');
+
+  // Facturas
+  const sf = el('div'); sf.appendChild(el('h3', '', 'Facturas vencidas'));
+  d.deudas.forEach(f => {
+    const r = el('label', 'inv');
+    if (v.cobrar) { const c = el('input'); c.type = 'checkbox'; c.checked = !v.no || !v.no[f.id]; c.addEventListener('change', () => { v.no = v.no || {}; v.no[f.id] = !c.checked; }); r.appendChild(c); }
+    const g = el('span', 'grow');
+    g.appendChild(el('span', 't', (f.factura ? 'Factura ' + f.factura : 'Factura del ' + fdate(f.fecha)) + (f.tienda ? ' · ' + f.tienda : '')));
+    g.appendChild(el('span', 's', (f.deposito ? 'Depósito n.º ' + f.deposito + ' · ' : '') + 'venció el ' + fdate(f.vence) + ' · ' + f.dias + ' días'));
+    r.appendChild(g); r.appendChild(el('span', 'eur num', money(parseFloat(f.importe)))); sf.appendChild(r);
+  });
+  box.appendChild(sf);
+
+  if (v.cobrar) {
+    const f = el('div', 'form');
+    const l1 = el('label', '', 'Fecha en que entró el dinero'), i1 = el('input'); i1.type = 'date'; i1.value = panel.hoy; i1.max = panel.hoy; l1.appendChild(i1); f.appendChild(l1);
+    const l2 = el('label', '', 'Cuenta en la que entró'), s2 = el('select'); let last = null; try { last = localStorage.getItem('mf_collect_account'); } catch (e) {}
+    accounts.forEach(a => { const o = el('option', '', a.label + (a.last4 ? ' (···' + a.last4 + ')' : '')); o.value = a.id; if (a.id === last) o.selected = true; s2.appendChild(o); });
+    l2.appendChild(s2); f.appendChild(l2);
+    const a = el('div', 'acts');
+    a.appendChild(btn('Confirmar cobro', 'pri', () => cobrar(d, i1.value, s2.value)));
+    a.appendChild(btn('Cancelar', '', () => { v.cobrar = false; renderList(); }));
+    f.appendChild(a); f.appendChild(el('div', 'ui-d', 'Se crea el ingreso en Tesorería y, si la factura está en Holded, se marca pagada allí.'));
+    box.appendChild(f);
+  }
+
+  // Datos
+  const sd = el('div'); sd.appendChild(el('h3', '', 'Seguimiento'));
+  const dl = el('dl', 'kv'); const kv = (k, val) => { dl.appendChild(el('dt', '', k)); dl.appendChild(el('dd', '', val)); };
+  kv('Correo', d.email ? d.email.split(',').join(', ') : 'Sin correo en su ficha');
+  kv('Último aviso', d.ultimo_envio ? (TONO[d.paso] || 'Aviso') + ' · ' + fwhen(d.ultimo_envio) : 'Ninguno todavía');
+  kv('Próximo aviso', d.pausado ? 'En pausa' : (TONO[d.tono] || 'Aviso') + ' · ' + fshort(laborable(d.proxima > panel.hoy ? d.proxima : panel.hoy)));
+  kv('Aprobación', d.tono >= 4 ? (d.aprobar ? 'Hace falta la tuya' : 'Ya aprobado') : 'No hace falta: sale solo');
+  sd.appendChild(dl); box.appendChild(sd);
+
+  // Correo que saldrá
+  const sm = el('div'); sm.appendChild(el('h3', '', 'Correo que recibirá'));
+  if (v.correo) {
+    sm.appendChild(el('div', 'mail-subj', v.correo.asunto)); sm.appendChild(el('pre', 'mail', v.correo.cuerpo));
+    const a = el('div', 'acts'); a.style.marginTop = '10px';
+    a.appendChild(btn(navigator.share ? 'Compartir (WhatsApp, Mail…)' : 'Copiar texto', '', () => compartir(v.correo)));
+    a.appendChild(btn('Lo he enviado yo', '', () => { if (confirm('¿Apuntar que este aviso ya lo has enviado tú? El siguiente se programará a partir de hoy.')) accion(d, 'manual', null, 'Apuntado como enviado'); }));
+    sm.appendChild(a);
+  } else sm.appendChild(btn('Ver el correo', '', () => verCorreo(d)));
+  box.appendChild(sm);
+
+  // Historial
+  const sh = el('div'); sh.appendChild(el('h3', '', 'Historial'));
+  if (!d.eventos.length) sh.appendChild(el('div', 'empty', 'Todavía no ha pasado nada con esta tienda.'));
+  else {
+    const ul = el('ul', 'tl');
+    d.eventos.forEach(e => {
+      const li = el('li', e.tipo); li.appendChild(el('i')); const t = el('div');
+      const txt = e.tipo === 'envio' ? (TONO[e.paso] || 'Aviso') + ' enviado por correo' + (e.importe ? ' · ' + money(parseFloat(e.importe)) : '')
+        : e.tipo === 'manual' ? (TONO[e.paso] || 'Aviso') + ' enviado por ti'
+        : e.tipo === 'respuesta' ? 'La tienda contestó' + (e.adjuntos ? ' con ' + plural(e.adjuntos, 'adjunto', 'adjuntos') : '') + (e.extracto ? ': «' + e.extracto + '»' : '')
+        : e.tipo === 'fallo' ? 'No se pudo enviar el aviso' + (e.extracto ? ': ' + e.extracto : '')
+        : e.tipo === 'pausa' ? 'Avisos en pausa' + (e.extracto ? ' · ' + e.extracto.toLowerCase() : '')
+        : e.tipo === 'reanudar' ? 'Avisos reanudados' : 'Aprobaste el ' + (TONO[e.paso] || 'aviso').toLowerCase();
+      t.appendChild(document.createTextNode(txt)); t.appendChild(el('small', '', fwhen(e.created_at)));
+      if (e.thread_id && (e.tipo === 'envio' || e.tipo === 'respuesta')) { const a = el('a', '', 'Abrir en Gmail'); a.href = gmailUrl(e.thread_id); a.target = '_blank'; a.rel = 'noopener'; a.style.fontSize = '12px'; t.appendChild(a); }
+      li.appendChild(t); ul.appendChild(li);
+    });
+    sh.appendChild(ul);
+  }
+  box.appendChild(sh);
+
+  if (!d.pausado) {
+    const a = el('div', 'acts');
+    a.appendChild(btn('Pausar 7 días', '', () => accion(d, 'pausar', 7, 'En pausa 7 días')));
+    a.appendChild(btn('Pausar sin fecha', '', () => accion(d, 'pausar', null, 'En pausa hasta que lo reanudes')));
+    box.appendChild(a);
+  }
+  return box;
+}
+
+function renderSoon(){
+  const box = $('soon'), show = soon.length > 0; box.textContent = '';
+  box.style.display = show ? 'block' : 'none'; $('soonH').style.display = show ? 'block' : 'none';
+  soon.forEach(p => {
+    const r = el('div', 'row'), g = el('span', 'grow'), v = p.expected_date || p.invoice_date, dias = daysBetween(v, panel.hoy);
+    g.appendChild(el('span', 't', p.client_name || 'Sin nombre'));
+    g.appendChild(el('span', 's', 'Factura del ' + fdate(p.invoice_date) + ' · entra en seguimiento el ' + fdate(addDays(v, 7)) + (dias > 0 ? ' · ' + dias + ' días vencida' : '')));
+    r.appendChild(g); r.appendChild(el('span', 'eur num', money(parseFloat(p.amount)))); box.appendChild(r);
+  });
+}
+
+function renderCfg(){
+  const box = $('cfg'); box.textContent = '';
+  // Interruptor
+  const sw = el('div', 'sw'), g = el('span', 'grow');
+  g.appendChild(el('span', 'ui-b', 'Enviar los avisos automáticamente')); g.appendChild(el('span', 'ui-d', panel.activo ? 'Encendido. Los tres primeros avisos salen solos; el último espera tu aprobación.' : 'Apagado. No sale ningún correo.'));
+  g.querySelectorAll('span').forEach(s => { s.style.display = 'block'; });
+  const t = el('button'); t.type = 'button'; t.setAttribute('role', 'switch'); t.setAttribute('aria-checked', panel.activo ? 'true' : 'false'); t.setAttribute('aria-label', 'Enviar los avisos automáticamente');
+  t.addEventListener('click', activar); sw.appendChild(g); sw.appendChild(t); box.appendChild(sw);
+
+  // Firma
+  const lf = el('label'); lf.appendChild(el('span', 'ui-d', 'Firma de los correos')); const inf = el('input'); inf.type = 'text'; inf.maxLength = 120; inf.value = panel.firma || ''; inf.placeholder = 'Por ejemplo: Tomás · Magilu Cards';
+  inf.style.marginTop = '4px'; lf.appendChild(inf);
+  inf.addEventListener('change', async () => { const { error } = await sb.rpc('cobros_ajustes', { p_activo: null, p_firma: inf.value }); if (error) showToast('No se pudo guardar: ' + error.message); else { showToast('Firma guardada'); vista = {}; await load(true); } });
+  box.appendChild(lf);
+
+  // Conexión con Gmail
+  const cg = el('div'); cg.appendChild(el('h3', '', 'Tu Gmail'));
+  cg.appendChild(el('div', 'ui-d', panel.conectado ? 'Conectado' + (panel.bot_email ? ' como ' + panel.bot_email : '') + '. Revisa los cobros cada hora.'
+    : panel.tiene_clave ? 'Hay una clave creada, pero tu Gmail aún no ha hecho ninguna revisión' + (panel.bot_last_seen ? ' desde el ' + fwhen(panel.bot_last_seen) : '') + '.'
+    : 'Los avisos salen de tu propio correo. Para eso se instala un pequeño programa en tu cuenta de Google (5 minutos, una sola vez).'));
+  const a = el('div', 'acts'); a.style.marginTop = '10px';
+  a.appendChild(btn(panel.tiene_clave ? 'Volver a conectar' : 'Conectar mi Gmail', panel.tiene_clave ? '' : 'pri', conectar));
+  if (panel.conectado) a.appendChild(btn('Enviarme una prueba', '', async () => { const { error } = await sb.rpc('cobros_pedir_prueba'); showToast(error ? 'No se pudo: ' + error.message : 'Hecho. Te llegará a tu correo en la próxima revisión (menos de 1 hora)'); }));
+  cg.appendChild(a);
+  if (claveNueva) {
+    const ol = el('ol'); ol.style.marginTop = '12px';
+    ['Pulsa «Copiar programa».', 'Abre script.google.com con tu cuenta de Google y pulsa «Nuevo proyecto».', 'Borra lo que haya, pega el programa y guarda (icono del disquete).',
+     'Arriba, elige la función «instalar» y pulsa «Ejecutar». Google te pedirá permiso para usar tu Gmail: acéptalo.', 'Vuelve aquí: en un momento aparecerá «Conectado».'].forEach(s => ol.appendChild(el('li', '', s)));
+    cg.appendChild(ol);
+    const b = el('div', 'acts'); b.style.marginTop = '10px'; b.appendChild(btn('Copiar programa', 'pri', copiarPrograma));
+    const l = el('a', 'btn', 'Abrir script.google.com'); l.href = 'https://script.google.com/home/projects/create'; l.target = '_blank'; l.rel = 'noopener'; b.appendChild(l); cg.appendChild(b);
+    cg.appendChild(el('div', 'ui-d', 'El programa lleva tu clave dentro: no lo compartas. Si sales de esta pantalla sin copiarlo, pulsa «Volver a conectar».'));
+  }
+  box.appendChild(cg);
+
+  // Calendario
+  const cc = el('div'); cc.appendChild(el('h3', '', 'Calendario de avisos'));
+  const cal = el('div', 'cal'); cal.style.marginTop = '6px';
+  [['1.er recordatorio, amable', 'A los 7 días de vencer', 'Sale solo'], ['2.º recordatorio', 'A los 15 días', 'Sale solo'], ['3.er aviso, pide fecha de pago', 'A los 30 días', 'Sale solo'],
+   ['Último aviso, cita la Ley 3/2004', 'A los 45 días', 'Lo apruebas tú'], ['Avisos firmes de seguimiento', 'Cada 15 días después', 'Lo apruebas tú']].forEach(r => {
+    const x = el('div', 'row'), gg = el('span', 'grow'); gg.appendChild(el('span', 't', r[0])); gg.appendChild(el('span', 's', r[1])); x.appendChild(gg);
+    x.appendChild(el('span', 'ui-tag ' + (r[2] === 'Sale solo' ? 'blue' : 'warn'), r[2])); cal.appendChild(x);
+  });
+  cc.appendChild(cal);
+  cc.appendChild(el('div', 'ui-d', 'Entre dos avisos pasan al menos 7 días. Solo salen de lunes a viernes, de 9 a 14 h. Si la tienda contesta, los avisos se paran hasta que tú decidas. Nada se marca como cobrado sin ti.'));
+  box.appendChild(cc);
+}
+
+// ================= ACCIONES =================
+async function accion(d, que, dias, okMsg){
+  if (busy) return; busy = true;
+  const { error } = await sb.rpc('cobros_accion', { p_client: d.client_id, p_accion: que, p_dias: dias });
+  busy = false;
+  if (error) { showToast('No se pudo: ' + error.message); return; }
+  if (que === 'manual') delete vista[d.client_id];
+  showToast(okMsg); await load(true);
+}
+
+async function verCorreo(d){
+  const { data, error } = await sb.rpc('cobros_borrador', { p_client: d.client_id });
+  if (error || !data) { showToast('No se pudo cargar el correo' + (error ? ': ' + error.message : '')); return; }
+  (vista[d.client_id] = vista[d.client_id] || {}).correo = data; renderList();
+}
+
+async function compartir(c){
+  const text = c.cuerpo;
+  if (navigator.share) { try { await navigator.share({ title: c.asunto, text }); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(text); showToast('Texto copiado'); } catch (e) { showToast('No se pudo copiar'); }
+}
+
+async function cobrar(d, fecha, cuenta){
+  const v = vista[d.client_id] || {}, ids = d.deudas.filter(f => !(v.no && v.no[f.id])).map(f => f.id);
+  if (!fecha || !cuenta) { showToast('Falta la fecha o la cuenta'); return; }
+  if (!ids.length) { showToast('Marca al menos una factura'); return; }
+  if (busy) return; busy = true; showToast('Registrando el cobro…');
+  const { data: res, error } = await sb.rpc('collect_pending', { p_ids: ids, p_date: fecha, p_account_id: cuenta });
+  if (error) { busy = false; showToast('No se pudo registrar: ' + error.message); return; }
+  try { localStorage.setItem('mf_collect_account', cuenta); } catch (e) {}
+  // Holded: registrar el pago de cada factura (igual que en Tesorería). No bloquea lo ya guardado.
+  const fallos = [];
+  for (const c of ((res && res.cobrados) || [])) {
+    if (!c.deposit_id) continue;
+    try { const r = await sb.rpc('holded_pay_invoice', { p_deposit_id: c.deposit_id, p_date: fecha }); if (r.error) fallos.push(1); } catch (e) { fallos.push(1); }
+  }
+  busy = false; delete vista[d.client_id];
+  showToast(((res && res.n) === 1 ? 'Cobro registrado' : (res ? res.n : 0) + ' cobros registrados') + ' · ' + money(res ? parseFloat(res.total) : 0) + (fallos.length ? ' · Atención: Holded no se actualizó, márcalo allí a mano' : ''));
+  await load(true);
+}
+
+async function activar(){
+  const nuevo = !panel.activo;
+  if (nuevo) {
+    if (!panel.conectado) { showToast('Primero conecta tu Gmail'); return; }
+    const ya = panel.deudores.filter(d => !d.pausado && d.toca && !d.aprobar && d.email);
+    if (!confirm('¿Encender los avisos automáticos?\n\n' + (ya.length ? 'En la próxima revisión en horario (lunes a viernes, de 9 a 14 h) saldrá el primer recordatorio a ' + plural(ya.length, 'tienda', 'tiendas') + ':\n' + ya.slice(0, 12).map(d => '· ' + d.nombre).join('\n') + (ya.length > 12 ? '\n…' : '') + '\n\nSi no quieres avisar a alguna, ponla antes en pausa.' : 'Ahora mismo no toca enviar ningún aviso.'))) return;
+  }
+  const { error } = await sb.rpc('cobros_ajustes', { p_activo: nuevo, p_firma: null });
+  if (error) { showToast('No se pudo cambiar: ' + error.message); return; }
+  showToast(nuevo ? 'Avisos automáticos encendidos' : 'Avisos automáticos apagados'); await load(true);
+}
+
+async function conectar(){
+  if (panel.tiene_clave && !confirm('Se creará una clave nueva y la anterior dejará de funcionar: tendrás que pegar el programa otra vez en Google. ¿Seguir?')) return;
+  const { data, error } = await sb.rpc('cobros_nueva_clave');
+  if (error || !data) { showToast('No se pudo crear la clave' + (error ? ': ' + error.message : '')); return; }
+  claveNueva = data; await load(true);
+  $('cfgH').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+async function copiarPrograma(){
+  try {
+    const r = await fetch('./cobros-gmail.txt', { cache:'no-store' }); if (!r.ok) throw new Error('no disponible');
+    const here = location.href.split('#')[0].split('?')[0];
+    const code = (await r.text()).replace('__CLAVE__', claveNueva).replace(/var APP = '[^']*';/, "var APP = '" + here + "';");
+    await navigator.clipboard.writeText(code); showToast('Programa copiado. Pégalo en script.google.com');
+  } catch (e) { showToast('No se pudo copiar: ' + e.message); }
+}
+
+// ================= CARGA =================
+async function load(silent){
+  const { data, error } = await sb.rpc('cobros_panel');
+  if (error) {
+    if (!silent) { $('loadingScreen').style.display = 'flex'; $('loadingScreen').textContent = /propio espacio/.test(error.message) ? 'Cobros solo está disponible en tu propio espacio.' : 'No se pudo cargar: ' + error.message; }
+    return false;
+  }
+  panel = data;
+  const enPanel = new Set(); panel.deudores.forEach(d => d.deudas.forEach(f => enPanel.add(f.id)));
+  const desde = addDays(panel.hoy, -90);
+  const [a, p, c] = await Promise.all([
+    sb.from('accounts').select('id,label,last4,kind,sort_order').order('sort_order', { ascending:true }),
+    sb.from('pending_collections').select('id,amount,invoice_date,expected_date,client_name').eq('status', 'pendiente').neq('payment_method', 'remesa').order('invoice_date').limit(500),
+    sb.from('pending_collections').select('amount,invoice_date,expected_date,collected_date').eq('status', 'cobrado').eq('payment_method', 'transferencia').gte('collected_date', desde).limit(2000)
+  ]);
+  if (!a.error) accounts = a.data || [];
+  if (!p.error) soon = (p.data || []).filter(x => !enPanel.has(x.id));
+  if (!c.error) {
+    const rows = c.data || [], d30 = addDays(panel.hoy, -30);
+    const dias = rows.filter(r => r.collected_date).map(r => Math.max(0, daysBetween(r.expected_date || r.invoice_date, r.collected_date)));
+    stats = { cobrado30: rows.filter(r => r.collected_date >= d30).reduce((s, r) => s + parseFloat(r.amount), 0),
+              plazo: dias.length ? Math.round(dias.reduce((s, x) => s + x, 0) / dias.length) : null };
+  }
+  render(); return true;
+}
+
+(async function init(){
+  const { data:{ session }, error } = await sb.auth.getSession();
+  if (error || !session){ window.location.href = './tesoreria.html'; return; }
+  $('sys').addEventListener('click', () => $('cfgH').scrollIntoView({ behavior:'smooth', block:'start' }));
+  const ok = await load();
+  if (!ok) return;
+  $('loadingScreen').style.display = 'none';
+  $('app').style.display = 'block';
+  pintaIconos(document);
+  setInterval(() => { if (!busy && !abierto && document.visibilityState === 'visible') load(true); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!busy && document.visibilityState === 'visible') load(true); });
+})();
+</script>
+</body>
+</html>
