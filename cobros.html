@@ -356,7 +356,7 @@ function detail(d){
     const r = el('label', 'inv');
     if (v.cobrar) { const c = el('input'); c.type = 'checkbox'; c.checked = !v.no || !v.no[f.id]; c.addEventListener('change', () => { v.no = v.no || {}; v.no[f.id] = !c.checked; }); r.appendChild(c); }
     const g = el('span', 'grow');
-    g.appendChild(el('span', 't', (f.factura ? 'Factura ' + f.factura : 'Factura del ' + fdate(f.fecha)) + (f.tienda ? ' · ' + f.tienda : '')));
+    g.appendChild(el('span', 't', (f.factura ? 'Factura n.º ' + f.factura + ' · ' + fdate(f.fecha) : 'Factura del ' + fdate(f.fecha)) + (f.tienda ? ' · ' + f.tienda : '')));
     g.appendChild(el('span', 's', (f.deposito ? 'Depósito n.º ' + f.deposito + ' · ' : '') + 'venció el ' + fdate(f.vence) + ' · ' + f.dias + ' días'));
     r.appendChild(g); r.appendChild(el('span', 'eur num', money(parseFloat(f.importe)))); sf.appendChild(r);
   });
@@ -562,6 +562,11 @@ async function load(silent){
     return false;
   }
   panel = data;
+  // Facturas de Holded sin número guardado: se pide a Holded una vez y se vuelve a leer
+  if (!load._nums && panel.deudores.some(d => d.deudas.some(f => !f.factura))) {
+    load._nums = true;
+    try { const r = await sb.rpc('cobros_holded_numeros'); if (!r.error && r.data > 0) { const again = await sb.rpc('cobros_panel'); if (!again.error) panel = again.data; } } catch (e) {}
+  }
   const enPanel = new Set(); panel.deudores.forEach(d => d.deudas.forEach(f => enPanel.add(f.id)));
   const desde = addDays(panel.hoy, -90);
   const [a, p, c] = await Promise.all([
