@@ -156,6 +156,14 @@ pre.mail { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; font-size
   <h2 class="ui-h2" id="soonH" style="display:none">Todavía sin vencer</h2>
   <section class="ui-card pad" id="soon" style="display:none"></section>
 
+  <h2 class="ui-h2">Todo lo que te deben</h2>
+  <section class="ui-card pad" id="todo"></section>
+  <a class="ui-card sys" href="./pagos.html" style="text-decoration:none">
+    <span class="ui-ic red" data-ui-icon="reloj"></span>
+    <span class="grow"><span class="ui-b">¿Te llega para los pagos?</span><span class="ui-d">Saldos de tus cuentas, recibos y financiaciones</span></span>
+    <span class="ui-chev" data-ui-icon="chev"></span>
+  </a>
+
   <h2 class="ui-h2" id="cfgH">Ajustes y conexión</h2>
   <section class="ui-card cfg" id="cfg"></section>
   <div class="note">Las remesas no se reclaman aquí: las cobras tú por el banco desde Tesorería.</div>
@@ -183,6 +191,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 // ================= ESTADO =================
 let panel = null;          // cobros_panel()
 let accounts = [];         // cuentas para registrar el cobro
+let todos = [];             // todo lo pendiente de cobrar, cualquier forma de pago
 let soon = [];             // pendientes por transferencia que aún no llevan 7 días vencidos
 let stats = null;          // cobrado en los últimos 90 días (transferencia)
 let filtro = 'todas';
@@ -222,7 +231,7 @@ function estado(d){
 // ================= PINTAR =================
 function render(){
   if (!panel) return;
-  renderSys(); renderHero(); renderTiles(); renderChips(); renderList(); renderSoon(); renderCfg();
+  renderSys(); renderHero(); renderTiles(); renderChips(); renderList(); renderSoon(); renderTodo(); renderCfg();
 }
 
 function renderSys(){
@@ -442,6 +451,16 @@ function renderSoon(){
   });
 }
 
+function renderTodo(){
+  const box = $('todo'); box.textContent = '';
+  const G = [['transferencia', 'Transferencias'], ['remesa', 'Remesas'], ['bizum', 'Bizum']], resto = todos.filter(p => !G.some(g => g[0] === p.payment_method));
+  const suma = l => l.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+  const fila = (t, l, fuerte) => { const r = el('div', 'row'), g = el('span', 'grow'); g.appendChild(el('span', 't', t)); if (!fuerte) g.appendChild(el('span', 's', plural(l.length, 'factura', 'facturas'))); r.appendChild(g); const e = el('span', 'eur num', money(suma(l))); if (fuerte) e.style.fontSize = '17px'; r.appendChild(e); box.appendChild(r); };
+  G.forEach(g => fila(g[1], todos.filter(p => p.payment_method === g[0])));
+  if (resto.length) fila('Otras formas de pago', resto);
+  fila('Total pendiente de cobrar', todos, true);
+}
+
 function renderCfg(){
   const box = $('cfg'); box.textContent = '';
   // Interruptor
@@ -577,11 +596,11 @@ async function load(silent){
   const desde = addDays(panel.hoy, -90);
   const [a, p, c] = await Promise.all([
     sb.from('accounts').select('id,label,last4,kind,sort_order').order('sort_order', { ascending:true }),
-    sb.from('pending_collections').select('id,amount,invoice_date,expected_date,client_name').eq('status', 'pendiente').neq('payment_method', 'remesa').order('invoice_date').limit(500),
+    sb.from('pending_collections').select('id,amount,invoice_date,expected_date,client_name,payment_method').eq('status', 'pendiente').order('invoice_date').limit(2000),
     sb.from('pending_collections').select('amount,invoice_date,expected_date,collected_date').eq('status', 'cobrado').eq('payment_method', 'transferencia').gte('collected_date', desde).limit(2000)
   ]);
   if (!a.error) accounts = a.data || [];
-  if (!p.error) soon = (p.data || []).filter(x => !enPanel.has(x.id));
+  if (!p.error) { todos = p.data || []; soon = todos.filter(x => x.payment_method !== 'remesa' && !enPanel.has(x.id)); }
   if (!c.error) {
     const rows = c.data || [], d30 = addDays(panel.hoy, -30);
     const dias = rows.filter(r => r.collected_date).map(r => Math.max(0, daysBetween(r.expected_date || r.invoice_date, r.collected_date)));
