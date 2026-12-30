@@ -20,3 +20,12 @@ create policy colab_insert on public.client_locations for insert to colaborador
 create policy colab_update on public.client_locations for update to colaborador
   using (user_id = (select public.current_space()))
   with check (user_id = (select public.current_space()));
+
+-- Migración colaborador_ruta_y_factura_propia (aplicada el 2026-12-30):
+-- dentro del espacio del dueño, el colaborador no podía abrir su ruta ni emitir factura propia.
+grant execute on function public.ruta_panel(date) to colaborador;
+grant execute on function public.ruta_marcar(uuid, boolean) to colaborador;
+grant execute on function public.emit_invoice(uuid) to colaborador;
+grant execute on function public.invoice_pdf_guardar(uuid, text) to colaborador;
+grant select on public.invoices to colaborador;
+alter policy space_select on public.invoices to authenticated, colaborador;

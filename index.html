@@ -95,7 +95,7 @@ main#home { max-width: 760px; margin: 0 auto; }
 <main id="home" class="ui-page">
   <div class="home-hello"><h1 class="ui-h1" id="helloName">Hola</h1><span class="ui-d" id="helloDate"></span></div>
 
-  <a class="ui-card home-profit only-full" href="./dashboard.html" aria-label="Beneficio del mes: ver análisis">
+  <a class="ui-card home-profit" id="heroCard" href="./dashboard.html" aria-label="Beneficio del mes: ver análisis">
     <svg viewBox="0 0 390 96" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id="wv" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="var(--wave-b)"></stop><stop offset="1" stop-color="var(--wave-a)"></stop></linearGradient>
       <linearGradient id="wf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="var(--card)" stop-opacity=".55"></stop></linearGradient></defs>
@@ -104,6 +104,7 @@ main#home { max-width: 760px; margin: 0 auto; }
     </svg>
     <div class="top"><span class="ui-d" id="heroLabel">Beneficio del mes</span><span class="ui-tag up" id="heroNote"></span></div>
     <div class="big" id="heroBig">—</div>
+    <div class="ui-d only-dep" id="heroSub" style="position:relative;margin-top:2px"></div>
   </a>
 
   <div class="home-tiles only-dep">
@@ -327,6 +328,25 @@ async function loadMetrics() {
   const soloDep = !!(window.MFUI && MFUI.depOnly());   // colaborador de depósitos: sin finanzas
   if (!soloDep) loadColab(mes);
   loadRuta();
+
+  // Colaborador: su comisión del mes (sus ventas × su porcentaje). Nada del dueño del espacio.
+  if (soloDep) {
+    const hc = $('heroCard'); hc.href = './depositos.html'; hc.setAttribute('aria-label', 'Tu comisión del mes');
+    $('heroLabel').textContent = 'Tu comisión de ' + MESES[mes.getMonth()];
+    try {
+      const { data, error } = await sb.rpc('colab_mi_comision', { p_mes: isoDate(mes) });
+      if (error) throw error;
+      const dueno = (window.MF_SPACE && MF_SPACE.id) || null;
+      const filas = Array.isArray(data) ? data : [];
+      const n = filas.reduce((a, f) => a + (+f.ventas || 0), 0), base = filas.reduce((a, f) => a + (+f.base || 0), 0);
+      const conPct = filas.filter(f => f.pct != null), pago = conPct.reduce((a, f) => a + (+f.pago || 0), 0);
+      const pct = conPct.length ? +conPct[0].pct : null;
+      $('heroBig').textContent = pct != null ? fmtMoney2(pago) : fmtMoney2(base);
+      $('heroNote').className = 'ui-tag ' + (pct != null ? 'up' : 'neutral');
+      $('heroNote').textContent = pct != null ? String(pct).replace('.', ',') + ' %' + (conPct[0].pct_del_mes ? '' : ' (mes anterior)') : 'Porcentaje sin fijar';
+      $('heroSub').textContent = plural(n, 'factura', 'facturas') + ' · ' + fmtMoney2(base) + ' vendidos sin IVA' + (pct != null ? '' : ' · falta fijar tu porcentaje');
+    } catch (e) { console.error(e); $('heroBig').textContent = '—'; $('heroNote').className = 'ui-tag neutral'; $('heroNote').textContent = 'No se ha podido calcular'; }
+  }
 
   // Beneficio del mes y stock en la calle: los mismos datos que el Análisis (dashboard_resumen)
   if (!soloDep) try {
