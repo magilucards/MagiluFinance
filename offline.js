@@ -579,7 +579,7 @@
   }
 
   // Descarga completa de las tablas que usa Depósitos (paginada)
-  var refreshing = false;
+  var refreshing = false; window.mfMirrorBusy = false;
   function fetchTable(t) {
     var rows = [], size = 500;
     function page(from) {
@@ -597,7 +597,7 @@
     if (refreshing || !REAL || isOffline()) return Promise.resolve();
     if (!force && Date.now() - M.at < REFRESH_EVERY_MS) return Promise.resolve();
     if (outboxN > 0) return Promise.resolve();            // primero hay que subir lo pendiente
-    refreshing = true;
+    refreshing = true; window.mfMirrorBusy = true;      // fast.js no guarda esta descarga
     return REAL.auth.getSession().then(function (s) {
       if (!s || !s.data || !s.data.session) throw new Error('sin sesión');
       var names = Object.keys(MIRROR), got = {};
@@ -613,8 +613,8 @@
         return Promise.all(names.map(function (n) { return idbPut('mirror', { name: n, rows: got[n] }); }))
           .then(function () { return idbPut('mirror', { name: '__meta', at: M.at }); });
       });
-    }).then(function () { refreshing = false; emitStatus(); }, function (e) {
-      refreshing = false;
+    }).then(function () { refreshing = false; window.mfMirrorBusy = false; emitStatus(); }, function (e) {
+      refreshing = false; window.mfMirrorBusy = false;
       if (e && NET_RE.test(String(e.message || ''))) markOffline();
       console.warn('[offline] copia no actualizada', e && e.message || e);
     });

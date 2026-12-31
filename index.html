@@ -181,6 +181,7 @@ main#home { max-width: 760px; margin: 0 auto; }
 <!-- Modo sin cobertura: copia local, cola de cambios y sincronización -->
 <!-- Espacios (TOMÁS / JP): selector, franja y cabecera x-mf-space -->
 <script src="./space.js"></script>
+<script src="./fast.js"></script>
 <script src="./pagos-calc.js"></script>
 <script src="./ruta-anillos.js"></script>
 <script src="./offline.js"></script>
@@ -457,6 +458,7 @@ async function init() {
   $('helloDate').textContent = new Date().toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
   setTimeout(() => { const n = (document.getElementById('uiName') || {}).textContent || ''; if (n && n !== 'Cuenta') $('helloName').textContent = 'Hola, ' + n; }, 1700);
 
+  mfFast.start(() => loadMetrics());   // pinta con lo guardado y refresca por detrás
   loadMetrics();
 }
 

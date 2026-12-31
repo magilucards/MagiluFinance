@@ -692,6 +692,7 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
 <!-- Modo sin cobertura: copia local, cola de cambios y sincronización -->
 <!-- Espacios (TOMÁS / JP): selector, franja y cabecera x-mf-space -->
 <script src="./space.js"></script>
+<script src="./fast.js"></script>
 <script src="./offline.js"></script>
 <script src="./vendor/jspdf-2.5.1.umd.min.js"></script>
 <script src="./vendor/jspdf-autotable-3.8.2.min.js"></script>
@@ -3659,6 +3660,12 @@ window.addEventListener('mf:synced', ()=>{
   const ok=await checkAuth();
   if (!ok) return;
   bindEvents();
+  // Arranque rápido: pinta con lo guardado; lo nuevo se repinta cuando no hay nada abierto
+  mfFast.start(async () => {
+    const libre = () => !editing && !document.querySelector('#detailView.active, #signOverlay.active, #liqModal.active, #askModal.active');
+    for (let i = 0; i < 120 && !libre(); i++) await new Promise(r => setTimeout(r, 500));
+    if (libre()) await loadAll();
+  });
   await Promise.all([loadAll(), loadEmisorNif()]);
   $('loadingScreen').style.display='none';
   $('app').style.display='block';
