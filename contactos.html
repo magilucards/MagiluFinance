@@ -848,6 +848,11 @@ html.ui-dep-only [data-value="supplier"], html.ui-dep-only [data-value="both"], 
         <label><input type="checkbox" name="is_active" id="cbIsActive"> Activo</label>
         <label title="Si está activo, la app pide la firma y no deja emitir la factura sin el recuento firmado"><input type="checkbox" name="requires_signature" id="cbRequiresSig"> Exige firma del cliente</label>
       </div>
+      <label style="display:block;margin-top:12px;" title="Si pasa más tiempo con un depósito abierto sin recuento, sale en los avisos de Inicio">Visitar la tienda cada
+        <select name="visita_dias" id="selVisita" style="margin-top:4px;">
+          <option value="">90 días (lo habitual)</option><option value="30">30 días</option><option value="45">45 días</option><option value="60">60 días</option><option value="120">120 días</option>
+        </select>
+      </label>
 
       <!-- Tiendas del cliente -->
       <div class="sub-section" id="locSection">
@@ -1369,6 +1374,7 @@ function openModal(id) {
   $('cbIsSupplier').checked = !!c.is_supplier;
   $('cbIsActive').checked = !!c.is_active;
   $('cbRequiresSig').checked = !!c.requires_signature;
+  $('selVisita').value = c.visita_dias && [30, 45, 60, 120].includes(+c.visita_dias) ? String(c.visita_dias) : '';
   if ($('selCaptado').options.length) $('selCaptado').value = deQuien(c);
   $('btnDelete').style.display = 'inline-flex';
 
@@ -1565,7 +1571,8 @@ async function saveContact(e) {
     is_client: SOLO_DEP ? true : $('cbIsClient').checked,
     is_supplier: SOLO_DEP ? false : $('cbIsSupplier').checked,
     is_active: $('cbIsActive').checked,
-    requires_signature: $('cbRequiresSig').checked
+    requires_signature: $('cbRequiresSig').checked,
+    visita_dias: $('selVisita').value ? parseInt($('selVisita').value, 10) : null
   };
   if (!SOLO_DEP && $('rowCaptado').style.display !== 'none' && $('selCaptado').value) payload.captado_por = $('selCaptado').value;
 
