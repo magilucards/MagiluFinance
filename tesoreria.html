@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#eef3fb">
 <meta name="color-scheme" content="light dark">
 <script>
@@ -68,7 +68,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
   .app { display: none; }
   .app.visible { display: block; }
   .container { max-width: 1180px; margin: 0 auto; padding: 40px 28px 120px; }
-  header { border-bottom: 1px solid var(--border); padding-bottom: 28px; margin-bottom: 36px; display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; }
+  header:not(.ui-top) { border-bottom: 1px solid var(--border); padding-bottom: 28px; margin-bottom: 36px; display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; }
   .header-logo { width: 48px; height: 48px; border-radius: 10px; }
   .header-title h1 { font-family:var(--font); font-weight: 500; font-size: 30px; letter-spacing: -0.025em; line-height: 1.0; margin-bottom: 4px; }
   .header-title h1 em { font-style: italic; color: var(--primary); font-weight: 400; }
@@ -174,7 +174,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
   .section { margin-bottom: 48px; }
   @media (max-width: 900px) {
     .container { padding: 24px 16px 100px; }
-    header { grid-template-columns: auto 1fr; }
+    header:not(.ui-top) { grid-template-columns: auto 1fr; }
     .header-meta { grid-column: 1 / -1; text-align: left; }
     .header-title h1 { font-size: 24px; }
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -325,7 +325,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
     .container { padding: 8px 12px 70px; }
     .topnav { margin-bottom: 8px; }
     /* La cabecera (logo, email, cerrar sesión) ya está en Inicio: en el móvil se ahorra */
-    header { display: none; }
+    header:not(.ui-top) { display: none; }
     .section-subtitle { display: none; }
     .tabs { margin-bottom: 12px; }
     .tab { padding: 9px 11px; font-size: 13px; white-space: nowrap; }
@@ -369,11 +369,11 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 /* ===================== Nuevo aspecto (colores y componentes de ui.css) ===================== */
 .container { max-width:760px !important; margin:0 auto !important; padding:8px 16px 0 !important; }
 .topnav { display:none !important; }
-header { display:block !important; border:0 !important; padding:2px 4px 0 !important; margin:0 0 14px !important; background:none !important; }
-header .header-logo, header .header-meta .user-info, header .logout-btn { display:none !important; }
-header .header-title h1 { font-size:34px !important; font-weight:700 !important; letter-spacing:-.025em !important; line-height:1.06 !important; color:var(--ink) !important; margin:0 !important; }
-header .header-title .subtitle { font-size:14px !important; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; margin-top:4px !important; }
-header .header-meta { display:block !important; text-align:left !important; font-size:13px !important; color:var(--dim) !important; margin-top:2px !important; }
+header:not(.ui-top) { display:block !important; border:0 !important; padding:2px 4px 0 !important; margin:0 0 14px !important; background:none !important; }
+header:not(.ui-top) .header-logo, header .header-meta .user-info, header .logout-btn { display:none !important; }
+header:not(.ui-top) .header-title h1 { font-size:34px !important; font-weight:700 !important; letter-spacing:-.025em !important; line-height:1.06 !important; color:var(--ink) !important; margin:0 !important; }
+header:not(.ui-top) .header-title .subtitle { font-size:14px !important; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; margin-top:4px !important; }
+header:not(.ui-top) .header-meta { display:block !important; text-align:left !important; font-size:13px !important; color:var(--dim) !important; margin-top:2px !important; }
 h2.main-title, .section-title { font-size:20px !important; font-weight:700 !important; letter-spacing:-.015em !important; color:var(--ink) !important; font-style:normal !important; margin:0 0 4px !important; padding:0 4px !important; border:0 !important; }
 .section-subtitle { font-size:14px !important; color:var(--dim) !important; padding:0 4px !important; margin:0 0 12px !important; }
 .section { margin-top:22px !important; padding:0 !important; border:0 !important; background:none !important; }

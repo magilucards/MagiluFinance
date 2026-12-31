@@ -40,7 +40,8 @@ body.ui-detail-open .app-header { display:none; }
 .list-view { display:flex; flex-direction:column; gap:14px; }
 .list-view.hidden { display:none; }
 .op-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.op-links a { padding:12px 14px; text-decoration:none; display:flex; align-items:center; gap:12px; min-width:0; }
+.op-links a { padding:12px; text-decoration:none; display:flex; align-items:center; gap:10px; min-width:0; }
+@media (max-width:424px){ .op-links .ui-ic { display:none; } }   /* pantallas estrechas: sin icono, para que «Colaboradores» quepa entero */
 .op-links a > span:last-child { min-width:0; }
 .op-links .ui-b, .op-links .ui-d { display:block; }
 .op-links .ui-d { font-size:13px; }
