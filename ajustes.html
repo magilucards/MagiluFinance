@@ -65,7 +65,8 @@ h1 { font-size:22px; font-weight:500; flex:1; }
 
   <div class="grp-t">Esta app</div>
   <section class="ui-card grp">
-    <button type="button" class="ui-li" id="rowBadge"><span class="ui-ic red" data-ui-icon="reloj"></span><span class="grow"><span class="ui-b">Número de avisos en el icono</span><span class="ui-d" id="badgeSub">—</span></span></button>
+    <button type="button" class="ui-li" id="rowBadge"><span class="ui-ic red" data-ui-icon="reloj"></span><span class="grow"><span class="ui-b">Avisos en el móvil</span><span class="ui-d" id="badgeSub">—</span></span></button>
+    <button type="button" class="ui-li" id="rowPushTest" style="display:none"><span class="ui-ic" data-ui-icon="correo"></span><span class="grow"><span class="ui-b">Enviar una notificación de prueba</span><span class="ui-d">Llega en unos segundos a este móvil</span></span></button>
     <button type="button" class="ui-li" id="rowLook"><span class="ui-ic" data-ui-icon="luna"></span><span class="grow"><span class="ui-b">Apariencia y privacidad</span><span class="ui-d">Tema claro u oscuro, ocultar importes y cerrar sesión</span></span></button>
   </section>
 </main>
@@ -140,18 +141,57 @@ function badgeEstado(){
   let off = false; try { off = localStorage.getItem('mf_badge') === 'off'; } catch (e) {}
   return off ? 'off' : perm === 'granted' ? 'on' : 'pedir';
 }
+// Notificaciones push: este móvil se apunta en el servidor, que una vez al día avisa de lo nuevo aunque la app esté cerrada
+function b64u(s){ const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); }
+const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window;
+async function suscribirPush(){
+  if (!pushOk()) return false;
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    const { data, error } = await sb.functions.invoke('avisos-push', { body: { op: 'clave' } });
+    if (error || !data || !data.publicKey) throw new Error('el servidor no responde');
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(data.publicKey) });
+  }
+  const j = sub.toJSON();
+  const { error } = await sb.rpc('push_suscribir', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+  if (error) throw error;
+  return true;
+}
+async function quitarPush(){
+  if (!pushOk()) return;
+  try {
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub) { await sb.from('push_subs').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
+  } catch (e) { console.warn('quitar push', e); }
+}
+async function probarPush(){
+  try {
+    await suscribirPush();
+    const { data, error } = await sb.functions.invoke('avisos-push', { body: { op: 'probar' } });
+    if (error) throw error;
+    if (data && data.ok) MFUI.toast('Enviada. Sal de la app y espera unos segundos.');
+    else MFUI.toast('No se ha podido enviar a este móvil' + (data && data.errores && data.errores.length ? ' (' + data.errores[0] + ')' : ''), true);
+  } catch (e) { MFUI.toast('No se ha podido enviar: ' + (e.message || e), true); }
+}
+
 function pintarBadge(){
-  const T = { on: 'Activado · se actualiza al abrir Inicio', off: 'Desactivado · toca para activarlo', pedir: 'Toca para activarlo (te pedirá permiso de notificaciones)',
+  const T = { on: 'Activado · notificación diaria con lo nuevo y número en el icono', off: 'Desactivado · toca para activarlo', pedir: 'Toca para activarlo (te pedirá permiso de notificaciones)',
     denegado: 'Bloqueado: permite las notificaciones de esta app en los Ajustes del iPhone', instalar: 'Añade antes la app a la pantalla de inicio (Compartir → Añadir a pantalla de inicio)', no: 'Este móvil no lo admite' };
-  const e = badgeEstado(); $('badgeSub').textContent = T[e]; $('badgeSub').classList.toggle('warn', e === 'denegado' || e === 'instalar');
+  const e = badgeEstado(); $('badgeSub').textContent = T[e];
+  $('rowPushTest').style.display = e === 'on' && pushOk() ? '' : 'none'; $('badgeSub').classList.toggle('warn', e === 'denegado' || e === 'instalar');
 }
 async function tocarBadge(){
   const e = badgeEstado();
-  if (e === 'on') { try { localStorage.setItem('mf_badge', 'off'); } catch (x) {} try { await navigator.clearAppBadge(); } catch (x) {} MFUI.toast('Número en el icono desactivado'); }
+  if (e === 'on') { try { localStorage.setItem('mf_badge', 'off'); } catch (x) {} try { await navigator.clearAppBadge(); } catch (x) {} await quitarPush(); MFUI.toast('Avisos en el móvil desactivados'); }
   else if (e === 'off' || e === 'pedir') {
     let perm = 'granted';
     if ('Notification' in window && Notification.permission !== 'granted') { try { perm = await Notification.requestPermission(); } catch (x) { perm = 'denied'; } }
-    if (perm === 'granted') { try { localStorage.removeItem('mf_badge'); } catch (x) {} MFUI.toast('Activado: abre Inicio y verás el número en el icono'); }
+    if (perm === 'granted') {
+      try { localStorage.removeItem('mf_badge'); } catch (x) {}
+      try { await suscribirPush(); MFUI.toast('Activado: recibirás los avisos nuevos cada mañana'); }
+      catch (x) { console.warn('push', x); MFUI.toast('Número en el icono activado, pero no se han podido activar las notificaciones: ' + (x.message || x), true); }
+    }
     else MFUI.toast('Sin permiso de notificaciones no se puede mostrar', true);
   } else MFUI.toast($('badgeSub').textContent, true);
   pintarBadge();
@@ -166,6 +206,9 @@ async function tocarBadge(){
   document.querySelectorAll('[data-ui-icon]').forEach(e => { e.innerHTML = MFUI.icon(e.getAttribute('data-ui-icon')); });
   $('rowFiscal').addEventListener('click', editarFiscal);
   $('rowBadge').addEventListener('click', tocarBadge); pintarBadge();
+  $('rowPushTest').addEventListener('click', probarPush);
+  // Ya activado de antes (solo tenía el número en el icono): se apunta a las notificaciones sin preguntar de nuevo
+  if (badgeEstado() === 'on') suscribirPush().catch(e => console.warn('push', e));
   $('rowLook').addEventListener('click', () => { const b = document.getElementById('uiAcct'); if (b) b.click(); });
   mfFast.start(() => document.querySelector('.ui-sheet') ? null : load());
   await load();

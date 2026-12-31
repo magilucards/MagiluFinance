@@ -39,6 +39,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 .home-tile .ui-b { display: block; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 18px; font-weight: 600; }
 .home-rows { display: flex; flex-direction: column; gap: 8px; }
+.aviso-nuevo { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--bad); }
 /* Colaborador de depósitos: Inicio sin nada de finanzas */
 html.ui-dep-only .only-full { display: none !important; }
 html:not(.ui-dep-only) .only-dep { display: none !important; }
@@ -231,6 +232,7 @@ async function checkAuth() {
 
 const fmtMoney2 = n => MFUI.money(n, 2);
 const fmtInt = n => MFUI.int(n);
+let avisosObs = null, avisosT = null;
 const AVISO_VISITA_DIAS = 90;   // una tienda con depósito abierto más de estos días sin recuento sale en Avisos (cada contacto puede tener su plazo)
 function isoDate(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -521,8 +523,28 @@ async function loadMetrics() {
     avisos.sort((a, b) => a.p - b.p);
     $('cardAvisos').style.display = avisos.length ? '' : 'none';
     $('avisosN').textContent = avisos.length;
-    // Número en el icono de la app (globo rojo): los avisos que hay ahora. Solo si el móvil lo permite y lo has activado en Ajustes.
-    try { if (navigator.setAppBadge && localStorage.getItem('mf_badge') !== 'off') { avisos.length ? navigator.setAppBadge(avisos.length).catch(() => {}) : navigator.clearAppBadge().catch(() => {}); } } catch (e) { /* noop */ }
+    // Número en el icono de la app (globo rojo): solo los avisos que aún no has visto. Al ver la tarjeta se dan por leídos
+    // y el globo se quita; los avisos siguen aquí hasta que se resuelvan. Solo si el móvil lo permite y está activado en Ajustes.
+    const clave = a => a.t + '|' + a.d;
+    let vistos = []; try { vistos = JSON.parse(localStorage.getItem('mf_avisos_vistos') || '[]'); } catch (e) {}
+    const nuevos = avisos.filter(a => vistos.indexOf(clave(a)) < 0);
+    const globo = n => { try { if (navigator.setAppBadge && localStorage.getItem('mf_badge') !== 'off') { n ? navigator.setAppBadge(n).catch(() => {}) : navigator.clearAppBadge().catch(() => {}); } } catch (e) { /* noop */ } };
+    globo(nuevos.length);
+    if (avisosObs) { avisosObs.disconnect(); avisosObs = null; } clearTimeout(avisosT);
+    const leidos = () => {
+      try { localStorage.setItem('mf_avisos_vistos', JSON.stringify(avisos.map(clave))); } catch (e) {}
+      globo(0); box.querySelectorAll('.aviso-nuevo').forEach(x => x.remove());
+      if (avisosObs) { avisosObs.disconnect(); avisosObs = null; }
+    };
+    if (!nuevos.length) { try { localStorage.setItem('mf_avisos_vistos', JSON.stringify(avisos.map(clave))); } catch (e) {} }   // olvida los ya resueltos
+    else if (window.IntersectionObserver) {
+      // Leídos = la tarjeta ha estado a la vista un momento con la app en primer plano
+      avisosObs = new IntersectionObserver(es => {
+        clearTimeout(avisosT);
+        if (es.some(e => e.isIntersecting) && document.visibilityState === 'visible') avisosT = setTimeout(leidos, 1500);
+      }, { threshold: 0.5 });
+      avisosObs.observe($('cardAvisos'));
+    }
     avisos.forEach(a => {
       const r = document.createElement('a'); r.className = 'ui-li'; r.href = a.href;
       const ic = document.createElement('span'); ic.className = 'ui-ic ' + a.col; ic.innerHTML = MFUI.icon(a.ic);
@@ -530,6 +552,7 @@ async function loadMetrics() {
       const t = document.createElement('span'); t.className = 'ui-b'; t.textContent = a.t;
       const d = document.createElement('span'); d.className = 'ui-d'; d.textContent = a.d;
       g.appendChild(t); g.appendChild(d); r.appendChild(ic); r.appendChild(g);
+      if (nuevos.indexOf(a) >= 0) { const nv = document.createElement('span'); nv.className = 'aviso-nuevo'; nv.setAttribute('aria-label', 'Nuevo'); r.appendChild(nv); }
       const ch = document.createElement('span'); ch.className = 'ui-chev'; ch.innerHTML = MFUI.icon('chev'); r.appendChild(ch);
       box.appendChild(r);
     });
