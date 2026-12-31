@@ -577,6 +577,16 @@ tbody tr.generic td { font-style: italic; color: var(--text-dim); }
 .search-icon { color:var(--dim) !important; font-size:13px; font-weight:600; }
 .filter-group { display:flex !important; align-items:center; gap:8px !important; overflow-x:auto; scrollbar-width:none; margin:0 -16px !important; padding:2px 16px 6px !important; flex-wrap:nowrap !important; }
 .filter-group::-webkit-scrollbar { display:none; }
+/* Filtros plegados tras el botón «Filtrar» */
+.flt-bar { grid-column:1 / -1; display:flex; align-items:center; gap:10px; min-width:0; }
+#btnFiltrar { display:inline-flex; align-items:center; gap:8px; }
+#btnFiltrar .flt-chev { transition:transform .15s; }
+body:not(.flt-closed) #btnFiltrar .flt-chev { transform:rotate(180deg); }
+.flt-n { background:var(--cta); color:#fff; border-radius:99px; min-width:22px; height:22px; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; }
+.flt-n[hidden], .flt-clear[hidden] { display:none; }
+.flt-sum { flex:1; min-width:0; font-size:14px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.flt-clear { flex:none; background:none; border:0; color:var(--blue); font:600 15px/1 var(--font); min-height:44px; padding:0 4px; cursor:pointer; }
+body.flt-closed .filters-inner > .filter-group, body.flt-closed .toggle-bar { display:none !important; }
 .filter-label { font-size:13px !important; font-weight:600; color:var(--dim) !important; text-transform:none !important; letter-spacing:0 !important; flex:none; min-width:64px; }
 .filter-btn { flex:none; height:44px; padding:0 17px !important; border:0 !important; background-color:var(--card) !important; color:var(--ink) !important; font:600 15px/1 var(--font) !important; white-space:nowrap; box-shadow:var(--card-shadow); }
 select.filter-btn { padding-right:34px !important; font-size:16px !important; }
@@ -631,7 +641,7 @@ html.ui-dep-only [data-value="supplier"], html.ui-dep-only [data-value="both"], 
 </style>
 <link rel="stylesheet" href="./ui.css">
 </head>
-<body>
+<body class="flt-closed">
 <script src="./ui.js"></script>
 
 <div id="loadingScreen" class="loading-screen">
@@ -662,6 +672,11 @@ html.ui-dep-only [data-value="supplier"], html.ui-dep-only [data-value="both"], 
       <span class="search-icon">CP</span>
       <input type="text" id="cpInput" class="mono" placeholder="46021" maxlength="5" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Filtrar por código postal">
     </div>
+    <div class="flt-bar">
+      <button type="button" class="filter-btn" id="btnFiltrar" aria-expanded="false" aria-controls="fltPanel"><svg class="ui-i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filtrar</span><span class="flt-n" id="fltN" hidden></span><svg class="ui-i sm flt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <span class="flt-sum" id="fltSum"></span>
+      <button type="button" class="flt-clear" id="fltClear" hidden>Quitar</button>
+    </div>
     <div class="filter-group">
       <span class="filter-label">Tipo</span>
       <button class="filter-btn active" data-filter="type" data-value="all">Todos</button>
@@ -683,7 +698,7 @@ html.ui-dep-only [data-value="supplier"], html.ui-dep-only [data-value="both"], 
     </div>
     <div class="filter-group">
       <span class="filter-label">IVA</span>
-      <button class="filter-btn" data-filter="vat" data-value="all">Todos</button>
+      <button class="filter-btn active" data-filter="vat" data-value="all">Todos</button>
       <button class="filter-btn" data-filter="vat" data-value="recargo_equivalencia">RE</button>
       <button class="filter-btn" data-filter="vat" data-value="general">General</button>
       <button class="filter-btn" data-filter="vat" data-value="pendiente_revisar">Pendiente</button>
@@ -703,7 +718,7 @@ html.ui-dep-only [data-value="supplier"], html.ui-dep-only [data-value="both"], 
   </div>
 </div>
 
-<div class="toggle-bar">
+<div class="toggle-bar" id="fltPanel">
   <div class="inner">
     <label><input type="checkbox" id="toggleGenerics"> Mostrar contactos genéricos (sin determinar)</label>
     <label><input type="checkbox" id="toggleActiveFirst" checked> Activos primero</label>
@@ -975,6 +990,27 @@ function prepararDeQuien() {
     $('rowCaptado').style.display = gente.length > 1 && !SOLO_DEP ? '' : 'none';
   }
 }
+// Botón «Filtrar»: cuántos filtros estrechan la lista y cuáles
+const FLT_DEF = { type:'all', owner:'all', status:'active', vat:'all', dep:'all' };
+function pintarFiltrar() {
+  const act = [];
+  Object.keys(FLT_DEF).forEach(f => {
+    if (state[f] === FLT_DEF[f]) return;
+    const b = document.querySelector(`.filter-btn[data-filter="${f}"][data-value="${state[f]}"]`);
+    if (b && b.closest('.filter-group').style.display !== 'none') act.push(b.textContent.trim());
+  });
+  if (state.province) act.push(state.province);
+  if (state.showGenerics) act.push('Genéricos');
+  $('fltN').hidden = !act.length; $('fltN').textContent = act.length;
+  $('fltSum').textContent = act.join(' · ');
+  $('fltClear').hidden = !act.length;
+}
+function quitarFiltros() {
+  Object.assign(state, FLT_DEF, { province:'', showGenerics:false });
+  document.querySelectorAll('.filter-btn[data-filter]').forEach(b => b.classList.toggle('active', state[b.dataset.filter] === b.dataset.value));
+  $('provinceFilter').value = ''; $('toggleGenerics').checked = false;
+  applyFilters();
+}
 function isGenericNif(nif) {
   return nif && nif.startsWith('__') && nif.endsWith('__');
 }
@@ -1106,6 +1142,7 @@ function contactHaystack(c) {
 }
 
 function applyFilters() {
+  pintarFiltrar();
   let result = allContacts.slice();
 
   // Genéricos
@@ -1613,6 +1650,9 @@ function bindEvents() {
     clearTimeout(cpTimer);
     cpTimer = setTimeout(() => { state.cp = v; applyFilters(); }, 150);
   });
+
+  $('btnFiltrar').addEventListener('click', () => { const c = document.body.classList.toggle('flt-closed'); $('btnFiltrar').setAttribute('aria-expanded', String(!c)); });
+  $('fltClear').addEventListener('click', quitarFiltros);
 
   // provincia
   $('provinceFilter').addEventListener('change', (e) => {
