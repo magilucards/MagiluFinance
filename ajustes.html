@@ -65,6 +65,7 @@ h1 { font-size:22px; font-weight:500; flex:1; }
 
   <div class="grp-t">Esta app</div>
   <section class="ui-card grp">
+    <button type="button" class="ui-li" id="rowBadge"><span class="ui-ic red" data-ui-icon="reloj"></span><span class="grow"><span class="ui-b">Número de avisos en el icono</span><span class="ui-d" id="badgeSub">—</span></span></button>
     <button type="button" class="ui-li" id="rowLook"><span class="ui-ic" data-ui-icon="luna"></span><span class="grow"><span class="ui-b">Apariencia y privacidad</span><span class="ui-d">Tema claro u oscuro, ocultar importes y cerrar sesión</span></span></button>
   </section>
 </main>
@@ -129,6 +130,33 @@ function editarFiscal(){
   });
 }
 
+// Globo rojo con el número de avisos en el icono de la app. En iPhone hace falta tener la app en la pantalla de inicio
+// (iOS 16.4 o posterior) y aceptar las notificaciones; el número se actualiza cada vez que abres Inicio.
+function badgeEstado(){
+  const instalada = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (!('setAppBadge' in navigator)) return instalada ? 'no' : 'instalar';
+  const perm = 'Notification' in window ? Notification.permission : 'granted';
+  if (perm === 'denied') return 'denegado';
+  let off = false; try { off = localStorage.getItem('mf_badge') === 'off'; } catch (e) {}
+  return off ? 'off' : perm === 'granted' ? 'on' : 'pedir';
+}
+function pintarBadge(){
+  const T = { on: 'Activado · se actualiza al abrir Inicio', off: 'Desactivado · toca para activarlo', pedir: 'Toca para activarlo (te pedirá permiso de notificaciones)',
+    denegado: 'Bloqueado: permite las notificaciones de esta app en los Ajustes del iPhone', instalar: 'Añade antes la app a la pantalla de inicio (Compartir → Añadir a pantalla de inicio)', no: 'Este móvil no lo admite' };
+  const e = badgeEstado(); $('badgeSub').textContent = T[e]; $('badgeSub').classList.toggle('warn', e === 'denegado' || e === 'instalar');
+}
+async function tocarBadge(){
+  const e = badgeEstado();
+  if (e === 'on') { try { localStorage.setItem('mf_badge', 'off'); } catch (x) {} try { await navigator.clearAppBadge(); } catch (x) {} MFUI.toast('Número en el icono desactivado'); }
+  else if (e === 'off' || e === 'pedir') {
+    let perm = 'granted';
+    if ('Notification' in window && Notification.permission !== 'granted') { try { perm = await Notification.requestPermission(); } catch (x) { perm = 'denied'; } }
+    if (perm === 'granted') { try { localStorage.removeItem('mf_badge'); } catch (x) {} MFUI.toast('Activado: abre Inicio y verás el número en el icono'); }
+    else MFUI.toast('Sin permiso de notificaciones no se puede mostrar', true);
+  } else MFUI.toast($('badgeSub').textContent, true);
+  pintarBadge();
+}
+
 (async function init(){
   const { data:{ session }, error } = await sb.auth.getSession();
   if (error || !session){ window.location.href = './tesoreria.html'; return; }
@@ -137,6 +165,7 @@ function editarFiscal(){
   uid = session.user.id;
   document.querySelectorAll('[data-ui-icon]').forEach(e => { e.innerHTML = MFUI.icon(e.getAttribute('data-ui-icon')); });
   $('rowFiscal').addEventListener('click', editarFiscal);
+  $('rowBadge').addEventListener('click', tocarBadge); pintarBadge();
   $('rowLook').addEventListener('click', () => { const b = document.getElementById('uiAcct'); if (b) b.click(); });
   mfFast.start(() => document.querySelector('.ui-sheet') ? null : load());
   await load();
