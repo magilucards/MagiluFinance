@@ -107,6 +107,11 @@ main#home { max-width: 760px; margin: 0 auto; }
     <div class="ui-d only-dep" id="heroSub" style="position:relative;margin-top:2px"></div>
   </a>
 
+  <section class="ui-card only-dep" id="cardLiq" style="display:none;padding:6px 0;" aria-label="Tus liquidaciones">
+    <div class="ui-b" style="padding:10px 16px 4px;">Tus liquidaciones</div>
+    <div id="liqList"></div>
+  </section>
+
   <div class="home-tiles only-dep">
     <a class="ui-card home-tile" href="./depositos.html#nuevo"><span class="ui-ic" data-ui-icon="caja"></span><span><span class="ui-d">Nuevo</span><span class="ui-b">Depósito</span></span></a>
     <a class="ui-card home-tile" href="./contactos.html"><span class="ui-ic violet" data-ui-icon="persona"></span><span><span class="ui-d">Tiendas</span><span class="ui-b">Contactos</span></span></a>
@@ -322,6 +327,40 @@ async function loadColab(mes) {
   } catch (e) { console.error(e); card.style.display = 'none'; }
 }
 
+// Colaborador: sus liquidaciones cerradas (cuenta del mes y si está pagada)
+async function loadLiqs() {
+  try {
+    const { data, error } = await sb.rpc('colab_liquidaciones_ver', { p_colab: null });
+    const ls = (!error && Array.isArray(data)) ? data.filter(l => l.mia) : [];
+    const box = $('liqList'); box.textContent = '';
+    $('cardLiq').style.display = ls.length ? '' : 'none';
+    const mesTxt = iso => { const d = new Date(iso + 'T12:00:00'); return MESES[d.getMonth()].charAt(0).toUpperCase() + MESES[d.getMonth()].slice(1) + ' ' + d.getFullYear(); };
+    const dia = iso => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '';
+    ls.slice(0, 6).forEach(l => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ui-li';
+      const g = document.createElement('span'); g.className = 'grow';
+      const t = document.createElement('span'); t.className = 'ui-b'; t.textContent = mesTxt(l.mes);
+      const s = document.createElement('span'); s.className = 'ui-d'; s.textContent = (l.ventas || []).length + ' tiendas · ' + fmtMoney2(+l.a_pagar);
+      g.appendChild(t); g.appendChild(s); b.appendChild(g);
+      const tag = document.createElement('span'); tag.className = 'ui-tag ' + (l.pagada_el ? 'up' : 'warn'); tag.textContent = l.pagada_el ? 'Pagada' : 'Pendiente'; b.appendChild(tag);
+      b.addEventListener('click', () => {
+        const sh = MFUI.sheet('Liquidación de ' + mesTxt(l.mes), '<div class="add-sheet"><h2></h2><p class="ui-note"></p><div data-rows style="margin:10px 6px 0;max-height:38vh;overflow-y:auto;"></div><div data-tot style="margin:8px 6px 0;"></div><button type="button" class="ui-btn2" data-x style="width:100%;margin-top:14px;">Cerrar</button></div>');
+        sh.querySelector('h2').textContent = mesTxt(l.mes);
+        sh.querySelector('.ui-note').textContent = l.pagada_el ? 'Pagada el ' + dia(l.pagada_el) + (l.pago_nota ? ' · ' + l.pago_nota : '') : 'Pendiente de pago';
+        const fila = (box2, a, c, bold) => { const r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;' + (bold ? 'font-weight:700;' : ''); const x = document.createElement('span'); x.textContent = a; x.style.minWidth = '0'; const y = document.createElement('span'); y.textContent = c; y.style.whiteSpace = 'nowrap'; r.appendChild(x); r.appendChild(y); box2.appendChild(r); };
+        (l.ventas || []).forEach(v => fila(sh.querySelector('[data-rows]'), dia(v.dia).slice(0, 5) + ' · ' + (v.cliente || ''), fmtMoney2(+v.comision)));
+        const tot = sh.querySelector('[data-tot]');
+        fila(tot, 'Comisión (' + String(+l.pct).replace('.', ',') + ' % de ' + fmtMoney2(+l.base) + ')', fmtMoney2(+l.comision));
+        if (+l.iva) fila(tot, '+ IVA ' + String(+l.iva_pct).replace('.', ',') + ' %', fmtMoney2(+l.iva));
+        if (+l.retencion) fila(tot, '− Retención de IRPF ' + String(+l.ret_pct).replace('.', ',') + ' %', fmtMoney2(+l.retencion));
+        fila(tot, l.pagada_el ? 'Cobrado' : 'A cobrar', fmtMoney2(+l.a_pagar), true);
+        sh.querySelector('[data-x]').addEventListener('click', () => MFUI.closeSheet());
+      });
+      box.appendChild(b);
+    });
+  } catch (e) { console.error('liquidaciones', e); }
+}
+
 async function loadMetrics() {
   const hoy = new Date();
   const mes = new Date(hoy.getFullYear(), hoy.getMonth(), 1), ant = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
@@ -348,6 +387,7 @@ async function loadMetrics() {
       if (pct === 0) $('heroNote').className = 'ui-tag neutral';
       $('heroSub').textContent = plural(n, 'factura', 'facturas') + ' · ' + fmtMoney2(base) + ' vendidos sin IVA' + (pct != null ? '' : ' · falta fijar tu porcentaje');
     } catch (e) { console.error(e); $('heroBig').textContent = '—'; $('heroNote').className = 'ui-tag neutral'; $('heroNote').textContent = 'No se ha podido calcular'; }
+    loadLiqs();
   }
 
   // Beneficio del mes y stock en la calle: los mismos datos que el Análisis (dashboard_resumen)
