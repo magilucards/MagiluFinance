@@ -115,14 +115,25 @@
   // ------------------------------------------------------------------ páginas y pestañas
   var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (!/\.html$/.test(page)) page = 'index.html';
+  // Tesorería sirve dos pantallas: la del dinero y, con #cobros o #formas, lo pendiente de cobro (pestaña Cobros)
+  var hash0 = (location.hash || '').replace(/^#/, '');
+  var view = page === 'tesoreria.html' && (hash0 === 'cobros' || hash0 === 'formas') ? page + '#' + hash0 : page;
   var TABS = [
     { id: 'inicio', name: 'Inicio', icon: 'casa', href: './index.html', pages: ['index.html'] },
-    { id: 'operativa', name: 'Depósitos', icon: 'caja', href: './depositos.html', pages: ['depositos.html', 'contactos.html', 'colaboradores.html', 'ruta.html', 'productos.html', 'facturas.html'] },
-    { id: 'finanzas', name: 'Finanzas', icon: 'barras', href: './tesoreria.html', pages: ['tesoreria.html', 'pagos.html', 'recaudacion.html', 'dashboard.html', 'plan_financiero_magilu.html'] },
-    { id: 'cobros', name: 'Cobros', icon: 'correo', href: './cobros.html', pages: ['cobros.html'] }
+    { id: 'operativa', name: 'Tiendas', icon: 'tienda', href: './depositos.html', pages: ['depositos.html', 'contactos.html', 'ruta.html', 'facturas.html'] },
+    { id: 'finanzas', name: 'Dinero', icon: 'barras', href: './tesoreria.html', pages: ['tesoreria.html', 'pagos.html', 'recaudacion.html', 'dashboard.html', 'plan_financiero_magilu.html'] },
+    { id: 'cobros', name: 'Cobros', icon: 'correo', href: './cobros.html', pages: ['cobros.html', 'tesoreria.html#cobros', 'tesoreria.html#formas'] }
   ];
+  // Ajustes no está en la barra: se abre al tocar tu nombre. Colaboradores y Catálogo cuelgan de ahí.
+  var AJUSTES = { id: 'ajustes', name: 'Ajustes', icon: 'ajustes', href: './ajustes.html', pages: ['ajustes.html', 'colaboradores.html', 'productos.html'] };
+  // Secciones de cada pestaña: una fila bajo la barra superior, igual en todas sus pantallas
+  var SUBS = {
+    operativa: [['Depósitos', './depositos.html', 'depositos.html'], ['Contactos', './contactos.html', 'contactos.html'], ['Ruta', './ruta.html', 'ruta.html'], ['Facturas', './facturas.html', 'facturas.html']],
+    finanzas: [['Tesorería', './tesoreria.html', 'tesoreria.html'], ['Pagos', './pagos.html', 'pagos.html'], ['Recaudación', './recaudacion.html', 'recaudacion.html'], ['Análisis', './dashboard.html', 'dashboard.html'], ['Plan', './plan_financiero_magilu.html', 'plan_financiero_magilu.html']],
+    cobros: [['Reclamar', './cobros.html', 'cobros.html'], ['Pendientes', './tesoreria.html#cobros', 'tesoreria.html#cobros'], ['Por forma de pago', './tesoreria.html#formas', 'tesoreria.html#formas']]
+  };
   var TITLES = { 'index.html': 'Inicio', 'depositos.html': 'Depósitos', 'contactos.html': 'Contactos', 'colaboradores.html': 'Colaboradores', 'ruta.html': 'Ruta',
-    'tesoreria.html': 'Tesorería', 'cobros.html': 'Cobros', 'pagos.html': 'Pagos', 'recaudacion.html': 'Recaudación', 'dashboard.html': 'Análisis', 'plan_financiero_magilu.html': 'Plan', 'productos.html': 'Catálogo' };
+    'tesoreria.html': 'Tesorería', 'cobros.html': 'Cobros', 'pagos.html': 'Pagos', 'recaudacion.html': 'Recaudación', 'dashboard.html': 'Análisis', 'plan_financiero_magilu.html': 'Plan', 'productos.html': 'Catálogo', 'facturas.html': 'Facturas', 'ajustes.html': 'Ajustes' };
   // Colaborador de depósitos: solo lo que necesita para visitar tiendas (la Ruta se abre desde Inicio, Depósitos y «+»)
   var DEP_TABS = [
     { id: 'inicio', name: 'Inicio', icon: 'casa', href: './index.html', pages: ['index.html'] },
@@ -130,8 +141,10 @@
     { id: 'contactos', name: 'Contactos', icon: 'persona', href: './contactos.html', pages: ['contactos.html'] },
     { id: 'finanzas', name: 'Finanzas', icon: 'barras', href: './tesoreria.html', pages: ['tesoreria.html', 'pagos.html', 'recaudacion.html', 'dashboard.html', 'plan_financiero_magilu.html', 'cobros.html'] }
   ];
-  var tab = TABS.filter(function (t) { return t.pages.indexOf(page) >= 0; })[0] || TABS[0];
-  var isRoot = tab.pages[0] === page;
+  var tab = TABS.concat([AJUSTES]).filter(function (t) { return t.pages.indexOf(view) >= 0; })[0] || TABS[0];
+  var isRoot = tab.pages[0] === page || view !== page;
+  if (view !== page) html.classList.add('ui-view-cobros');
+  html.classList.add('ui-split');   // Tesorería sin sus pestañas de cobros (se quita para el colaborador, que no tiene pestaña Cobros)
   // ¿Solo Depósitos en este espacio? (space.js; se sabe al terminar de cargar la página)
   // Colaborador: trabaja en el espacio del dueño y lleva sus finanzas en el suyo, sin cambiar de espacio a mano
   function colab() { return !!(window.MF_SPACE && window.MF_SPACE.colab); }
@@ -167,7 +180,7 @@
   nav.appendChild(tabsBox); nav.appendChild(fab);
   function renderTabs() {
     var dep = depOnly() || colab(), list = dep ? DEP_TABS : TABS;
-    if (dep) tab = DEP_TABS.filter(function (t) { return t.pages.indexOf(page) >= 0; })[0] || DEP_TABS[1];
+    if (dep) { tab = DEP_TABS.filter(function (t) { return t.pages.indexOf(page) >= 0; })[0] || DEP_TABS[1]; html.classList.remove('ui-split', 'ui-view-cobros'); }
     var at = list.indexOf(tab);
     tabsBox.innerHTML = '<span class="ui-tab-pill" style="width:calc((100% - 10px) / ' + list.length + ');transform:translateX(' + (Math.max(at, 0) * 100) + '%);' + (at < 0 ? 'opacity:0' : '') + '"></span>'
       + list.map(function (t) {
@@ -175,6 +188,18 @@
         return '<a class="ui-tab" href="' + t.href + '"' + (t === tab ? ' aria-current="page"' : '') + '>' + icon(t.icon) + esc(name) + '</a>';
       }).join('');
     nav.style.visibility = '';
+    renderSub(dep);
+  }
+  var sub = el('nav', { 'class': 'ui-sub', id: 'uiSub', 'aria-label': 'Secciones', hidden: '' });
+  function renderSub(dep) {
+    var items = SUBS[tab.id] || [], key = dep ? page : view;
+    if (dep) items = tab.id === 'cobros' ? [] : items.filter(function (x) { return tab.pages.indexOf(x[2]) >= 0; });
+    if (items.length < 2 || !items.some(function (x) { return x[2] === key; })) { sub.hidden = true; return; }
+    sub.innerHTML = items.map(function (x) { return '<a href="' + x[1] + '"' + (x[2] === key ? ' aria-current="page"' : '') + '>' + esc(x[0]) + '</a>'; }).join('');
+    sub.hidden = false;
+    document.body.classList.add('ui-has-sub');
+    var on = sub.querySelector('[aria-current]');
+    if (on) sub.scrollLeft = Math.max(0, on.offsetLeft - (sub.clientWidth - on.offsetWidth) / 2);
   }
 
   // ------------------------------------------------------------------ hojas
@@ -218,6 +243,7 @@
       + '<div class="ui-themes" id="uiThemes"></div>'
       + '<div class="ui-card" style="margin-top:12px">'
       + '<button type="button" class="ui-li" id="uiHide" aria-pressed="' + (window.MF_PRIVACY ? 'true' : 'false') + '"><span class="ui-b grow">Ocultar importes</span>' + switchHtml(!!window.MF_PRIVACY) + '</button>'
+      + (window.MF_SPACE && window.MF_SPACE.propio && !colab() ? '<a class="ui-li" href="./ajustes.html" id="uiAjustes"><span class="grow"><span class="ui-b">Ajustes</span><span class="ui-d">Datos fiscales, colaboradores, catálogo y copia</span></span>' + icon('ajustes') + '</a>' : '')
       + '<div id="uiAcctExtra"></div>'
       + '<button type="button" class="ui-li" id="uiLogout"><span class="grow"><span class="ui-b">Cerrar sesión</span>' + (who.email ? '<span class="ui-d">' + esc(who.email) + '</span>' : '') + '</span></button>'
       + '</div>'
@@ -328,8 +354,10 @@
     },
     'contactos.html': { nuevo: function () { clickWhenReady('btnNewContact'); } },
     'productos.html': { nuevo: function () { clickWhenReady('btnNewProduct'); } },
+    'index.html': { copia: function () { whenReady(function () { setTimeout(openAccount, 300); }); } },
     'tesoreria.html': {
       cobros: function () { whenReady(function () { if (typeof window.switchTab === 'function') window.switchTab('pendientes'); }); },
+      formas: function () { whenReady(function () { if (typeof window.switchTab === 'function') window.switchTab('pagos'); }); },
       pagos: function () { whenReady(function () { if (typeof window.switchTab === 'function') window.switchTab('pagos'); }); }
     },
     'dashboard.html': {
@@ -358,12 +386,14 @@
   function runHash() {
     var h = (location.hash || '').replace('#', ''), map = HASH[page];
     if (!h || !map || !map[h]) return;
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* noop */ }
+    // En la vista de cobros de Tesorería el # se conserva: al recargar sigues en la misma pantalla
+    if (!(html.classList.contains('ui-view-cobros') && (h === 'cobros' || h === 'formas'))) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* noop */ } }
     map[h]();
   }
 
   // ------------------------------------------------------------------ montaje
   document.body.insertBefore(nav, document.body.firstChild);
+  document.body.insertBefore(sub, document.body.firstChild);
   document.body.insertBefore(top, document.body.firstChild);
   document.body.setAttribute('data-ui-tab', tab.id);
   applyTheme();
@@ -380,7 +410,12 @@
     setTimeout(paintIdentity, 1500);   // la lista de espacios llega del servidor un momento después
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true }); else ready();
-  window.addEventListener('hashchange', runHash);
+  // Cambiar entre el dinero y lo pendiente de cobro dentro de Tesorería es cambiar de pantalla: se recarga
+  window.addEventListener('hashchange', function () {
+    var h = (location.hash || '').replace(/^#/, '');
+    if (page === 'tesoreria.html' && html.classList.contains('ui-split') && (h === 'cobros' || h === 'formas') && view !== page + '#' + h) { location.reload(); return; }
+    runHash();
+  });
 
   // Aviso breve (vidrio) para las pantallas que no tienen el suyo
   var toastEl = null, toastTimer = null;
