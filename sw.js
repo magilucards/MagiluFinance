@@ -5,9 +5,10 @@
 //  · Páginas (HTML): la copia guardada al instante; la red la renueva por detrás
 //    (un cambio publicado se ve la segunda vez que se abre la pantalla).
 //  · Resto (iconos, librerías, estilos): primero la copia guardada.
-//  · Supabase: nunca se guarda aquí (los datos sin conexión los gestiona offline.js).
+//  · Supabase: nunca se guarda aquí (los datos sin conexión los gestiona offline.js;
+//    el arranque rápido, fast.js, en su propia caché «mf-datos»).
 
-const CACHE_NAME = 'magilu-finance-v85';  // ← subir este número en cada despliegue importante
+const CACHE_NAME = 'magilu-finance-v86';  // ← subir este número en cada despliegue importante
 const PRECACHE = [
   './',
   './index.html',
@@ -29,6 +30,7 @@ const PRECACHE = [
   './localbackup.js',
   './offline.js',
   './space.js',
+  './fast.js',
   './ui.css',
   './ui.js',
   './vendor/supabase-js-2.100.1.js',
@@ -58,7 +60,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((names) => Promise.all(
-      names.filter((n) => n !== CACHE_NAME).map((n) => caches.delete(n))
+      names.filter((n) => n !== CACHE_NAME && n.indexOf('mf-datos') !== 0).map((n) => caches.delete(n))
     )).then(() => self.clients.claim())
   );
 });

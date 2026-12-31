@@ -909,6 +909,7 @@ body.ui-bulk-open .ui-nav { transform:translateY(140%); opacity:0; pointer-event
 <!-- Modo sin cobertura: copia local, cola de cambios y sincronización -->
 <!-- Espacios (TOMÁS / JP): selector, franja y cabecera x-mf-space -->
 <script src="./space.js"></script>
+<script src="./fast.js"></script>
 <script src="./offline.js"></script>
 
 <script>
@@ -1020,6 +1021,7 @@ async function showApp() {
   document.getElementById('authScreen').style.display = 'none';
   document.getElementById('app').classList.add('visible');
   document.getElementById('userEmail').textContent = currentUser.email;
+  mfFast.start(() => loadAllData());   // pinta con lo guardado y refresca por detrás
   await loadAllData();
 }
 

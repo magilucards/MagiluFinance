@@ -905,6 +905,7 @@ html.ui-dep-only [data-value="supplier"], html.ui-dep-only [data-value="both"], 
 <!-- Modo sin cobertura: copia local, cola de cambios y sincronización -->
 <!-- Espacios (TOMÁS / JP): selector, franja y cabecera x-mf-space -->
 <script src="./space.js"></script>
+<script src="./fast.js"></script>
 <script src="./offline.js"></script>
 
 <script>
@@ -1714,6 +1715,7 @@ function bindEvents() {
   const ok = await checkAuth();
   if (!ok) return;
   bindEvents();
+  mfFast.start(() => loadContacts());   // pinta con lo guardado y refresca por detrás
   await loadContacts();
   $('loadingScreen').style.display = 'none';
   $('app').style.display = 'block';

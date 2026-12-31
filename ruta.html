@@ -124,6 +124,7 @@ h1 { font-size:22px; font-weight:500; flex:1; }
 
 <script src="./vendor/supabase-js-2.100.1.js"></script>
 <script src="./space.js"></script>
+<script src="./fast.js"></script>
 <script src="./ruta-anillos.js"></script>
 <script>
 'use strict';
@@ -318,6 +319,7 @@ async function guardar(){
   $('edSearch').addEventListener('input', renderEditor);
   $('edSave').addEventListener('click', guardar);
   $('edCancel').addEventListener('click', cerrarEditor);
+  mfFast.start(() => edit ? null : load(true));   // pinta con lo guardado y refresca por detrás
   await load();
   $('loadingScreen').style.display = 'none';
   $('app').style.display = 'block';

@@ -183,6 +183,7 @@ h1 { font-size:22px; font-weight:500; flex:1; }
 
 <script src="./vendor/supabase-js-2.100.1.js"></script>
 <script src="./space.js"></script>
+<script src="./fast.js"></script>
 <script src="./pagos-calc.js"></script>
 <script>
 'use strict';
@@ -497,6 +498,7 @@ async function load(){
   uid = session.user.id;
   $('addFin').addEventListener('click', () => editFin(null));
   $('addRec').addEventListener('click', () => editRec(null));
+  mfFast.start(() => load());   // pinta con lo guardado y refresca por detrás
   const ok = await load();
   if (!ok) { $('loadingScreen').textContent = 'No se pudo cargar. Recarga la página.'; return; }
   $('loadingScreen').style.display = 'none';
