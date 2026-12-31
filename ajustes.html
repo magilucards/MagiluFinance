@@ -61,6 +61,7 @@ html.es-colab .solo-dueno, html:not(.es-colab) .solo-colab { display:none !impor
 
   <div class="grp-t solo-colab">Tu trabajo</div>
   <section class="ui-card grp solo-colab">
+    <button type="button" class="ui-li" id="rowFiscalColab"><span class="ui-ic" data-ui-icon="persona"></span><span class="grow"><span class="ui-b">Tus datos</span><span class="ui-d" id="fiscalSubColab">—</span></span></button>
     <a class="ui-li" href="./index.html"><span class="ui-ic green" data-ui-icon="euro"></span><span class="grow"><span class="ui-b">Comisión y liquidaciones</span><span class="ui-d">Lo que llevas este mes y lo que ya te han pagado, en Inicio</span></span></a>
     <a class="ui-li" href="./ruta.html"><span class="ui-ic violet" data-ui-icon="check"></span><span class="grow"><span class="ui-b">Tu ruta</span><span class="ui-d">Las tiendas que te han puesto para hoy</span></span></a>
     <a class="ui-li" href="./tesoreria.html"><span class="ui-ic" data-ui-icon="barras"></span><span class="grow"><span class="ui-b">Tus finanzas</span><span class="ui-d">Solo las ves tú y quien lleva el espacio</span></span></a>
@@ -99,12 +100,16 @@ let uid = null, fiscal = {}, ES_COLAB = false;
 
 function pintarFiscal(){
   const s = fiscal || {}, falta = !s.company_legal_name || !s.company_cif || !s.company_address || !s.company_postal_code || !s.company_city;
-  const sub = $('fiscalSub');
-  sub.textContent = falta ? 'Faltan datos: sin ellos no se puede emitir una factura' : [s.company_legal_name, s.company_cif, [s.company_address, s.company_postal_code, s.company_city].filter(Boolean).join(', ')].join(' · ');
+  const sub = $(ES_COLAB ? 'fiscalSubColab' : 'fiscalSub');
+  sub.textContent = falta ? (ES_COLAB ? 'Faltan datos: nombre, NIF y dirección para tus facturas de comisión' : 'Faltan datos: sin ellos no se puede emitir una factura') : [s.company_legal_name, s.company_cif, [s.company_address, s.company_postal_code, s.company_city].filter(Boolean).join(', ')].join(' · ');
   sub.classList.toggle('warn', falta);
 }
 async function load(){
-  if (ES_COLAB) return;   // nada que cargar: sus ajustes son de este móvil
+  if (ES_COLAB) {   // el colaborador solo tiene sus propios datos
+    const f = await sb.from('settings').select(CAMPOS).eq('user_id', uid).maybeSingle();
+    if (!f.error) { fiscal = f.data || {}; pintarFiscal(); } else $('fiscalSubColab').textContent = 'No se han podido cargar';
+    return;
+  }
   const [f, c, p] = await Promise.all([
     sb.from('settings').select(CAMPOS).eq('user_id', uid).maybeSingle(),
     sb.rpc('colab_panel', { p_colab: null }),
@@ -121,7 +126,8 @@ async function load(){
 function editarFiscal(){
   const F = [['company_legal_name', 'Nombre y apellidos o razón social', 'autocomplete="name"'], ['company_cif', 'NIF', 'autocapitalize="characters"'], ['company_address', 'Domicilio fiscal (calle y número)', 'autocomplete="street-address"'],
     ['company_postal_code', 'Código postal', 'inputmode="numeric" autocomplete="postal-code"'], ['company_city', 'Población', ''], ['company_province', 'Provincia', '']];
-  const s = MFUI.sheet('Datos de facturación', '<div class="add-sheet"><h2>Datos de facturación</h2><p class="ui-note">Salen en todas tus facturas. Una factura ya emitida conserva los datos que tenías ese día.</p>'
+  const tit = ES_COLAB ? 'Tus datos' : 'Datos de facturación';
+  const s = MFUI.sheet(tit, '<div class="add-sheet"><h2>' + tit + '</h2><p class="ui-note">' + (ES_COLAB ? 'Tu nombre, NIF y dirección, para las facturas de tu comisión. Cámbialos aquí si te mudas o cambia algo.' : 'Salen en todas tus facturas. Una factura ya emitida conserva los datos que tenías ese día.') + '</p>'
     + F.map(f => '<label class="fld">' + f[1] + '<input type="text" data-k="' + f[0] + '" ' + f[2] + '></label>').join('')
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;"><button type="button" class="ui-btn2" data-x>Cancelar</button><button type="button" class="ui-cta" data-ok>Guardar</button></div></div>');
   s.querySelectorAll('[data-k]').forEach(i => { i.value = fiscal[i.dataset.k] || ''; });
@@ -133,10 +139,11 @@ function editarFiscal(){
     if (!v.company_legal_name || !v.company_cif || !v.company_address || !v.company_postal_code || !v.company_city) { MFUI.toast('Faltan datos: nombre, NIF, domicilio, código postal y población', true); return; }
     v.company_cif = v.company_cif.toUpperCase(); v.company_province = v.company_province || null;
     busy = true;
-    const { error } = await sb.from('settings').update(Object.assign({ updated_at: new Date().toISOString() }, v)).eq('user_id', uid);
+    const { data: hecho, error } = await sb.from('settings').update(Object.assign({ updated_at: new Date().toISOString() }, v)).eq('user_id', uid).select('user_id');
     busy = false;
     if (error) { MFUI.toast('No se pudo guardar: ' + error.message, true); return; }
-    fiscal = v; pintarFiscal(); MFUI.closeSheet(); MFUI.toast('Datos de facturación guardados');
+    if (!hecho || !hecho.length) { MFUI.toast('No se ha guardado: no tienes permiso para cambiar estos datos', true); return; }
+    fiscal = v; pintarFiscal(); MFUI.closeSheet(); MFUI.toast(ES_COLAB ? 'Datos guardados' : 'Datos de facturación guardados');
   });
 }
 
@@ -216,6 +223,7 @@ async function tocarBadge(){
   uid = session.user.id;
   document.querySelectorAll('[data-ui-icon]').forEach(e => { e.innerHTML = MFUI.icon(e.getAttribute('data-ui-icon')); });
   $('rowFiscal').addEventListener('click', editarFiscal);
+  $('rowFiscalColab').addEventListener('click', editarFiscal);
   $('rowBadge').addEventListener('click', tocarBadge); pintarBadge();
   $('rowPushTest').addEventListener('click', probarPush);
   // Ya activado de antes (solo tenía el número en el icono): se apunta a las notificaciones sin preguntar de nuevo
