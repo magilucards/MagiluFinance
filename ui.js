@@ -180,7 +180,7 @@
   nav.appendChild(tabsBox); nav.appendChild(fab);
   function renderTabs() {
     var dep = depOnly() || colab(), list = dep ? DEP_TABS : TABS;
-    if (dep) { tab = DEP_TABS.filter(function (t) { return t.pages.indexOf(page) >= 0; })[0] || DEP_TABS[1]; html.classList.remove('ui-split', 'ui-view-cobros'); }
+    if (dep) { tab = DEP_TABS.filter(function (t) { return t.pages.indexOf(page) >= 0; })[0] || (page === 'ajustes.html' ? AJUSTES : DEP_TABS[1]); html.classList.remove('ui-split', 'ui-view-cobros'); }
     var at = list.indexOf(tab);
     tabsBox.innerHTML = '<span class="ui-tab-pill" style="width:calc((100% - 10px) / ' + list.length + ');transform:translateX(' + (Math.max(at, 0) * 100) + '%);' + (at < 0 ? 'opacity:0' : '') + '"></span>'
       + list.map(function (t) {
@@ -243,7 +243,7 @@
       + '<div class="ui-themes" id="uiThemes"></div>'
       + '<div class="ui-card" style="margin-top:12px">'
       + '<button type="button" class="ui-li" id="uiHide" aria-pressed="' + (window.MF_PRIVACY ? 'true' : 'false') + '"><span class="ui-b grow">Ocultar importes</span>' + switchHtml(!!window.MF_PRIVACY) + '</button>'
-      + (window.MF_SPACE && window.MF_SPACE.propio && !colab() ? '<a class="ui-li" href="./ajustes.html" id="uiAjustes"><span class="grow"><span class="ui-b">Ajustes</span><span class="ui-d">Datos fiscales, colaboradores, catálogo y copia</span></span>' + icon('ajustes') + '</a>' : '')
+      + (window.MF_SPACE && (window.MF_SPACE.propio || colab()) ? '<a class="ui-li" href="./ajustes.html" id="uiAjustes"><span class="grow"><span class="ui-b">Ajustes</span><span class="ui-d">' + (colab() ? 'Avisos en el móvil y accesos' : 'Datos fiscales, colaboradores, catálogo y copia') + '</span></span>' + icon('ajustes') + '</a>' : '')
       + '<div id="uiAcctExtra"></div>'
       + '<button type="button" class="ui-li" id="uiLogout"><span class="grow"><span class="ui-b">Cerrar sesión</span>' + (who.email ? '<span class="ui-d">' + esc(who.email) + '</span>' : '') + '</span></button>'
       + '</div>'
