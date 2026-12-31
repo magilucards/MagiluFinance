@@ -1,6 +1,7 @@
 // Magilu Finance · avisos por notificación push (Web Push).
 //  - op "clave":   devuelve la clave pública para suscribir el móvil.
 //  - op "probar":  envía una notificación de prueba a los móviles de quien llama (con su sesión).
+//  - op "evento":  la lanza la base de datos (cabecera x-cron-key) para avisar al momento a una persona.
 //  - op "diario":  la llama el servidor una vez al día (cabecera x-cron-key): calcula los avisos de cada
 //                  persona suscrita y solo notifica los que son nuevos desde la última vez.
 // Las claves (VAPID y la del cron) viven en la tabla push_config, a la que solo llega el servidor.
@@ -87,7 +88,10 @@ async function enviar(c: Record<string, string>, uid: string, payload: Record<st
 
 async function diario(c: Record<string, string>, simular: boolean) {
   const { data: subs } = await admin.from("push_subs").select("user_id");
-  const uids = [...new Set((subs || []).map((s: any) => s.user_id))], res: unknown[] = [];
+  // El resumen diario es solo para dueños: a un colaborador se le avisa al momento (liquidación, ruta), no de finanzas
+  const { data: cols } = await admin.from("app_members").select("user_id").eq("role", "depositos");
+  const esColab = new Set((cols || []).map((m: any) => m.user_id));
+  const uids = [...new Set((subs || []).map((s: any) => s.user_id))].filter((u) => !esColab.has(u)), res: unknown[] = [];
   for (const uid of uids) {
     try {
       const av = await avisosDe(uid), claves = av.filter((a) => a.k).map((a) => a.k), textos = av.filter((a) => a.t).sort((a, b) => a.p - b.p);
@@ -117,6 +121,12 @@ Deno.serve(async (req) => {
     if (op === "diario") {
       if (!c.cron_key || req.headers.get("x-cron-key") !== c.cron_key) return json({ error: "No autorizado" }, 401);
       return json(await diario(c, body.simular === true));
+    }
+    if (op === "evento") {
+      // La lanza la base de datos al cerrar o pagar una liquidación y al asignar una ruta
+      if (!c.cron_key || req.headers.get("x-cron-key") !== c.cron_key) return json({ error: "No autorizado" }, 401);
+      if (!body.uid || !body.title) return json({ error: "Faltan datos" }, 400);
+      return json(await enviar(c, String(body.uid), { title: String(body.title).slice(0, 120), body: String(body.body || "").slice(0, 300), badge: 1, url: String(body.url || "./index.html") }));
     }
     if (op === "probar") {
       const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");

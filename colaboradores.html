@@ -239,6 +239,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
 let mes = new Date(); mes.setDate(1); mes.setHours(0,0,0,0);
 let panel = null;           // respuesta de colab_panel()
 let liqs = [];              // liquidaciones cerradas del colaborador elegido
+let fiscales = null;        // datos fiscales del colaborador y tuyos, para el PDF de la liquidación
 let colabId = null;         // colaborador elegido
 let pct = 30, irpfPct = 30; // lo que se está probando
 let busy = false;
@@ -491,11 +492,21 @@ function pdfLiq(l, nombre){
   doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(40, 40, 40);
   doc.text(monthName(d), M, 30);
   doc.setFontSize(9.5); doc.setTextColor(90, 90, 90);
-  doc.text('Colaborador: ' + nombre + (yo ? '   ·   Emite: ' + yo : ''), M, 36);
-  doc.text('Cerrada el ' + fdia(String(l.cerrada_at).slice(0, 10)) + '   ·   ' + pctTxt(n(l.pct)) + ' sobre la base facturada (sin IVA)', M, 41);
-  doc.setDrawColor(26, 77, 110); doc.setLineWidth(0.5); doc.line(M, 45, W - M, 45);
+  doc.text('Cerrada el ' + fdia(String(l.cerrada_at).slice(0, 10)) + '   ·   ' + pctTxt(n(l.pct)) + ' sobre la base facturada (sin IVA)', M, 36);
+  // Quién cobra la comisión y quién la paga, con sus datos fiscales (los que tenga cada uno guardados en Ajustes)
+  const bloque = (x, titulo, f, alt) => {
+    f = f || {};
+    const lineas = [f.nombre || alt, f.nif ? 'NIF ' + f.nif : '', f.direccion || '', [f.cp, f.poblacion].filter(Boolean).join(' ') + (f.provincia ? ' (' + f.provincia + ')' : '')].filter(t => t && t.trim());
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(26, 77, 110); doc.text(titulo, x, 45);
+    doc.setFontSize(10); doc.setTextColor(40, 40, 40); doc.text(lineas[0] || '', x, 50.5);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(70, 70, 70);
+    lineas.slice(1).forEach((t, i) => doc.text(doc.splitTextToSize(t, (W - 2 * M) / 2 - 6)[0], x, 55.5 + i * 4.6));
+  };
+  bloque(M, 'COLABORADOR (COBRA LA COMISIÓN)', fiscales && fiscales.colab, nombre);
+  bloque(W / 2 + 3, 'PAGA', fiscales && fiscales.dueno, yo);
+  doc.setDrawColor(26, 77, 110); doc.setLineWidth(0.5); doc.line(M, 72, W - M, 72);
   doc.autoTable({
-    startY: 50, head: [['Día', 'Tienda', 'Depósito', 'Base', 'Comisión']],
+    startY: 77, head: [['Día', 'Tienda', 'Depósito', 'Base', 'Comisión']],
     body: (l.ventas || []).map(v => [fdia(v.dia), v.cliente || '', v.deposito != null ? '#' + v.deposito : '', eur(n(v.base)), eur(n(v.comision))]),
     theme: 'striped', headStyles: { fillColor: [26, 77, 110], textColor: [255, 255, 255], fontSize: 8, fontStyle: 'bold' }, bodyStyles: { fontSize: 9, textColor: [40, 40, 40] },
     columnStyles: { 0: { cellWidth: 24 }, 2: { cellWidth: 24 }, 3: { halign: 'right', cellWidth: 28 }, 4: { halign: 'right', cellWidth: 28 } },
@@ -568,6 +579,8 @@ async function load(){
   }
   // Liquidaciones cerradas (si falla, la pantalla sigue: solo no se ven)
   try { const r = await sb.rpc('colab_liquidaciones_ver', { p_colab: colabId }); liqs = (!r.error && Array.isArray(r.data)) ? r.data : []; } catch (e) { liqs = []; }
+  // Datos fiscales para el PDF (se cargan ya: al compartir no puede haber esperas)
+  try { const r = await sb.rpc('colab_datos_fiscales', { p_colab: colabId }); fiscales = r.error ? null : r.data; } catch (e) { fiscales = null; }
   defaults();
   render();
   return true;

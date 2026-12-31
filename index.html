@@ -397,6 +397,8 @@ async function loadMetrics() {
       $('heroSub').textContent = plural(n, 'factura', 'facturas') + ' · ' + fmtMoney2(base) + ' vendidos sin IVA' + (pct != null ? '' : ' · falta fijar tu porcentaje');
     } catch (e) { console.error(e); $('heroBig').textContent = '—'; $('heroNote').className = 'ui-tag neutral'; $('heroNote').textContent = 'No se ha podido calcular'; }
     loadLiqs();
+    // Colaborador: al abrir Inicio ya ha visto lo que le avisaron (liquidación, ruta): se quita el número del icono
+    try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) { /* noop */ }
   }
 
   // Beneficio del mes y stock en la calle: los mismos datos que el Análisis (dashboard_resumen)

@@ -32,6 +32,7 @@ h1 { font-size:22px; font-weight:500; flex:1; }
 .ui-li .ui-ic { flex:none; }
 .ui-li .warn { color:var(--warn); }
 .fld { display:block; margin:12px 6px 0; font-size:14px; color:var(--dim); }
+html.es-colab .solo-dueno, html:not(.es-colab) .solo-colab { display:none !important; }
 .fld input { display:block; width:100%; margin-top:4px; }
 </style>
 <link rel="stylesheet" href="./ui.css">
@@ -51,15 +52,23 @@ h1 { font-size:22px; font-weight:500; flex:1; }
 </header>
 
 <main class="main">
-  <div class="grp-t">Tu negocio</div>
-  <section class="ui-card grp">
+  <div class="grp-t solo-dueno">Tu negocio</div>
+  <section class="ui-card grp solo-dueno">
     <button type="button" class="ui-li" id="rowFiscal"><span class="ui-ic" data-ui-icon="fact"></span><span class="grow"><span class="ui-b">Datos de facturación</span><span class="ui-d" id="fiscalSub">—</span></span></button>
     <a class="ui-li" href="./colaboradores.html"><span class="ui-ic amber" data-ui-icon="persona"></span><span class="grow"><span class="ui-b">Colaboradores</span><span class="ui-d" id="colabSub">Ventas, comisión y liquidaciones</span></span></a>
     <a class="ui-li" href="./productos.html"><span class="ui-ic violet" data-ui-icon="tag"></span><span class="grow"><span class="ui-b">Catálogo</span><span class="ui-d" id="catSub">Productos, precios y costes</span></span></a>
   </section>
 
-  <div class="grp-t">Tus datos</div>
-  <section class="ui-card grp">
+  <div class="grp-t solo-colab">Tu trabajo</div>
+  <section class="ui-card grp solo-colab">
+    <button type="button" class="ui-li" id="rowFiscalColab"><span class="ui-ic" data-ui-icon="persona"></span><span class="grow"><span class="ui-b">Tus datos</span><span class="ui-d" id="fiscalSubColab">—</span></span></button>
+    <a class="ui-li" href="./index.html"><span class="ui-ic green" data-ui-icon="euro"></span><span class="grow"><span class="ui-b">Comisión y liquidaciones</span><span class="ui-d">Lo que llevas este mes y lo que ya te han pagado, en Inicio</span></span></a>
+    <a class="ui-li" href="./ruta.html"><span class="ui-ic violet" data-ui-icon="check"></span><span class="grow"><span class="ui-b">Tu ruta</span><span class="ui-d">Las tiendas que te han puesto para hoy</span></span></a>
+    <a class="ui-li" href="./tesoreria.html"><span class="ui-ic" data-ui-icon="barras"></span><span class="grow"><span class="ui-b">Tus finanzas</span><span class="ui-d">Solo las ves tú y quien lleva el espacio</span></span></a>
+  </section>
+
+  <div class="grp-t solo-dueno">Tus datos</div>
+  <section class="ui-card grp solo-dueno">
     <a class="ui-li" href="./index.html#copia"><span class="ui-ic green" data-ui-icon="copia"></span><span class="grow"><span class="ui-b">Copia de seguridad</span><span class="ui-d" id="copiaSub">—</span></span></a>
   </section>
 
@@ -87,15 +96,20 @@ if (!window.supabase || typeof window.supabase.createClient !== 'function') {
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:false } });
 const $ = id => document.getElementById(id);
 const CAMPOS = 'company_legal_name,company_cif,company_address,company_postal_code,company_city,company_province';
-let uid = null, fiscal = {};
+let uid = null, fiscal = {}, ES_COLAB = false;
 
 function pintarFiscal(){
   const s = fiscal || {}, falta = !s.company_legal_name || !s.company_cif || !s.company_address || !s.company_postal_code || !s.company_city;
-  const sub = $('fiscalSub');
-  sub.textContent = falta ? 'Faltan datos: sin ellos no se puede emitir una factura' : [s.company_legal_name, s.company_cif, [s.company_address, s.company_postal_code, s.company_city].filter(Boolean).join(', ')].join(' · ');
+  const sub = $(ES_COLAB ? 'fiscalSubColab' : 'fiscalSub');
+  sub.textContent = falta ? (ES_COLAB ? 'Faltan datos: nombre, NIF y dirección para tus facturas de comisión' : 'Faltan datos: sin ellos no se puede emitir una factura') : [s.company_legal_name, s.company_cif, [s.company_address, s.company_postal_code, s.company_city].filter(Boolean).join(', ')].join(' · ');
   sub.classList.toggle('warn', falta);
 }
 async function load(){
+  if (ES_COLAB) {   // el colaborador solo tiene sus propios datos
+    const f = await sb.from('settings').select(CAMPOS).eq('user_id', uid).maybeSingle();
+    if (!f.error) { fiscal = f.data || {}; pintarFiscal(); } else $('fiscalSubColab').textContent = 'No se han podido cargar';
+    return;
+  }
   const [f, c, p] = await Promise.all([
     sb.from('settings').select(CAMPOS).eq('user_id', uid).maybeSingle(),
     sb.rpc('colab_panel', { p_colab: null }),
@@ -112,7 +126,8 @@ async function load(){
 function editarFiscal(){
   const F = [['company_legal_name', 'Nombre y apellidos o razón social', 'autocomplete="name"'], ['company_cif', 'NIF', 'autocapitalize="characters"'], ['company_address', 'Domicilio fiscal (calle y número)', 'autocomplete="street-address"'],
     ['company_postal_code', 'Código postal', 'inputmode="numeric" autocomplete="postal-code"'], ['company_city', 'Población', ''], ['company_province', 'Provincia', '']];
-  const s = MFUI.sheet('Datos de facturación', '<div class="add-sheet"><h2>Datos de facturación</h2><p class="ui-note">Salen en todas tus facturas. Una factura ya emitida conserva los datos que tenías ese día.</p>'
+  const tit = ES_COLAB ? 'Tus datos' : 'Datos de facturación';
+  const s = MFUI.sheet(tit, '<div class="add-sheet"><h2>' + tit + '</h2><p class="ui-note">' + (ES_COLAB ? 'Tu nombre, NIF y dirección, para las facturas de tu comisión. Cámbialos aquí si te mudas o cambia algo.' : 'Salen en todas tus facturas. Una factura ya emitida conserva los datos que tenías ese día.') + '</p>'
     + F.map(f => '<label class="fld">' + f[1] + '<input type="text" data-k="' + f[0] + '" ' + f[2] + '></label>').join('')
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;"><button type="button" class="ui-btn2" data-x>Cancelar</button><button type="button" class="ui-cta" data-ok>Guardar</button></div></div>');
   s.querySelectorAll('[data-k]').forEach(i => { i.value = fiscal[i.dataset.k] || ''; });
@@ -124,10 +139,11 @@ function editarFiscal(){
     if (!v.company_legal_name || !v.company_cif || !v.company_address || !v.company_postal_code || !v.company_city) { MFUI.toast('Faltan datos: nombre, NIF, domicilio, código postal y población', true); return; }
     v.company_cif = v.company_cif.toUpperCase(); v.company_province = v.company_province || null;
     busy = true;
-    const { error } = await sb.from('settings').update(Object.assign({ updated_at: new Date().toISOString() }, v)).eq('user_id', uid);
+    const { data: hecho, error } = await sb.from('settings').update(Object.assign({ updated_at: new Date().toISOString() }, v)).eq('user_id', uid).select('user_id');
     busy = false;
     if (error) { MFUI.toast('No se pudo guardar: ' + error.message, true); return; }
-    fiscal = v; pintarFiscal(); MFUI.closeSheet(); MFUI.toast('Datos de facturación guardados');
+    if (!hecho || !hecho.length) { MFUI.toast('No se ha guardado: no tienes permiso para cambiar estos datos', true); return; }
+    fiscal = v; pintarFiscal(); MFUI.closeSheet(); MFUI.toast(ES_COLAB ? 'Datos guardados' : 'Datos de facturación guardados');
   });
 }
 
@@ -176,7 +192,7 @@ async function probarPush(){
 }
 
 function pintarBadge(){
-  const T = { on: 'Activado · notificación diaria con lo nuevo y número en el icono', off: 'Desactivado · toca para activarlo', pedir: 'Toca para activarlo (te pedirá permiso de notificaciones)',
+  const T = { on: ES_COLAB ? 'Activado · te avisa cuando te ponen ruta y cuando tu liquidación está lista o pagada' : 'Activado · notificación diaria con lo nuevo y número en el icono', off: 'Desactivado · toca para activarlo', pedir: 'Toca para activarlo (te pedirá permiso de notificaciones)',
     denegado: 'Bloqueado: permite las notificaciones de esta app en los Ajustes del iPhone', instalar: 'Añade antes la app a la pantalla de inicio (Compartir → Añadir a pantalla de inicio)', no: 'Este móvil no lo admite' };
   const e = badgeEstado(); $('badgeSub').textContent = T[e];
   $('rowPushTest').style.display = e === 'on' && pushOk() ? '' : 'none'; $('badgeSub').classList.toggle('warn', e === 'denegado' || e === 'instalar');
@@ -189,7 +205,7 @@ async function tocarBadge(){
     if ('Notification' in window && Notification.permission !== 'granted') { try { perm = await Notification.requestPermission(); } catch (x) { perm = 'denied'; } }
     if (perm === 'granted') {
       try { localStorage.removeItem('mf_badge'); } catch (x) {}
-      try { await suscribirPush(); MFUI.toast('Activado: recibirás los avisos nuevos cada mañana'); }
+      try { await suscribirPush(); MFUI.toast(ES_COLAB ? 'Activado: te avisaremos de rutas y liquidaciones' : 'Activado: recibirás los avisos nuevos cada mañana'); }
       catch (x) { console.warn('push', x); MFUI.toast('Número en el icono activado, pero no se han podido activar las notificaciones: ' + (x.message || x), true); }
     }
     else MFUI.toast('Sin permiso de notificaciones no se puede mostrar', true);
@@ -200,11 +216,14 @@ async function tocarBadge(){
 (async function init(){
   const { data:{ session }, error } = await sb.auth.getSession();
   if (error || !session){ window.location.href = './tesoreria.html'; return; }
-  // Los ajustes son de tu propio espacio
-  if (window.MF_SPACE && (!MF_SPACE.propio || MF_SPACE.colab)){ window.location.href = './index.html'; return; }
+  // Los ajustes son de tu propio espacio. El colaborador tiene los suyos: avisos, apariencia y accesos a lo que usa.
+  if (window.MF_SPACE && !MF_SPACE.propio){ window.location.href = './index.html'; return; }
+  ES_COLAB = !!(window.MF_SPACE && MF_SPACE.colab);
+  document.documentElement.classList.toggle('es-colab', ES_COLAB);
   uid = session.user.id;
   document.querySelectorAll('[data-ui-icon]').forEach(e => { e.innerHTML = MFUI.icon(e.getAttribute('data-ui-icon')); });
   $('rowFiscal').addEventListener('click', editarFiscal);
+  $('rowFiscalColab').addEventListener('click', editarFiscal);
   $('rowBadge').addEventListener('click', tocarBadge); pintarBadge();
   $('rowPushTest').addEventListener('click', probarPush);
   // Ya activado de antes (solo tenía el número en el icono): se apunta a las notificaciones sin preguntar de nuevo
