@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eef3fb">
+<meta name="color-scheme" content="light dark">
+<script>
+/* Tema antes del CSS: sin destello al abrir en oscuro. Clave mf_theme: light | dark (sin clave = automático) */
+(function(){var t=null;try{t=localStorage.getItem('mf_theme')}catch(e){}
+var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),h=document.documentElement;
+h.setAttribute('data-theme',d?'dark':'light');h.style.colorScheme=d?'dark':'light';
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#eef3fb'})();
+</script>
+<title>Facturas · Magilu Finance</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://bgrsjftxwuduvlglfpky.supabase.co wss://bgrsjftxwuduvlglfpky.supabase.co; base-uri 'self'; form-action 'self';">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<script src="./privacy.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased; }
+.loading-screen { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:1000; color:var(--dim); font-size:12px; }
+.app-header { padding:calc(10px + env(safe-area-inset-top)) 16px 10px; }
+.header-inner { display:flex; align-items:center; gap:10px; max-width:760px; margin:0 auto; }
+h1 { font-size:22px; font-weight:500; flex:1; }
+.main { max-width:760px; margin:0 auto; padding:6px 16px 60px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.num { font-variant-numeric:tabular-nums; }
+.hero { padding:20px; }
+.hero .top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.hero .top .ui-d { font-size:16px; color:var(--ink); }
+.hero .big { margin-top:2px; font-size:clamp(34px, 11.5vw, 46px); font-weight:700; letter-spacing:-.025em; line-height:1.1; white-space:nowrap; }
+.calc { margin-top:14px; display:grid; }
+.calc div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; font-size:15px; border-top:1px solid var(--line); }
+.calc div span:last-child { flex:none; font-weight:700; white-space:nowrap; }
+.calc div.c-ok span:last-child { color:var(--up); } .calc div.c-warn span:last-child { color:var(--warn); }
+.period { display:flex; gap:8px; align-items:center; }
+.period select { flex:none; height:44px; border-radius:22px; border:0; padding:0 34px 0 16px; font:600 16px/1 var(--font); background-color:var(--card); color:var(--ink); box-shadow:var(--card-shadow); }
+.period .ui-chips { flex:1; min-width:0; margin:0 -16px 0 0; padding-left:2px; }
+.search { display:flex; align-items:center; gap:8px; height:48px; border-radius:24px; padding:0 16px; background:var(--card); box-shadow:var(--card-shadow); color:var(--dim); }
+.search input { -webkit-appearance:none; appearance:none; border-radius:0; flex:1; min-width:0; border:0; outline:0; background:transparent; color:var(--ink); font:400 16px/1.2 var(--font); min-height:46px; }
+.list { padding:2px 0; }
+.row { display:flex; align-items:center; gap:10px; width:100%; padding:13px 16px; border:0; background:none; color:inherit; text-align:left; font:inherit; cursor:pointer; }
+.row ~ .row { border-top:1px solid var(--line); }
+.row .grow { flex:1; min-width:0; }
+.row .ui-b, .row .ui-d { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.row .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.row .amt { flex:none; text-align:right; font-weight:700; font-size:16px; white-space:nowrap; }
+.row .amt small { display:block; font-weight:400; font-size:12px; color:var(--dim); }
+.row.neg .amt { color:var(--warn); }
+.tools { display:flex; gap:10px; flex-wrap:wrap; }
+.tools .ui-btn2 { flex:1; min-height:48px; font-size:15px; }
+.empty { padding:28px 20px; text-align:center; color:var(--dim); font-size:15px; }
+.empty b { display:block; color:var(--ink); font-size:17px; margin-bottom:6px; }
+.det h2 { margin-bottom:2px; }
+.det .kv { display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px 14px; padding:12px 6px 4px; font-size:15px; }
+.det .kv dt { color:var(--dim); } .det .kv dd { text-align:right; font-weight:600; overflow-wrap:anywhere; }
+.det .lines { margin:10px 6px 0; border-top:1px solid var(--line); max-height:20vh; overflow-y:auto; }
+.det .lines div { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; }
+.det .lines div span:first-child { min-width:0; } .det .lines small { display:block; color:var(--dim); }
+.det .acts { display:grid; gap:10px; margin-top:14px; }
+.det .acts .ui-btn2, .det .acts .ui-cta { width:100%; min-height:50px; text-decoration:none; display:flex; align-items:center; justify-content:center; }
+.det .acts .ui-btn2 { background:var(--elev); box-shadow:none; }
+.det .note { padding:8px 6px 0; font-size:14px; color:var(--dim); }
+.toast { position:fixed; left:50%; bottom:calc(110px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; transition:all .25s; background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:99px; font-size:14px; font-weight:600; z-index:2000; max-width:calc(100vw - 32px); }
+.toast.show { opacity:1; transform:translateX(-50%); }
+</style>
+<link rel="stylesheet" href="./ui.css">
+</head>
+<body class="ui-kit">
+<script src="./ui.js"></script>
+
+<div id="loadingScreen" class="loading-screen">cargando facturas…</div>
+
+<div id="app" style="display:none;">
+<header class="app-header">
+  <div class="header-inner">
+    <a href="./depositos.html" class="back-link">← Depósitos</a>
+    <h1>Facturas</h1>
+    <div data-privacy-slot></div>
+  </div>
+</header>
+
+<main class="main" id="main">
+  <div class="period">
+    <select id="year" aria-label="Año"></select>
+    <div class="ui-chips" id="quarters" role="group" aria-label="Trimestre"></div>
+  </div>
+
+  <section class="ui-card hero" aria-label="Resumen del periodo">
+    <div class="top"><span class="ui-d" id="heroLabel">Facturado</span><span class="ui-tag neutral" id="heroTag"></span></div>
+    <div class="big num" id="heroBig">—</div>
+    <div class="calc" id="calc"></div>
+  </section>
+
+  <label class="search"><span data-ui-icon="buscar"></span><input type="search" id="q" placeholder="Número, cliente, NIF, depósito…" autocomplete="off" aria-label="Buscar facturas"></label>
+  <div class="ui-chips" id="filters" role="group" aria-label="Filtrar facturas"></div>
+
+  <section class="ui-card list" id="list" aria-label="Facturas emitidas"></section>
+
+  <div class="tools">
+    <button type="button" class="ui-btn2" id="csv">Exportar para la gestoría (CSV)</button>
+    <a class="ui-btn2" id="goFacturar" href="./depositos.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;">Facturar depósitos</a>
+  </div>
+</main>
+</div>
+<div id="toast" class="toast"></div>
+
+<script src="./vendor/supabase-js-2.100.1.js"></script>
+<script src="./space.js"></script>
+<script src="./fast.js"></script>
+<script>
+'use strict';
+
+const SUPABASE_URL = 'https://bgrsjftxwuduvlglfpky.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3Uhr0TMJEtq4_9CJc1D19Q_nfrkRq_2';
+
+if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+  document.getElementById('loadingScreen').textContent = 'No se pudo cargar Supabase SDK. Recarga la página.';
+  throw new Error('Supabase SDK no disponible');
+}
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:false }
+});
+
+// ================= ESTADO =================
+const SOLO_DEP = !!(window.MFUI && MFUI.depOnly());          // colaborador: sin datos de cobro (son finanzas del dueño)
+const YO = (window.MF_SPACE && MF_SPACE.uid) || null, DUENO = (window.MF_SPACE && MF_SPACE.id) || null;
+const COLS = 'id,kind,year,number,full_number,issue_date,operation_date,deposit_id,deposit_number,client_id,customer,base,iva,re,total,payment_method,rectifies_id,rectify_reason,created_by';
+const PAGO = { efectivo:'Efectivo', tarjeta:'Tarjeta', transferencia:'Transferencia', bizum:'Bizum', pagare:'Pagaré', remesa:'Remesa (recibo domiciliado)', remesa_sepa:'Remesa (recibo domiciliado)', pendiente:'Pendiente', otro:'Otro' };
+let invs = [], cobro = {}, rectificadas = new Set(), detalle = {};
+const st = { year:null, q:0, text:'', f:'all' };
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function money(v){ const s = new Intl.NumberFormat('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2, useGrouping:'always' }).format(v || 0) + ' €'; return window.mfMaskMoney ? mfMaskMoney(s) : s; }
+function fdate(iso){ return iso ? new Intl.DateTimeFormat('es-ES', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' }).format(new Date(iso + 'T12:00:00Z')) : ''; }
+function fnum(iso){ return iso ? iso.slice(8,10) + '/' + iso.slice(5,7) + '/' + iso.slice(0,4) : ''; }
+function norm(s){ return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+function plural(n, a, b){ return n + ' ' + (n === 1 ? a : b); }
+function showToast(msg){ const t = $('toast'); t.textContent = msg; t.className = 'toast show'; clearTimeout(showToast._t); showToast._t = setTimeout(() => { t.className = 'toast'; }, 3200); }
+function cliente(i){ const c = i.customer || {}; return c.commercial_name || c.name || '(sin nombre)'; }
+function autor(i){ return i.created_by || DUENO; }
+function nombreDe(id){ return id === YO ? 'ti' : ((window.mfPersonName && mfPersonName(id)) || 'tu colaborador'); }
+function trimestre(i){ return Math.floor((parseInt(i.issue_date.slice(5,7), 10) - 1) / 3) + 1; }
+// Estado de cobro de una factura (solo facturas normales no rectificadas, y solo para quien lleva las finanzas)
+function estadoCobro(i){
+  if (SOLO_DEP || i.kind !== 'F' || rectificadas.has(i.id) || !i.deposit_id) return null;
+  const c = cobro[i.deposit_id]; return c ? (c.status === 'cobrado' ? 'cobrada' : 'pendiente') : null;
+}
+
+async function fetchAll(make, size = 1000){
+  const rows = [];
+  for (let from = 0; ; from += size){
+    const { data, error } = await make().range(from, from + size - 1);
+    if (error) throw error;
+    rows.push(...(data || []));
+    if (!data || data.length < size) break;
+  }
+  return rows;
+}
+
+// ================= CARGA =================
+async function load(){
+  try {
+    const jobs = [fetchAll(() => sb.from('invoices').select(COLS).order('issue_date', { ascending:false }).order('number', { ascending:false }).order('id'))];
+    if (!SOLO_DEP) jobs.push(fetchAll(() => sb.from('pending_collections').select('id,deposit_id,status,collected_date').not('deposit_id', 'is', null).order('id')));
+    const [a, b] = await Promise.all(jobs);
+    // El colaborador solo ve las facturas que emitió él: el total facturado del negocio no es cosa suya
+    invs = SOLO_DEP ? a.filter(i => autor(i) === YO) : a; cobro = {};
+    (b || []).forEach(p => { cobro[p.deposit_id] = p; });
+    rectificadas = new Set(invs.filter(i => i.rectifies_id).map(i => i.rectifies_id));
+  } catch (e) {
+    console.error(e); showToast('No se han podido cargar las facturas'); return false;
+  }
+  const years = [...new Set(invs.map(i => i.year))].sort((x, y) => y - x);
+  const ahora = new Date().getFullYear();
+  if (!years.includes(ahora)) years.unshift(ahora);
+  if (!st.year || !years.includes(st.year)) st.year = years[0];
+  $('year').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+  $('year').value = st.year;
+  render();
+  return true;
+}
+
+// ================= PINTAR =================
+function delPeriodo(){ return invs.filter(i => i.year === st.year && (!st.q || trimestre(i) === st.q)); }
+function visibles(){
+  let r = delPeriodo();
+  if (st.f === 'pend') r = r.filter(i => estadoCobro(i) === 'pendiente');
+  else if (st.f === 'rect') r = r.filter(i => i.kind === 'R' || rectificadas.has(i.id));
+  else if (st.f === 'otro') r = r.filter(i => autor(i) !== YO);
+  if (st.text) {
+    const terms = norm(st.text).split(/\s+/).filter(Boolean);
+    r = r.filter(i => { const c = i.customer || {}; const h = norm([i.full_number, c.name, c.commercial_name, c.nif, c.store, i.deposit_number, fnum(i.issue_date)].join(' ')); return terms.every(t => h.includes(t)); });
+  }
+  return r;
+}
+function chip(box, label, on, fn){ const b = el('button', 'ui-chip', label); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.addEventListener('click', fn); box.appendChild(b); }
+
+function render(){
+  // Trimestres
+  const qb = $('quarters'); qb.textContent = '';
+  chip(qb, 'Todo el año', !st.q, () => { st.q = 0; render(); });
+  [1, 2, 3, 4].forEach(n => chip(qb, 'T' + n, st.q === n, () => { st.q = n; render(); }));
+
+  // Resumen del periodo (todas las facturas del periodo: es lo que se declara)
+  const per = delPeriodo(), sum = k => per.reduce((s, i) => s + (parseFloat(i[k]) || 0), 0);
+  $('heroLabel').textContent = (SOLO_DEP ? 'Facturado por ti en ' : 'Facturado en ') + (st.q ? 'T' + st.q + ' de ' : '') + st.year;
+  $('heroTag').textContent = plural(per.length, 'factura', 'facturas');
+  $('heroBig').textContent = money(sum('total'));
+  const calc = $('calc'); calc.textContent = '';
+  const line = (t, v, cls) => { const d = el('div', cls || ''); d.appendChild(el('span', '', t)); d.appendChild(el('span', 'num', v)); calc.appendChild(d); };
+  line('Base imponible', money(sum('base')));
+  line('IVA repercutido', money(sum('iva')));
+  if (per.some(i => parseFloat(i.re))) line('Recargo de equivalencia', money(sum('re')));
+  if (!SOLO_DEP) {
+    const tot = s => per.filter(i => estadoCobro(i) === s).reduce((a, i) => a + (parseFloat(i.total) || 0), 0);
+    const pe = tot('pendiente'), co = tot('cobrada');
+    if (co) line('Ya cobrado', money(co), 'c-ok');
+    if (pe) line('Pendiente de cobro', money(pe), 'c-warn');
+  }
+
+  // Filtros
+  const fb = $('filters'); fb.textContent = '';
+  const set = v => () => { st.f = v; render(); };
+  chip(fb, 'Todas', st.f === 'all', set('all'));
+  if (!SOLO_DEP && per.some(i => estadoCobro(i) === 'pendiente')) chip(fb, 'Pendientes de cobro', st.f === 'pend', set('pend'));
+  if (per.some(i => i.kind === 'R')) chip(fb, 'Rectificadas', st.f === 'rect', set('rect'));
+  const otros = [...new Set(per.map(autor).filter(id => id !== YO))];
+  if (!SOLO_DEP && otros.length && per.some(i => autor(i) === YO)) chip(fb, otros.length === 1 ? 'De ' + nombreDe(otros[0]) : 'De colaboradores', st.f === 'otro', set('otro'));
+  fb.style.display = fb.children.length > 1 ? '' : 'none';
+
+  // Lista
+  const rows = visibles(), box = $('list'); box.textContent = '';
+  if (!rows.length) {
+    const e = el('div', 'empty');
+    if (!invs.length) { e.appendChild(el('b', '', 'Todavía no hay facturas')); e.appendChild(document.createTextNode('' + (SOLO_DEP ? 'Aquí aparecerá cada factura que emitas, con su PDF.' : 'Aquí aparecerá cada factura que se emita desde la app, con su PDF.'))); }
+    else { e.appendChild(el('b', '', 'Ninguna factura coincide')); e.appendChild(document.createTextNode('Prueba con otro periodo, otra palabra o quita el filtro.')); }
+    box.appendChild(e);
+  }
+  rows.forEach(i => {
+    const b = el('button', 'row' + (i.kind === 'R' ? ' neg' : '')); b.type = 'button';
+    const g = el('span', 'grow');
+    g.appendChild(el('span', 'ui-b', i.full_number + ' · ' + cliente(i)));
+    g.appendChild(el('span', 'ui-d', fdate(i.issue_date) + ((i.customer || {}).nif ? ' · ' + i.customer.nif : '')));
+    const tags = el('span', 'tags');
+    if (i.kind === 'R') tags.appendChild(el('span', 'ui-tag warn', 'Rectificativa'));
+    else if (rectificadas.has(i.id)) tags.appendChild(el('span', 'ui-tag neutral', 'Rectificada'));
+    const ec = estadoCobro(i);
+    if (ec === 'cobrada') tags.appendChild(el('span', 'ui-tag up', 'Cobrada')); else if (ec === 'pendiente') tags.appendChild(el('span', 'ui-tag warn', 'Pendiente de cobro'));
+    if (autor(i) !== YO && !SOLO_DEP) tags.appendChild(el('span', 'ui-tag blue', nombreDe(autor(i))));
+    if (tags.children.length) g.appendChild(tags);
+    b.appendChild(g);
+    const a = el('span', 'amt num', money(parseFloat(i.total))); a.appendChild(el('small', '', 'base ' + money(parseFloat(i.base))));
+    b.appendChild(a);
+    b.addEventListener('click', () => abrir(i));
+    box.appendChild(b);
+  });
+  $('csv').style.display = per.length ? '' : 'none';
+}
+
+// ================= DETALLE =================
+function pdfFile(i, b64){
+  const bin = atob(b64), u8 = new Uint8Array(bin.length);
+  for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+  return new File([u8], 'Factura_' + String(i.full_number).replace(/[^0-9A-Za-z]+/g, '-') + '.pdf', { type:'application/pdf' });
+}
+async function compartir(file){
+  if (navigator.canShare && navigator.share && navigator.canShare({ files:[file] })) {
+    try { await navigator.share({ files:[file] }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function abrir(i){
+  const s = MFUI.sheet('Factura ' + i.full_number, '<div class="det"></div>'), d = s.querySelector('.det');
+  d.appendChild(el('h2', '', (i.kind === 'R' ? 'Rectificativa ' : 'Factura ') + i.full_number));
+  d.appendChild(el('p', 'ui-note', cliente(i)));
+  const dl = el('dl', 'kv'), kv = (k, v) => { if (v == null || v === '') return; dl.appendChild(el('dt', '', k)); dl.appendChild(el('dd', k === 'Total' || k === 'Base' || k === 'IVA' || k === 'Recargo' ? 'num' : '', v)); };
+  const c = i.customer || {};
+  kv('Fecha', fdate(i.issue_date));
+  if (c.name && c.name !== cliente(i)) kv('Nombre fiscal', c.name);
+  kv('NIF', c.nif);
+  if (c.store) kv('Tienda', c.store);
+  kv('Base', money(parseFloat(i.base))); kv('IVA', money(parseFloat(i.iva)));
+  if (parseFloat(i.re)) kv('Recargo', money(parseFloat(i.re)));
+  kv('Total', money(parseFloat(i.total)));
+  kv('Forma de pago', PAGO[i.payment_method] || i.payment_method);
+  const ec = estadoCobro(i);
+  if (ec) kv('Cobro', ec === 'cobrada' ? 'Cobrada' + (cobro[i.deposit_id].collected_date ? ' el ' + fdate(cobro[i.deposit_id].collected_date) : '') : 'Pendiente');
+  if (i.deposit_number != null) kv('Depósito', '#' + i.deposit_number);
+  if (!SOLO_DEP) kv('Emitida por', autor(i) === YO ? 'Ti mismo' : nombreDe(autor(i)));
+  if (i.kind === 'R') { const o = invs.find(x => x.id === i.rectifies_id); kv('Rectifica a', o ? o.full_number : ''); kv('Motivo', i.rectify_reason); }
+  else if (rectificadas.has(i.id)) { const r = invs.find(x => x.rectifies_id === i.id); kv('Rectificada por', r ? r.full_number : ''); }
+  d.appendChild(dl);
+  const lines = el('div', 'lines'); d.appendChild(lines);
+  const acts = el('div', 'acts'); d.appendChild(acts);
+  const share = el('button', 'ui-cta', 'Preparando PDF…'); share.type = 'button'; share.disabled = true; acts.appendChild(share);
+  const note = el('p', 'note'); d.appendChild(note);
+  if (i.deposit_id) { const a = el('a', 'ui-btn2', 'Abrir su depósito'); a.href = './depositos.html?dep=' + encodeURIComponent(i.deposit_id); acts.appendChild(a); }
+  if (i.kind === 'F' && !rectificadas.has(i.id) && mfSpaceCan('todo')) { const a = el('a', 'ui-btn2', 'Rectificar esta factura'); a.href = './depositos.html?rectificar=' + encodeURIComponent(i.id); acts.appendChild(a); }
+  const x = el('button', 'ui-btn2', 'Cerrar'); x.type = 'button'; x.addEventListener('click', () => MFUI.closeSheet()); acts.appendChild(x);
+
+  // Conceptos (se piden al abrir: la lista no los trae)
+  (detalle[i.id] ? Promise.resolve(detalle[i.id]) : sb.from('invoices').select('lines').eq('id', i.id).maybeSingle().then(r => (detalle[i.id] = (r.data && r.data.lines) || [])))
+    .then(ls => { ls.forEach(l => { const r = el('div'), a = el('span', '', l.name || l.code || ''); a.appendChild(el('small', '', Number(l.units) + ' × ' + money(Number(l.price)))); r.appendChild(a); r.appendChild(el('span', 'num', money(Number(l.base)))); lines.appendChild(r); }); })
+    .catch(() => {});
+  // PDF: la copia que se guardó al emitir (idéntica a la que recibió el cliente)
+  sb.rpc('invoice_pdf_leer', { p_invoice: i.id }).then(r => {
+    if (r.error || !r.data) {
+      share.remove();
+      note.textContent = r.error ? 'No se ha podido leer el PDF. Comprueba la conexión.' : 'Esta factura no tiene copia del PDF guardada. Ábrela desde su depósito para generarlo.';
+      return;
+    }
+    const file = pdfFile(i, r.data);
+    share.textContent = 'Compartir o guardar el PDF'; share.disabled = false;
+    share.addEventListener('click', () => compartir(file));
+  }, () => { share.remove(); note.textContent = 'No se ha podido leer el PDF. Comprueba la conexión.'; });
+}
+
+// ================= CSV PARA LA GESTORÍA =================
+function exportar(){
+  const rows = delPeriodo().slice().sort((a, b) => a.issue_date < b.issue_date ? -1 : a.issue_date > b.issue_date ? 1 : a.number - b.number);
+  if (!rows.length) { showToast('No hay facturas en este periodo'); return; }
+  const byId = new Map(invs.map(r => [r.id, r]));
+  const num = n => String((parseFloat(n) || 0).toFixed(2)).replace('.', ','), q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  const head = ['Número', 'Fecha expedición', 'Fecha operación', 'Tipo', 'Cliente', 'NIF', 'Base', 'IVA', 'Recargo equivalencia', 'Total', 'Forma de pago', 'Depósito', 'Rectifica a', 'Motivo', 'Emitida por'];
+  if (!SOLO_DEP) head.push('Cobro');
+  const out = [head.map(q).join(';')].concat(rows.map(r => {
+    const f = [r.full_number, fnum(r.issue_date), fnum(r.operation_date), r.kind === 'R' ? 'Rectificativa' : 'Factura', (r.customer || {}).name, (r.customer || {}).nif, num(r.base), num(r.iva), num(r.re), num(r.total),
+      PAGO[r.payment_method] || r.payment_method || '', r.deposit_number != null ? r.deposit_number : '', r.rectifies_id ? ((byId.get(r.rectifies_id) || {}).full_number || '') : '', r.rectify_reason || '',
+      autor(r) === YO ? 'Yo' : nombreDe(autor(r))];
+    if (!SOLO_DEP) { const e = estadoCobro(r); f.push(e === 'cobrada' ? 'Cobrada' : e === 'pendiente' ? 'Pendiente' : ''); }
+    return f.map(q).join(';');
+  }));
+  const blob = new Blob(['\ufeff' + out.join('\r\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Facturas_expedidas_' + st.year + (st.q ? '_T' + st.q : '') + '.csv';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+// ================= INICIO =================
+(async function init(){
+  const { data:{ session }, error } = await sb.auth.getSession();
+  if (error || !session){ window.location.href = './tesoreria.html'; return; }
+  document.querySelectorAll('[data-ui-icon]').forEach(e => { e.innerHTML = MFUI.icon(e.getAttribute('data-ui-icon')); });
+  $('year').addEventListener('change', e => { st.year = parseInt(e.target.value, 10); render(); });
+  let t; $('q').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { st.text = e.target.value.trim(); render(); }, 150); });
+  $('csv').addEventListener('click', exportar);
+  mfFast.start(() => document.querySelector('.ui-sheet') ? null : load());   // pinta con lo guardado y refresca por detrás
+  await load();
+  $('loadingScreen').style.display = 'none';
+  $('app').style.display = 'block';
+})();
+</script>
+</body>
+</html>

@@ -117,7 +117,7 @@
   if (!/\.html$/.test(page)) page = 'index.html';
   var TABS = [
     { id: 'inicio', name: 'Inicio', icon: 'casa', href: './index.html', pages: ['index.html'] },
-    { id: 'operativa', name: 'Depósitos', icon: 'caja', href: './depositos.html', pages: ['depositos.html', 'contactos.html', 'colaboradores.html', 'ruta.html', 'productos.html'] },
+    { id: 'operativa', name: 'Depósitos', icon: 'caja', href: './depositos.html', pages: ['depositos.html', 'contactos.html', 'colaboradores.html', 'ruta.html', 'productos.html', 'facturas.html'] },
     { id: 'finanzas', name: 'Finanzas', icon: 'barras', href: './tesoreria.html', pages: ['tesoreria.html', 'pagos.html', 'recaudacion.html', 'dashboard.html', 'plan_financiero_magilu.html'] },
     { id: 'cobros', name: 'Cobros', icon: 'correo', href: './cobros.html', pages: ['cobros.html'] }
   ];
@@ -126,7 +126,7 @@
   // Colaborador de depósitos: solo lo que necesita para visitar tiendas (la Ruta se abre desde Inicio, Depósitos y «+»)
   var DEP_TABS = [
     { id: 'inicio', name: 'Inicio', icon: 'casa', href: './index.html', pages: ['index.html'] },
-    { id: 'operativa', name: 'Depósitos', icon: 'caja', href: './depositos.html', pages: ['depositos.html', 'ruta.html'] },
+    { id: 'operativa', name: 'Depósitos', icon: 'caja', href: './depositos.html', pages: ['depositos.html', 'ruta.html', 'facturas.html'] },
     { id: 'contactos', name: 'Contactos', icon: 'persona', href: './contactos.html', pages: ['contactos.html'] },
     { id: 'finanzas', name: 'Finanzas', icon: 'barras', href: './tesoreria.html', pages: ['tesoreria.html', 'pagos.html', 'recaudacion.html', 'dashboard.html', 'plan_financiero_magilu.html', 'cobros.html'] }
   ];

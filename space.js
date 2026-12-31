@@ -50,7 +50,7 @@
   var active = (sel && list.find(function (s) { return s.id === sel; })) || ownEntry();
   // Colaborador (rol 'depositos' en el espacio de otro): no elige espacio. Su trabajo diario
   // (Inicio, Depósitos, Contactos, Ruta) vive en el espacio del dueño; sus finanzas, en el suyo.
-  var WORK = ['index.html', 'depositos.html', 'contactos.html', 'ruta.html'];
+  var WORK = ['index.html', 'depositos.html', 'contactos.html', 'ruta.html', 'facturas.html'];
   function bossOf(l) { return l.find(function (s) { return !s.propio && s.rol === 'depositos'; }) || null; }
   var boss = bossOf(list);
   if (boss) active = WORK.indexOf(page) >= 0 ? boss : ownEntry();
@@ -76,7 +76,7 @@
   window.mfHasColabs = function () { return list.some(function (x) { return x.rol === 'completo'; }); };
 
   // En un espacio donde solo tienes Depósitos (más Contactos y Ruta), cualquier otra pantalla lleva a Depósitos
-  if (foreign && active.rol === 'depositos' && page !== 'depositos.html' && page !== 'ruta.html' && page !== 'contactos.html' && page !== 'index.html') {
+  if (foreign && active.rol === 'depositos' && page !== 'depositos.html' && page !== 'ruta.html' && page !== 'contactos.html' && page !== 'index.html' && page !== 'facturas.html') {
     location.replace('./depositos.html');
     return;
   }
