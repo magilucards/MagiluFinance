@@ -141,7 +141,7 @@ function badgeEstado(){
   return off ? 'off' : perm === 'granted' ? 'on' : 'pedir';
 }
 function pintarBadge(){
-  const T = { on: 'Activado · se actualiza al abrir Inicio', off: 'Desactivado · toca para activarlo', pedir: 'Toca para activarlo (te pedirá permiso de notificaciones)',
+  const T = { on: 'Activado · cuenta los avisos nuevos y se quita al verlos', off: 'Desactivado · toca para activarlo', pedir: 'Toca para activarlo (te pedirá permiso de notificaciones)',
     denegado: 'Bloqueado: permite las notificaciones de esta app en los Ajustes del iPhone', instalar: 'Añade antes la app a la pantalla de inicio (Compartir → Añadir a pantalla de inicio)', no: 'Este móvil no lo admite' };
   const e = badgeEstado(); $('badgeSub').textContent = T[e]; $('badgeSub').classList.toggle('warn', e === 'denegado' || e === 'instalar');
 }
