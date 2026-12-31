@@ -51,7 +51,8 @@ html.ui-dep-only .op-links { display:none; }
 .search-box { display:flex; align-items:center; gap:10px; background:var(--card); box-shadow:var(--card-shadow); border-radius:24px; padding:0 6px 0 16px; height:48px; color:var(--dim); }
 .search-box input { flex:1; min-width:0; background:transparent !important; border:0 !important; outline:0 !important; padding:0 !important; min-height:46px; color:var(--ink); }
 .dep-tools { display:flex; gap:8px; flex-wrap:wrap; }
-.dep-tools button { flex:1 1 auto; background:var(--card); box-shadow:var(--card-shadow); }
+.dep-tools button, .dep-tools a { flex:1 1 auto; background:var(--card); box-shadow:var(--card-shadow); }
+.dep-tools a, #factView a.btn-secondary { display:inline-flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; }
 
 #depList { overflow:hidden; }
 .dep-card { display:flex; align-items:center; gap:12px; padding:13px 16px; cursor:pointer; min-height:64px; }
@@ -397,6 +398,7 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
     </label>
     <div class="dep-tools">
       <button class="btn-secondary" id="btnFacturar" title="Depósitos recontados pendientes de crear factura">Facturar a Holded</button>
+      <a class="btn-secondary" id="btnLibro" href="./facturas.html" title="Todas las facturas emitidas: buscar, descargar el PDF y rectificar">Facturas emitidas</a>
       <button class="btn-secondary" id="btnSyncCal" title="Crea los cobros pendientes que falten (el calendario A/B lo recalcula el servidor al facturar)">Sincronizar cobros</button>
     </div>
     <div id="depList" class="ui-card"></div>
@@ -576,6 +578,7 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
         <select id="invYear" aria-label="Año" style="width:auto;min-width:96px;"></select>
         <button class="btn-secondary" id="invCsv">Exportar libro (CSV)</button>
         <button class="btn-secondary" id="invIssuer">Mis datos de facturación</button>
+        <a class="btn-secondary" href="./facturas.html">Ver el libro completo</a>
       </div>
       <div id="invList"></div>
     </div>
@@ -3674,6 +3677,13 @@ window.addEventListener('mf:synced', ()=>{
   try {
     const depId = new URLSearchParams(location.search).get('dep');
     if (depId && allDeposits.some(d=>d.id===depId)) await openDeposit(depId);
+    // Rectificar una factura desde el libro de facturas (facturas.html)
+    const rectId = new URLSearchParams(location.search).get('rectificar');
+    if (rectId && mfSpaceCan('todo')) {
+      history.replaceState(null, '', location.pathname);
+      openFacturacionView();
+      if (await loadInvoice(rectId)) await rectifyInvoiceFlow(rectId);
+    }
     const nuevoCli = new URLSearchParams(location.search).get('nuevo');
     if (!depId && nuevoCli && clients.some(c=>c.id===nuevoCli)) {
       openNewForClient(nuevoCli, new URLSearchParams(location.search).get('loc'));
