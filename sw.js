@@ -8,7 +8,7 @@
 //  · Supabase: nunca se guarda aquí (los datos sin conexión los gestiona offline.js;
 //    el arranque rápido, fast.js, en su propia caché «mf-datos»).
 
-const CACHE_NAME = 'magilu-finance-v90';  // ← subir este número en cada despliegue importante
+const CACHE_NAME = 'magilu-finance-v91';  // ← subir este número en cada despliegue importante
 const PRECACHE = [
   './',
   './index.html',

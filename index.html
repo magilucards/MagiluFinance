@@ -147,6 +147,11 @@ main#home { max-width: 760px; margin: 0 auto; }
     <div class="colab-more"><span>Ver facturas y detalle</span><span class="ui-chev" data-ui-icon="chev"></span></div>
   </a>
 
+    <section class="ui-card only-full" id="cardAvisos" style="display:none;padding:6px 0;" aria-label="Avisos">
+      <div class="home-row" style="padding:10px 16px 4px;font-size:16px;"><span>Avisos</span><span class="ui-tag neutral" id="avisosN"></span></div>
+      <div id="avisosList"></div>
+    </section>
+
     <h2 class="ui-h2">Para hoy</h2>
 
     <div class="ui-card pad" id="cardRec">
@@ -226,6 +231,7 @@ async function checkAuth() {
 
 const fmtMoney2 = n => MFUI.money(n, 2);
 const fmtInt = n => MFUI.int(n);
+const AVISO_VISITA_DIAS = 45;   // una tienda con depósito abierto más de estos días sin recuento sale en Avisos
 function isoDate(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 function plural(n, uno, varios) { return fmtInt(n) + ' ' + (n === 1 ? uno : varios); }
@@ -366,6 +372,7 @@ async function loadMetrics() {
   const mes = new Date(hoy.getFullYear(), hoy.getMonth(), 1), ant = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
   $('heroLabel').textContent = 'Beneficio de ' + MESES[mes.getMonth()];
   const soloDep = !!(window.MFUI && MFUI.depOnly());   // colaborador de depósitos: sin finanzas
+  const avisos = [];   // lo que pide atención hoy: recibos que vencen, cobros que entran o se pasan, tiendas sin visitar
   if (!soloDep) loadColab(mes);
   loadRuta();
 
@@ -440,6 +447,11 @@ async function loadMetrics() {
     const sinFirma = deps.filter(d => { const c = cli.get(d.client_id); return c && c.requires_signature && !firmado.has(d.id + '|' + (d.status === 'abierto' ? 'entrega' : 'recuento')); });
     $('firmaTitle').textContent = sinFirma.length ? plural(sinFirma.length, 'depósito sin firmar', 'depósitos sin firmar') : 'Ningún depósito sin firmar';
     $('firmaSub').textContent = sinFirma.length ? 'De clientes que exigen firma' : '';
+    // Aviso: tiendas con depósito abierto desde hace más de 45 días sin recuento
+    const hoyIso = isoDate(new Date()), dias = iso => Math.round((new Date(hoyIso + 'T12:00:00') - new Date(iso + 'T12:00:00')) / 86400000);
+    const viejos = deps.filter(d => d.status === 'abierto' && d.delivery_date && dias(d.delivery_date) > AVISO_VISITA_DIAS).sort((a, b) => a.delivery_date.localeCompare(b.delivery_date));
+    if (viejos.length) avisos.push({ p: 3, ic: 'tienda', col: 'violet', t: plural(viejos.length, 'tienda sin visitar', 'tiendas sin visitar') + ' hace más de ' + AVISO_VISITA_DIAS + ' días',
+      d: nombre(viejos[0].client_id) + ': ' + dias(viejos[0].delivery_date) + ' días desde la entrega', href: viejos.length === 1 ? './depositos.html?dep=' + encodeURIComponent(viejos[0].id) : './depositos.html#abiertos' });
   } catch (e) {
     console.error(e);
     $('recSub').textContent = 'No se ha podido cargar'; $('firmaSub').textContent = 'No se ha podido cargar';
@@ -457,6 +469,12 @@ async function loadMetrics() {
         const t7 = ev.filter(e => e.fecha <= en7).reduce((s, e) => s + e.importe, 0);
         const faltan = mfPagos.porCuenta(ev, pa.error ? [] : pa.data, hoyP).filter(c => c.falta);
         const fcorta = iso => new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
+        // Avisos: recibos que vencen en 3 días y cuentas a las que no les llega el saldo
+        const en3 = mfPagos.addDays(hoyP, 3), cuando = f => f === hoyP ? 'hoy' : f === mfPagos.addDays(hoyP, 1) ? 'mañana' : 'el ' + fcorta(f);
+        faltan.slice(0, 2).forEach(c => avisos.push({ p: 0, ic: 'reloj', col: 'red', t: 'Falta saldo en ' + ((c.cuenta && c.cuenta.label) || 'una cuenta'), d: 'Para lo que se cobra ' + cuando(c.falta.fecha), href: './pagos.html' }));
+        const pronto = ev.filter(e => e.fecha <= en3);
+        pronto.slice(0, 3).forEach(e => avisos.push({ p: 1, ic: 'reloj', col: 'amber', t: 'Vence ' + cuando(e.fecha) + ': ' + e.concepto, d: fmtMoney2(e.importe), href: './pagos.html' }));
+        if (pronto.length > 3) avisos.push({ p: 1, ic: 'reloj', col: 'amber', t: 'Y ' + plural(pronto.length - 3, 'recibo más', 'recibos más') + ' en 3 días', d: fmtMoney2(pronto.slice(3).reduce((s, e) => s + e.importe, 0)), href: './pagos.html' });
         $('cardPagos').style.display = '';
         $('cardPagos').classList.toggle('warn', faltan.length > 0);
         $('pagosTitle').textContent = ev.length ? 'Pagos en 7 días: ' + fmtMoney2(t7) : 'Pagos y financiaciones';
@@ -469,13 +487,49 @@ async function loadMetrics() {
 
   // Facturas por cobrar (cobros pendientes de Tesorería)
   if (!soloDep) try {
-    const pc = await fetchAll(() => sb.from('pending_collections').select('id,amount,status').eq('status', 'pendiente').order('id'));
+    const pc = await fetchAll(() => sb.from('pending_collections').select('id,amount,status,expected_date').eq('status', 'pendiente').order('id'));
+    // Avisos: cobros que entran en 3 días y cobros con la fecha ya pasada
+    const hoyC = isoDate(new Date()), lim = isoDate(new Date(Date.now() + 3 * 86400000)), eur = l => fmtMoney2(l.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0));
+    const entran = pc.filter(p => p.expected_date && p.expected_date >= hoyC && p.expected_date <= lim), pasados = pc.filter(p => p.expected_date && p.expected_date < hoyC);
+    if (pasados.length) avisos.push({ p: 2, ic: 'correo', col: 'red', t: plural(pasados.length, 'cobro con la fecha pasada', 'cobros con la fecha pasada'), d: eur(pasados) + ' sin cobrar', href: './cobros.html' });
+    if (entran.length) avisos.push({ p: 2, ic: 'euro', col: 'green', t: plural(entran.length, 'cobro entra', 'cobros entran') + ' en 3 días', d: eur(entran) + ' · márcalos como cobrados cuando lleguen', href: './tesoreria.html#cobros' });
     $('cobrosTitle').textContent = pc.length ? plural(pc.length, 'factura por cobrar', 'facturas por cobrar') : 'Nada por cobrar';
     $('tileCobros').textContent = fmtMoney2(pc.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0));
     $('cobrosSub').textContent = pc.length ? fmtMoney2(pc.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0)) + ' pendientes' : '';
   } catch (e) {
     console.error(e);
     $('cobrosSub').textContent = 'No se ha podido cargar'; $('tileCobros').textContent = '—';
+  }
+
+  // Aviso: liquidación del mes pasado de un colaborador sin cerrar o sin pagar
+  if (!soloDep && window.mfHasColabs && mfHasColabs() && window.MF_SPACE && MF_SPACE.propio) try {
+    const ant = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1), k = isoDate(ant);
+    const [lq, pn] = await Promise.all([sb.rpc('colab_liquidaciones_ver', { p_colab: null }), sb.rpc('colab_panel', { p_colab: null })]);
+    if (!lq.error && !pn.error && pn.data && pn.data.colab) {
+      const nom = ((pn.data.colabs || []).find(c => c.id === pn.data.colab) || {}).nombre || 'tu colaborador';
+      const l = (lq.data || []).find(x => x.mes === k && x.colab === pn.data.colab);
+      const vendio = (pn.data.ventas || []).some(v => v.cuenta && v.status === 'facturado' && (v.invoice_date || '').slice(0, 7) === k.slice(0, 7));
+      if (!l && vendio) avisos.push({ p: 4, ic: 'persona', col: 'amber', t: 'Liquidación de ' + MESES[ant.getMonth()] + ' de ' + nom + ' sin cerrar', d: 'Ciérrala para fijar la cuenta del mes', href: './colaboradores.html' });
+      else if (l && !l.pagada_el && +l.a_pagar > 0) avisos.push({ p: 4, ic: 'persona', col: 'amber', t: 'Liquidación de ' + MESES[ant.getMonth()] + ' de ' + nom + ' sin pagar', d: fmtMoney2(+l.a_pagar), href: './colaboradores.html' });
+    }
+  } catch (e) { console.error('aviso liquidación', e); }
+
+  // Pinta los avisos (lo más urgente arriba). Sin avisos, la tarjeta no aparece.
+  if (!soloDep) {
+    const box = $('avisosList'); box.textContent = '';
+    avisos.sort((a, b) => a.p - b.p);
+    $('cardAvisos').style.display = avisos.length ? '' : 'none';
+    $('avisosN').textContent = avisos.length;
+    avisos.forEach(a => {
+      const r = document.createElement('a'); r.className = 'ui-li'; r.href = a.href;
+      const ic = document.createElement('span'); ic.className = 'ui-ic ' + a.col; ic.innerHTML = MFUI.icon(a.ic);
+      const g = document.createElement('span'); g.className = 'grow';
+      const t = document.createElement('span'); t.className = 'ui-b'; t.textContent = a.t;
+      const d = document.createElement('span'); d.className = 'ui-d'; d.textContent = a.d;
+      g.appendChild(t); g.appendChild(d); r.appendChild(ic); r.appendChild(g);
+      const ch = document.createElement('span'); ch.className = 'ui-chev'; ch.innerHTML = MFUI.icon('chev'); r.appendChild(ch);
+      box.appendChild(r);
+    });
   }
 }
 
