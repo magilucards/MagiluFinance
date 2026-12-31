@@ -520,6 +520,8 @@ async function loadMetrics() {
     avisos.sort((a, b) => a.p - b.p);
     $('cardAvisos').style.display = avisos.length ? '' : 'none';
     $('avisosN').textContent = avisos.length;
+    // Número en el icono de la app (globo rojo): los avisos que hay ahora. Solo si el móvil lo permite y lo has activado en Ajustes.
+    try { if (navigator.setAppBadge && localStorage.getItem('mf_badge') !== 'off') { avisos.length ? navigator.setAppBadge(avisos.length).catch(() => {}) : navigator.clearAppBadge().catch(() => {}); } } catch (e) { /* noop */ }
     avisos.forEach(a => {
       const r = document.createElement('a'); r.className = 'ui-li'; r.href = a.href;
       const ic = document.createElement('span'); ic.className = 'ui-ic ' + a.col; ic.innerHTML = MFUI.icon(a.ic);
