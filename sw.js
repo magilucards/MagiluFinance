@@ -8,7 +8,7 @@
 //  · Supabase: nunca se guarda aquí (los datos sin conexión los gestiona offline.js;
 //    el arranque rápido, fast.js, en su propia caché «mf-datos»).
 
-const CACHE_NAME = 'magilu-finance-v94';  // ← subir este número en cada despliegue importante
+const CACHE_NAME = 'magilu-finance-v95';  // ← subir este número en cada despliegue importante
 const PRECACHE = [
   './',
   './index.html',
@@ -116,4 +116,24 @@ self.addEventListener('fetch', (event) => {
       });
     })
   );
+});
+
+// Notificaciones push: el servidor avisa una vez al día de lo nuevo (recibos, cobros, visitas).
+// Se muestra la notificación y se pone el número en el icono; al tocarla se abre Inicio.
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = {}; }
+  const jobs = [self.registration.showNotification(d.title || 'Magilu Finance', {
+    body: d.body || '', icon: './icon-192.png', tag: 'mf-avisos', data: { url: d.url || './index.html' }
+  })];
+  if (d.badge != null && self.navigator && self.navigator.setAppBadge) jobs.push(self.navigator.setAppBadge(d.badge).catch(() => {}));
+  event.waitUntil(Promise.all(jobs));
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || './index.html', self.registration.scope).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if ('focus' in c) { if ('navigate' in c) c.navigate(url).catch(() => {}); return c.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });
