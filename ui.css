@@ -330,6 +330,14 @@ body.ui-sheet-open .ui-nav, body.ui-modal-open .ui-nav { transform: translateY(1
 .ui-tag.neutral { background: var(--line); color: var(--ink); }
 .ui-tag.up { background: var(--upbg); color: var(--up); }
 .ui-tag.bad { background: var(--badbg); color: var(--bad); }
+/* Secciones de la pestaña: fila bajo la barra superior, igual en todas sus pantallas */
+.ui-sub { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; box-sizing: border-box; max-width: 100%; margin: 0 0 10px; padding: 2px calc(16px + var(--safe-r)) 6px calc(16px + var(--safe-l)); }
+.ui-sub[hidden] { display: none !important; }
+.ui-sub::-webkit-scrollbar { display: none; }
+.ui-sub a { flex: none; display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 18px; font: 600 14px/1 var(--font); color: var(--dim); background: var(--card); box-shadow: var(--card-shadow); text-decoration: none; white-space: nowrap; }
+.ui-sub a[aria-current="page"] { background: var(--ink); color: var(--bg); box-shadow: none; }
+body:has(#authScreen.active) .ui-sub, body:has(#authScreen[style*="flex"]) .ui-sub, body:has(#listView.hidden) .ui-sub, body.ui-modal-open .ui-sub { display: none !important; }
+@media print { .ui-sub { display: none !important; } }
 /* Fila de filtros (píldoras) con desplazamiento horizontal propio */
 .ui-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
 .ui-chips::-webkit-scrollbar { display: none; }

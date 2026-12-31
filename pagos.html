@@ -331,7 +331,7 @@ function renderCobrar(total){
   if (resto.length) mrow(box, 'Otras formas de pago', plural(resto.length, 'factura', 'facturas'), money(suma(resto)));
   mrow(box, 'Te deben en total', '', money(total), 'sum');
   if (hechoPor && hechoPor.length > 1) hechoPor.forEach(h => mrow(box, 'Hecho por ' + h.quien, plural(h.n, 'factura', 'facturas'), money(h.eur), 'off'));
-  const m = el('a', 'more'); m.href = './tesoreria.html#cobros'; m.appendChild(el('span', '', 'Ver y marcar cobros en Tesorería')); m.appendChild(el('span', '', '›')); box.appendChild(m);
+  const m = el('a', 'more'); m.href = './tesoreria.html#cobros'; m.appendChild(el('span', '', 'Ver y marcar cobros en Cobros')); m.appendChild(el('span', '', '›')); box.appendChild(m);
   // Cómo van los recordatorios automáticos (solo en tu propio espacio)
   const bot = $('bot'); bot.style.display = cobros ? 'flex' : 'none'; if (!cobros) return;
   const ds = cobros.deudores || [], venc = ds.reduce((s, d) => s + parseFloat(d.total), 0);

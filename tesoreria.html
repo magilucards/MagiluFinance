@@ -402,11 +402,8 @@ h2.main-title, .section-title { font-size:20px !important; font-weight:700 !impo
 .fin-forecast .row b { font-weight:700; white-space:nowrap; }
 .fin-forecast .row b.neg { color:var(--bad); }
 .fin-forecast .row small { display:block; font-size:13px; color:var(--dim); font-weight:400; }
-.fin-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0 0 14px; }
-.fin-links a { display:flex; flex-direction:column; gap:8px; padding:12px; text-decoration:none; min-width:0; }
-.fin-links .ui-b { font-size:15px; overflow:hidden; text-overflow:ellipsis; }
-html.ui-dep-only .fin-links { display:none; }
-  html.ui-colab .fin-links a[href="./cobros.html"] { display:none; }   /* los cobros los lleva el dueño */
+/* Dueño: lo pendiente de cobro vive en la pestaña Cobros; aquí quedan Tesorería y Calendario */
+html.ui-split:not(.ui-view-cobros) .tab[data-tab="pendientes"], html.ui-split:not(.ui-view-cobros) .tab[data-tab="pagos"], html.ui-view-cobros .tabs { display:none !important; }
 
 .alert { display:flex !important; align-items:flex-start; gap:10px; border:0 !important; border-radius:20px !important; padding:13px 16px !important; margin:0 0 10px !important; font-size:15px !important; background:var(--warnbg) !important; color:var(--warn) !important; }
 .alert.success { background:var(--upbg) !important; color:var(--up) !important; }
@@ -576,13 +573,6 @@ body.ui-bulk-open .ui-nav { transform:translateY(140%); opacity:0; pointer-event
     <div class="kpi-grid" id="kpiGrid"></div>
     <div id="alertsContainer"></div>
     <div class="fin-forecast" id="finForecast"></div>
-    <div class="fin-links">
-      <a class="ui-card" href="./cobros.html"><span class="ui-ic amber" data-ui-icon="correo"></span><span class="ui-b">Cobros</span></a>
-      <a class="ui-card" href="./pagos.html"><span class="ui-ic red" data-ui-icon="reloj"></span><span class="ui-b">Pagos</span></a>
-      <a class="ui-card" href="./dashboard.html"><span class="ui-ic" data-ui-icon="grafico"></span><span class="ui-b">Análisis</span></a>
-      <a class="ui-card" href="./recaudacion.html"><span class="ui-ic green" data-ui-icon="dinero"></span><span class="ui-b">Recaudación</span></a>
-      <a class="ui-card" href="./plan_financiero_magilu.html"><span class="ui-ic violet" data-ui-icon="plan"></span><span class="ui-b">Plan</span></a>
-    </div>
     <div class="toolbar">
       <button class="btn btn-primary" onclick="openMovementModal()">+ Registrar movimiento</button>
       <button class="btn" onclick="toggleHistorial()">Ver historial</button>
@@ -1557,8 +1547,9 @@ document.addEventListener('keydown', (e) => {
 // ============================================
 function switchTab(tabName) {
   if (tabName !== 'pendientes') document.body.classList.remove('ui-bulk-open');
-  if (window.MFUI) MFUI.setTitle({ liquidez:'Tesorería', pendientes:'Cobros', pagos:'Pagos', calendario:'Calendario' }[tabName] || 'Tesorería');
-  var ft = document.getElementById('finTitle'); if (ft) ft.textContent = { liquidez:'Tesorería', pendientes:'Cobros', pagos:'Pagos', calendario:'Calendario' }[tabName] || 'Tesorería';
+  const TT = { liquidez:'Tesorería', pendientes:'Cobros pendientes', pagos:'Cobros por forma de pago', calendario:'Calendario' };
+  if (window.MFUI) MFUI.setTitle(TT[tabName] || 'Tesorería');
+  var ft = document.getElementById('finTitle'); if (ft) ft.textContent = TT[tabName] || 'Tesorería';
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
   document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + tabName));
   if (tabName === 'calendario') renderCalendar();

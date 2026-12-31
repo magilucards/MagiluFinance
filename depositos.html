@@ -39,13 +39,6 @@ body.ui-detail-open .app-header { display:none; }
 /* ===== LISTA ===== */
 .list-view { display:flex; flex-direction:column; gap:14px; }
 .list-view.hidden { display:none; }
-.op-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-.op-links a { padding:12px; text-decoration:none; display:flex; align-items:center; gap:10px; min-width:0; }
-@media (max-width:424px){ .op-links .ui-ic { display:none; } }   /* pantallas estrechas: sin icono, para que «Colaboradores» quepa entero */
-.op-links a > span:last-child { min-width:0; }
-.op-links .ui-b, .op-links .ui-d { display:block; }
-.op-links .ui-d { font-size:13px; }
-html.ui-dep-only .op-links { display:none; }
 .filter-btn.person { display:inline-flex; align-items:center; gap:6px; }
 .filter-btn.person.active { background:var(--warn); color:var(--warnbg); }
 .search-box { display:flex; align-items:center; gap:10px; background:var(--card); box-shadow:var(--card-shadow); border-radius:24px; padding:0 6px 0 16px; height:48px; color:var(--dim); }
@@ -380,10 +373,6 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
 
   <!-- ===== VISTA LISTA ===== -->
   <div class="list-view" id="listView">
-    <div class="op-links">
-      <a class="ui-card" href="./contactos.html"><span class="ui-ic violet"><span data-ui-icon="personas"></span></span><span><span class="ui-b">Clientes</span><span class="ui-d">Fichas y condiciones</span></span></a>
-      <a class="ui-card" href="./colaboradores.html"><span class="ui-ic amber"><span data-ui-icon="persona"></span></span><span><span class="ui-b">Colaboradores</span><span class="ui-d">Ventas y comisiones</span></span></a>
-    </div>
     <div class="ui-chips filters" role="group" aria-label="Filtrar por estado">
       <button class="filter-btn ui-chip person" id="filterMine" style="display:none;" title="Solo tus clientes y los depósitos en los que has intervenido">Míos</button>
       <button class="filter-btn ui-chip active" data-status="all">Todos</button>
@@ -398,7 +387,6 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
     </label>
     <div class="dep-tools">
       <button class="btn-secondary" id="btnFacturar" title="Depósitos recontados pendientes de crear factura">Facturar a Holded</button>
-      <a class="btn-secondary" id="btnLibro" href="./facturas.html" title="Todas las facturas emitidas: buscar, descargar el PDF y rectificar">Facturas emitidas</a>
       <button class="btn-secondary" id="btnSyncCal" title="Crea los cobros pendientes que falten (el calendario A/B lo recalcula el servidor al facturar)">Sincronizar cobros</button>
     </div>
     <div id="depList" class="ui-card"></div>
