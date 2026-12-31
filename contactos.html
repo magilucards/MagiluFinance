@@ -669,6 +669,12 @@ html.ui-dep-only [data-value="supplier"], html.ui-dep-only [data-value="both"], 
       <button class="filter-btn" data-filter="type" data-value="supplier">Proveedores</button>
       <button class="filter-btn" data-filter="type" data-value="both">Ambos</button>
     </div>
+    <div class="filter-group" id="ownGroup" style="display:none">
+      <span class="filter-label">De quién</span>
+      <button class="filter-btn" data-filter="owner" data-value="mine">Míos</button>
+      <button class="filter-btn" data-filter="owner" data-value="other" id="ownOther">De otro</button>
+      <button class="filter-btn" data-filter="owner" data-value="all">Todos</button>
+    </div>
     <div class="filter-group">
       <span class="filter-label">Estado</span>
       <button class="filter-btn active" data-filter="status" data-value="active">Activos</button>
@@ -817,6 +823,10 @@ html.ui-dep-only [data-value="supplier"], html.ui-dep-only [data-value="both"], 
         </div>
       </div>
 
+      <div class="form-field full only-full" id="rowCaptado" style="display:none">
+        <label for="selCaptado">Cliente de</label>
+        <select id="selCaptado" aria-label="De quién es este cliente"></select>
+      </div>
       <div class="checkbox-row">
         <label class="only-full"><input type="checkbox" name="is_client" id="cbIsClient"> Es cliente (le vendes)</label>
         <label class="only-full"><input type="checkbox" name="is_supplier" id="cbIsSupplier"> Es proveedor (te factura)</label>
@@ -908,6 +918,7 @@ const state = {
   status: 'active',
   vat: 'all',
   province: '',
+  owner: 'all',     // all | mine (captados por mí) | other (captados por otra persona del espacio)
   dep: 'all',       // all | active (con depósito abierto) | none
   cp: '',           // código postal: coincide por el principio (46 = toda la provincia)
   showGenerics: false,
@@ -943,6 +954,27 @@ function showToast(msg, isError = false) {
 }
 
 const SOLO_DEP = !!(window.MFUI && MFUI.depOnly());   // colaborador de depósitos: solo clientes
+// De quién es cada cliente: quien lo captó (sin dato = el dueño del espacio)
+const YO = (window.MF_SPACE && MF_SPACE.uid) || null, DUENO = (window.MF_SPACE && MF_SPACE.id) || null;
+function deQuien(c) { return c.captado_por || DUENO; }
+function nombreDe(id) { return id === YO ? 'ti' : ((window.mfPersonName && mfPersonName(id)) || 'otra persona'); }
+function prepararDeQuien() {
+  const otros = [...new Set(allContacts.filter(c => c.is_client).map(deQuien).filter(id => id && id !== YO))];
+  const g = $('ownGroup'); if (!g) return;
+  const hay = otros.length > 0 && allContacts.some(c => deQuien(c) === YO);
+  g.style.display = (hay || (SOLO_DEP && otros.length > 0)) ? '' : 'none';
+  $('ownOther').textContent = otros.length === 1 ? 'De ' + nombreDe(otros[0]) : 'De otros';
+  // El colaborador empieza viendo solo lo suyo (si tiene algo)
+  if (!prepararDeQuien.hecho) { prepararDeQuien.hecho = true; if (SOLO_DEP && allContacts.some(c => deQuien(c) === YO)) state.owner = 'mine'; }
+  g.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.value === state.owner));
+  // Formulario: quien lleva el espacio completo puede decir de quién es el cliente
+  const sel = $('selCaptado');
+  if (sel && !sel.options.length) {
+    const gente = [[DUENO, DUENO === YO ? 'Mío' : (nombreDe(DUENO))]].concat((window.mfSpaces ? mfSpaces() : []).filter(x => !x.propio && x.id !== DUENO).map(x => [x.id, x.nombre]));
+    gente.forEach(p => { const o = document.createElement('option'); o.value = p[0]; o.textContent = p[1]; sel.appendChild(o); });
+    $('rowCaptado').style.display = gente.length > 1 && !SOLO_DEP ? '' : 'none';
+  }
+}
 function isGenericNif(nif) {
   return nif && nif.startsWith('__') && nif.endsWith('__');
 }
@@ -1032,6 +1064,7 @@ async function loadContacts() {
   }
   activeDeps = new Map();
   (deps || []).forEach(d => activeDeps.set(d.client_id, (activeDeps.get(d.client_id) || 0) + 1));
+  prepararDeQuien();
 
   populateProvinceFilter();
   applyFilters();
@@ -1091,6 +1124,10 @@ function applyFilters() {
   if (state.cp) {
     result = result.filter(c => contactCps(c).some(cp => cp.startsWith(state.cp)));
   }
+
+  // De quién
+  if (state.owner === 'mine') result = result.filter(c => deQuien(c) === YO);
+  else if (state.owner === 'other') result = result.filter(c => deQuien(c) !== YO);
 
   // Depósito activo
   if (state.dep === 'active') result = result.filter(c => activeDeps.has(c.id));
@@ -1186,6 +1223,7 @@ function renderTable() {
     else if (type === 'supplier') typeBadge = '<span class="badge badge-supplier">Proveedor</span>';
     else if (type === 'both') typeBadge = '<span class="badge badge-both">Cliente + Proveedor</span>';
     else typeBadge = '<span class="cell-muted">—</span>';
+    if (c.is_client && deQuien(c) !== YO && $('ownGroup').style.display !== 'none') typeBadge += ' <span class="badge badge-both" title="Cliente captado por ' + escapeHtml(nombreDe(deQuien(c))) + '">' + escapeHtml(nombreDe(deQuien(c))) + '</span>';
 
     let vatBadge = '';
     if (c.vat_regime === 'recargo_equivalencia') vatBadge = '<span class="badge badge-re">RE</span>';
@@ -1293,6 +1331,7 @@ function openModal(id) {
   $('cbIsSupplier').checked = !!c.is_supplier;
   $('cbIsActive').checked = !!c.is_active;
   $('cbRequiresSig').checked = !!c.requires_signature;
+  if ($('selCaptado').options.length) $('selCaptado').value = deQuien(c);
   $('btnDelete').style.display = 'inline-flex';
 
   closeLocForm();
@@ -1446,6 +1485,7 @@ function openNewModal() {
   $('cbIsSupplier').checked = false;
   $('cbIsActive').checked = true;
   $('cbRequiresSig').checked = false;
+  if ($('selCaptado').options.length) $('selCaptado').value = YO || DUENO;
   $('btnDelete').style.display = 'none';
 
   closeLocForm();
@@ -1489,6 +1529,7 @@ async function saveContact(e) {
     is_active: $('cbIsActive').checked,
     requires_signature: $('cbRequiresSig').checked
   };
+  if (!SOLO_DEP && $('rowCaptado').style.display !== 'none' && $('selCaptado').value) payload.captado_por = $('selCaptado').value;
 
   if (!payload.legal_name) {
     showToast('La razón social es obligatoria', true);

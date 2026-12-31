@@ -383,6 +383,7 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
       <a class="ui-card" href="./colaboradores.html"><span class="ui-ic amber"><span data-ui-icon="persona"></span></span><span><span class="ui-b">Colaboradores</span><span class="ui-d">Ventas y comisiones</span></span></a>
     </div>
     <div class="ui-chips filters" role="group" aria-label="Filtrar por estado">
+      <button class="filter-btn ui-chip person" id="filterMine" style="display:none;" title="Solo tus clientes y los depósitos en los que has intervenido">Míos</button>
       <button class="filter-btn ui-chip active" data-status="all">Todos</button>
       <button class="filter-btn ui-chip" data-status="abierto">Abiertos</button>
       <button class="filter-btn ui-chip" data-status="recontado">Recontados</button>
@@ -746,6 +747,7 @@ let searchTerm = '';
 // Columnas de las líneas que pide la app: todas menos el coste (lo pone el servidor y
 // el colaborador, JP en los depósitos de Tomás, no puede leerlo).
 const LINE_COLS = 'id,user_id,deposit_id,product_id,product_code,product_name,qty_delivered,qty_remaining,unit_price,vat_rate,sort_order,created_at,updated_at';
+let filterMine = null;      // colaborador: solo lo suyo (null = sin decidir todavía)
 let filterPeople = false;  // solo depósitos donde ha intervenido otra persona (JP)
 let lineIndex = null;  // deposit_id → texto con referencias y nombres de producto (para el buscador)
 
@@ -831,7 +833,7 @@ async function loadAll(){
   // Todo paginado. Los depósitos vienen de v_deposit_totals con los totales ya calculados en SQL:
   // las líneas solo se piden al abrir un depósito.
   const [cRes, pRes, dRes, lRes, sRes] = await Promise.all([
-    fetchAllPages(()=>sb.from('clients').select('id,nif,legal_name,commercial_name,city,address,postal_code,province,email,phone,vat_regime,is_client,requires_signature',{count:'exact'}).eq('is_client',true).order('legal_name').order('id')),
+    fetchAllPages(()=>sb.from('clients').select('id,nif,legal_name,commercial_name,city,address,postal_code,province,email,phone,vat_regime,is_client,requires_signature,captado_por',{count:'exact'}).eq('is_client',true).order('legal_name').order('id')),
     fetchAllPages(()=>sb.from('products').select('id,code,name,current_price,vat_rate,is_active',{count:'exact'}).order('code').order('id')),
     fetchAllPages(()=>sb.from('v_deposit_totals').select('*',{count:'exact'}).order('delivery_date',{ascending:false}).order('id')),
     fetchAllPages(()=>sb.from('client_locations').select('id,client_id,name,address,city,postal_code,is_active',{count:'exact'}).order('name').order('id')),
@@ -961,7 +963,16 @@ function depPeople(d){
     if (!n) return;
     (out[n] = out[n] || []).push(verb);
   });
+  // Cliente captado por otra persona del espacio
+  const c = clients.find(x=>x.id===d.client_id), cap = c && c.captado_por;
+  if (cap && cap!==owner){ const n = window.mfPersonName ? mfPersonName(cap) : ''; if (n) (out[n] = out[n] || []).unshift('es su cliente'); }
   return out;
+}
+// ¿Es «mío»? (para el colaborador): el cliente lo capté yo o he intervenido en el depósito
+function depMio(d){
+  const yo = window.MF_SPACE ? MF_SPACE.uid : null; if (!yo) return true;
+  const c = clients.find(x=>x.id===d.client_id);
+  return (c && c.captado_por===yo) || d.created_by===yo || d.recontado_por===yo || d.facturado_por===yo;
 }
 function peopleChipHtml(d){
   const p = depPeople(d);
@@ -1086,7 +1097,15 @@ function renderList(){
   // Botón de persona: aparece si hay depósitos con intervención de otra persona
   const conPersona = allDeposits.filter(d=>Object.keys(depPeople(d)).length);
   const fp = $('filterPeople');
-  if (conPersona.length){
+  // Colaborador: chip «Míos», activo de entrada si tiene algo suyo
+  const fm = $('filterMine'), soloDep = !!(window.MFUI && MFUI.depOnly());
+  if (soloDep){
+    const mios = allDeposits.filter(depMio).length;
+    if (filterMine===null) filterMine = mios > 0;
+    fm.style.display = ''; fm.textContent = 'Míos (' + mios + ')'; fm.classList.toggle('active', filterMine);
+    if (filterMine) result = result.filter(depMio);
+  } else fm.style.display = 'none';
+  if (conPersona.length && !soloDep){
     const nombres = [...new Set(conPersona.flatMap(d=>Object.keys(depPeople(d))))];
     fp.style.display = ''; fp.innerHTML = MFUI.icon('persona') + escapeHtml(nombres.join(', ') + ' (' + conPersona.length + ')');
   } else { fp.style.display = 'none'; filterPeople = false; }
@@ -1100,8 +1119,8 @@ function renderList(){
   }
   const cont=$('depList');
   if (result.length===0){
-    cont.innerHTML = searchTerm || filterStatus!=='all'
-      ? `<div class="empty-state"><div class="empty-state-title">Ningún depósito coincide</div><div class="empty-state-sub">prueba con otra palabra o quita el filtro de estado</div></div>`
+    cont.innerHTML = searchTerm || filterStatus!=='all' || filterMine
+      ? `<div class="empty-state"><div class="empty-state-title">Ningún depósito coincide</div><div class="empty-state-sub">prueba con otra palabra o quita los filtros</div></div>`
       : `<div class="empty-state"><div class="empty-state-title">No hay depósitos</div><div class="empty-state-sub">pulsa "+ Nuevo depósito" para crear el primero</div></div>`;
     return;
   }
@@ -3498,6 +3517,7 @@ function bindEvents(){
   $('btnInvoice').addEventListener('click', guarded(async ()=>{ if (editing) await facturarUnoHolded(editing.id); }));
   $('btnSendEmail').addEventListener('click', guarded(enviarFacturaEmail));
   $('filterPeople').addEventListener('click', ()=>{ filterPeople = !filterPeople; renderList(); });
+  $('filterMine').addEventListener('click', ()=>{ filterMine = !filterMine; renderList(); });
   $('btnPayMethod').addEventListener('click', guarded(changePaymentMethod));
   $('btnNextDeposit').addEventListener('click', ()=>{ const cid = editing ? editing.client_id : null; openNewForClient(cid, editing ? editing.location_id : null); });
   $('btnSyncCal').addEventListener('click', guarded(syncAllCalendarDays));
