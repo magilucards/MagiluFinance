@@ -149,6 +149,11 @@ table { font-variant-numeric: tabular-nums; }
   display: flex; align-items: center; gap: 10px; color: var(--ink);
   transition: background .25s; border-bottom: 1px solid transparent;
 }
+/* Es un <header>: los estilos propios de cada pantalla para «header» no deben moverla */
+header.ui-top {
+  margin: 0 !important; grid-template-columns: none !important;
+  padding: 10px calc(16px + var(--safe-r)) 10px calc(16px + var(--safe-l)) !important;
+}
 .ui-top.scrolled {
   background: var(--glass); border-bottom-color: var(--line);
   -webkit-backdrop-filter: blur(14px) saturate(190%);
@@ -457,5 +462,6 @@ input[type="date"], input[type="month"], input[type="time"], input[type="datetim
 input[type="date"]::-webkit-date-and-time-value, input[type="month"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; min-height: 1.3em; }
 
 /* Pantalla de acceso: sin barras de la app hasta que haya sesión */
-body:has(#authScreen:not([style*="display: none"]):not([style*="display:none"])) .ui-top,
-body:has(#authScreen:not([style*="display: none"]):not([style*="display:none"])) .ui-nav { display: none !important; }
+/* (Tesorería la muestra con style="display:flex"; Recaudación, con la clase .active) */
+body:has(#authScreen.active) .ui-top, body:has(#authScreen[style*="flex"]) .ui-top,
+body:has(#authScreen.active) .ui-nav, body:has(#authScreen[style*="flex"]) .ui-nav { display: none !important; }
