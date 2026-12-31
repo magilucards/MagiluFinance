@@ -231,7 +231,7 @@ async function checkAuth() {
 
 const fmtMoney2 = n => MFUI.money(n, 2);
 const fmtInt = n => MFUI.int(n);
-const AVISO_VISITA_DIAS = 45;   // una tienda con depósito abierto más de estos días sin recuento sale en Avisos
+const AVISO_VISITA_DIAS = 90;   // una tienda con depósito abierto más de estos días sin recuento sale en Avisos (cada contacto puede tener su plazo)
 function isoDate(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 function plural(n, uno, varios) { return fmtInt(n) + ' ' + (n === 1 ? uno : varios); }
@@ -423,7 +423,7 @@ async function loadMetrics() {
   try {
     const [deps, clients, sigs] = await Promise.all([
       fetchAll(() => sb.from('v_deposit_totals').select('id,client_id,status,regime,holded_invoice_id,dia,total,delivery_date,recount_date').order('id')),
-      fetchAll(() => sb.from('clients').select('id,legal_name,commercial_name,requires_signature').order('id')),
+      fetchAll(() => sb.from('clients').select('id,legal_name,commercial_name,requires_signature,visita_dias').order('id')),
       fetchAll(() => sb.from('deposit_signatures').select('deposit_id,moment,voided_at').order('id'))
     ]);
     const cli = new Map(clients.map(c => [c.id, c]));
@@ -449,9 +449,10 @@ async function loadMetrics() {
     $('firmaSub').textContent = sinFirma.length ? 'De clientes que exigen firma' : '';
     // Aviso: tiendas con depósito abierto desde hace más de 45 días sin recuento
     const hoyIso = isoDate(new Date()), dias = iso => Math.round((new Date(hoyIso + 'T12:00:00') - new Date(iso + 'T12:00:00')) / 86400000);
-    const viejos = deps.filter(d => d.status === 'abierto' && d.delivery_date && dias(d.delivery_date) > AVISO_VISITA_DIAS).sort((a, b) => a.delivery_date.localeCompare(b.delivery_date));
-    if (viejos.length) avisos.push({ p: 3, ic: 'tienda', col: 'violet', t: plural(viejos.length, 'tienda sin visitar', 'tiendas sin visitar') + ' hace más de ' + AVISO_VISITA_DIAS + ' días',
-      d: nombre(viejos[0].client_id) + ': ' + dias(viejos[0].delivery_date) + ' días desde la entrega', href: viejos.length === 1 ? './depositos.html?dep=' + encodeURIComponent(viejos[0].id) : './depositos.html#abiertos' });
+    const plazo = d => { const c = cli.get(d.client_id); return (c && +c.visita_dias) || AVISO_VISITA_DIAS; };
+    const viejos = deps.filter(d => d.status === 'abierto' && d.delivery_date && dias(d.delivery_date) > plazo(d)).sort((a, b) => (dias(b.delivery_date) - plazo(b)) - (dias(a.delivery_date) - plazo(a)));
+    if (viejos.length) avisos.push({ p: 3, ic: 'tienda', col: 'violet', t: plural(viejos.length, 'tienda con la visita pasada', 'tiendas con la visita pasada'),
+      d: nombre(viejos[0].client_id) + ': ' + dias(viejos[0].delivery_date) + ' días desde la entrega (toca cada ' + plazo(viejos[0]) + ')', href: viejos.length === 1 ? './depositos.html?dep=' + encodeURIComponent(viejos[0].id) : './depositos.html#abiertos' });
   } catch (e) {
     console.error(e);
     $('recSub').textContent = 'No se ha podido cargar'; $('firmaSub').textContent = 'No se ha podido cargar';
