@@ -69,7 +69,8 @@ html.es-colab .solo-dueno, html:not(.es-colab) .solo-colab { display:none !impor
 
   <div class="grp-t solo-dueno">Tus datos</div>
   <section class="ui-card grp solo-dueno">
-    <a class="ui-li" href="./index.html#copia"><span class="ui-ic green" data-ui-icon="copia"></span><span class="grow"><span class="ui-b">Copia de seguridad</span><span class="ui-d" id="copiaSub">—</span></span></a>
+    <button type="button" class="ui-li" id="rowAuto"><span class="ui-ic" data-ui-icon="copia"></span><span class="grow"><span class="ui-b" id="autoT">Copia automática semanal</span><span class="ui-d" id="autoSub">—</span></span></button>
+    <a class="ui-li" href="./index.html#copia"><span class="ui-ic green" data-ui-icon="copia"></span><span class="grow"><span class="ui-b">Copia manual completa</span><span class="ui-d" id="copiaSub">—</span></span></a>
   </section>
 
   <div class="grp-t">Esta app</div>
@@ -118,6 +119,7 @@ async function load(){
   if (!f.error) { fiscal = f.data || {}; pintarFiscal(); }
   if (!c.error && c.data) { const ns = (c.data.colabs || []).map(x => x.nombre); $('colabSub').textContent = ns.length ? ns.join(', ') + ' · ventas, comisión y liquidaciones' : 'Aún no tienes colaboradores'; }
   if (!p.error && p.count != null) $('catSub').textContent = p.count + ' productos · precios y costes';
+  try { const r = await sb.rpc('copias_lista'); if (!r.error) { copias = r.data || []; pintarAuto(); } else $('autoSub').textContent = 'No se ha podido consultar'; } catch (e) { $('autoSub').textContent = 'No se ha podido consultar'; }
   let last = null; try { last = localStorage.getItem('mf_last_backup'); } catch (e) {}
   const days = last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
   $('copiaSub').textContent = days == null ? 'Aún no has guardado ninguna copia en este móvil' : 'Última copia: ' + (days <= 0 ? 'hoy' : days === 1 ? 'ayer' : 'hace ' + days + ' días');
@@ -213,6 +215,33 @@ async function tocarBadge(){
   pintarBadge();
 }
 
+// Copia automática: el servidor guarda cada domingo una foto de tus datos (las 8 últimas). Desde aquí se descarga la última.
+// Dos toques: el primero la prepara y el segundo la guarda (el iPhone solo deja compartir pegado a un toque).
+let copias = [], copiaFile = null;
+function pintarAuto(){
+  const c = copias[0], sub = $('autoSub');
+  if (copiaFile) { $('autoT').textContent = 'Guardar la copia (' + (copiaFile.size / 1048576).toFixed(1).replace('.', ',') + ' MB)'; sub.textContent = 'Lista · toca y elige «Guardar en Archivos»'; sub.classList.remove('warn'); return; }
+  $('autoT').textContent = 'Copia automática semanal';
+  if (!c) { sub.textContent = 'Aún no hay ninguna: la primera se hace el domingo'; sub.classList.add('warn'); return; }
+  const d = Math.floor((Date.now() - new Date(c.creada).getTime()) / 86400000);
+  sub.textContent = 'Última: ' + (d <= 0 ? 'hoy' : d === 1 ? 'ayer' : 'hace ' + d + ' días') + ' · ' + MFUI.int(c.filas) + ' registros · se guardan ' + (copias.length > 1 ? 'las ' + copias.length + ' últimas' : 'hasta 8') + ' · toca para descargarla';
+  sub.classList.toggle('warn', d > 9);
+}
+async function tocarAuto(){
+  if (copiaFile) {
+    const f = copiaFile;
+    if (navigator.canShare && navigator.share && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { if (e && e.name === 'AbortError') return; } }
+    else { const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
+    copiaFile = null; pintarAuto(); return;
+  }
+  const c = copias[0]; if (!c) { MFUI.toast('Todavía no hay ninguna copia automática', true); return; }
+  $('autoSub').textContent = 'Preparando…';
+  const { data, error } = await sb.rpc('copia_descargar', { p_id: c.id });
+  if (error || !data) { MFUI.toast('No se ha podido descargar' + (error ? ': ' + error.message : ''), true); pintarAuto(); return; }
+  copiaFile = new File([JSON.stringify(data)], 'magilu-copia-auto-' + String(c.creada).slice(0, 10) + '.json', { type: 'application/json' });
+  pintarAuto();
+}
+
 (async function init(){
   const { data:{ session }, error } = await sb.auth.getSession();
   if (error || !session){ window.location.href = './tesoreria.html'; return; }
@@ -223,6 +252,7 @@ async function tocarBadge(){
   uid = session.user.id;
   document.querySelectorAll('[data-ui-icon]').forEach(e => { e.innerHTML = MFUI.icon(e.getAttribute('data-ui-icon')); });
   $('rowFiscal').addEventListener('click', editarFiscal);
+  $('rowAuto').addEventListener('click', tocarAuto);
   $('rowFiscalColab').addEventListener('click', editarFiscal);
   $('rowBadge').addEventListener('click', tocarBadge); pintarBadge();
   $('rowPushTest').addEventListener('click', probarPush);
