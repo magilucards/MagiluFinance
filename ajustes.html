@@ -34,6 +34,14 @@ h1 { font-size:22px; font-weight:500; flex:1; }
 .fld { display:block; margin:12px 6px 0; font-size:14px; color:var(--dim); }
 html.es-colab .solo-dueno, html:not(.es-colab) .solo-colab { display:none !important; }
 .fld input { display:block; width:100%; margin-top:4px; }
+.voz-pasos { margin:12px 6px 0; padding:0 0 0 20px; font-size:15px; line-height:1.45; color:var(--ink); }
+.voz-pasos li { margin-top:8px; }
+.voz-dato { display:flex; align-items:center; gap:8px; margin:8px 6px 0; padding:8px 8px 8px 14px; border-radius:16px; background:var(--soft); }
+.voz-dato > span { flex:1; min-width:0; }
+.voz-dato b { display:block; font-size:13px; font-weight:600; color:var(--dim); }
+.voz-dato code { display:block; font:500 13px/1.3 ui-monospace, Menlo, monospace; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.voz-dato button { flex:none; min-height:44px; padding:0 14px; border-radius:22px; border:0; background:var(--card); color:var(--blue); font:600 14px/1 var(--font); }
+.voz-scroll { max-height:62vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
 </style>
 <link rel="stylesheet" href="./ui.css">
 </head>
@@ -77,6 +85,7 @@ html.es-colab .solo-dueno, html:not(.es-colab) .solo-colab { display:none !impor
   <section class="ui-card grp">
     <button type="button" class="ui-li" id="rowBadge"><span class="ui-ic red" data-ui-icon="reloj"></span><span class="grow"><span class="ui-b">Avisos en el móvil</span><span class="ui-d" id="badgeSub">—</span></span></button>
     <button type="button" class="ui-li" id="rowPushTest" style="display:none"><span class="ui-ic" data-ui-icon="correo"></span><span class="grow"><span class="ui-b">Enviar una notificación de prueba</span><span class="ui-d">Llega en unos segundos a este móvil</span></span></button>
+    <button type="button" class="ui-li" id="rowVoz"><span class="ui-ic violet" data-ui-icon="lista"></span><span class="grow"><span class="ui-b">Tareas por voz (Siri)</span><span class="ui-d" id="vozSub">—</span></span></button>
     <button type="button" class="ui-li" id="rowLook"><span class="ui-ic" data-ui-icon="luna"></span><span class="grow"><span class="ui-b">Apariencia y privacidad</span><span class="ui-d">Tema claro u oscuro, ocultar importes y cerrar sesión</span></span></button>
   </section>
 </main>
@@ -242,6 +251,50 @@ async function tocarAuto(){
   pintarAuto();
 }
 
+// Tareas por voz: una clave personal que solo sirve para apuntar y tachar tareas desde un atajo de Siri.
+// La clave se ve una sola vez, al crearla; crear otra anula la anterior.
+let voz = { activa: false };
+function pintarVoz(){
+  const s = $('vozSub');
+  if (!voz.activa) { s.textContent = 'Sin configurar · apunta tareas dictándolas a Siri'; return; }
+  const d = voz.usada_at ? Math.floor((Date.now() - new Date(voz.usada_at).getTime()) / 86400000) : null;
+  s.textContent = 'Activa · ' + (d == null ? 'aún sin usar' : d <= 0 ? 'usada hoy' : d === 1 ? 'usada ayer' : 'usada hace ' + d + ' días');
+}
+async function cargarVoz(){ try { const r = await sb.rpc('tareas_clave_estado'); if (!r.error && r.data) { voz = r.data; pintarVoz(); } else $('vozSub').textContent = 'No se ha podido consultar'; } catch (e) { $('vozSub').textContent = 'No se ha podido consultar'; } }
+function hojaVoz(clave){
+  const url = SUPABASE_URL + '/rest/v1/rpc/tarea_voz';
+  const dato = (t, v) => '<div class="voz-dato"><span><b>' + t + '</b><code>' + MFUI.esc(v) + '</code></span><button type="button" data-copia="' + MFUI.esc(v) + '">Copiar</button></div>';
+  const cuerpo = clave
+    ? '<p class="ui-note">Guarda estos tres datos en el atajo. La clave no se vuelve a enseñar: si la pierdes, crea otra.</p>'
+      + dato('Dirección', url) + dato('apikey', SUPABASE_KEY) + dato('Clave (p_clave)', clave)
+      + '<ol class="voz-pasos"><li>Abre la app <b>Atajos</b>, toca <b>+</b> y ponle de nombre lo que le dirás a Siri, por ejemplo <b>Apunta Magilu</b>.</li>'
+      + '<li>Añade la acción <b>Dictar texto</b>.</li>'
+      + '<li>Añade <b>Obtener contenido de URL</b> y pega la dirección. Despliégala: método <b>POST</b>; en cabeceras añade <b>apikey</b> con su valor; cuerpo de la solicitud <b>JSON</b> con dos textos: <b>p_clave</b> (la clave) y <b>p_texto</b> (elige la variable «Texto dictado»).</li>'
+      + '<li>Añade <b>Leer texto</b> para que Siri te confirme lo apuntado.</li></ol>'
+      + '<p class="ui-note">Después: «Oye Siri, Apunta Magilu» y dictas, por ejemplo, «Castell cierra en 15 días». Para tachar: «hecha la factura de Castell».</p>'
+    : '<p class="ui-note">' + (voz.activa ? 'Ya tienes una clave activa. Si creas otra, el atajo actual deja de funcionar hasta que le pongas la nueva.' : 'Dicta tareas a Siri mientras conduces y aparecen en Inicio. Hace falta una clave personal y un atajo en tu iPhone; la clave solo sirve para apuntar y tachar tareas.') + '</p>';
+  const s = MFUI.sheet('Tareas por voz', '<div class="add-sheet"><h2>Tareas por voz</h2><div class="voz-scroll">' + cuerpo + '</div>'
+    + '<div style="display:grid;grid-template-columns:' + (clave ? '1fr' : voz.activa ? '1fr 1fr' : '1fr') + ';gap:10px;margin-top:16px;">'
+    + (clave ? '<button type="button" class="ui-cta" data-x>Hecho</button>' : (voz.activa ? '<button type="button" class="ui-btn2" data-quita>Anular la clave</button>' : '') + '<button type="button" class="ui-cta" data-nueva>' + (voz.activa ? 'Crear otra' : 'Crear mi clave') + '</button>')
+    + '</div></div>');
+  s.querySelectorAll('[data-copia]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copia); b.textContent = 'Copiado'; setTimeout(() => { b.textContent = 'Copiar'; }, 1500); } catch (e) { MFUI.toast('No se ha podido copiar: mantén pulsado el texto', true); }
+  }));
+  const x = s.querySelector('[data-x]'); if (x) x.addEventListener('click', () => MFUI.closeSheet());
+  const nv = s.querySelector('[data-nueva]'); if (nv) nv.addEventListener('click', async () => {
+    nv.disabled = true;
+    const r = await sb.rpc('tareas_clave_nueva');
+    if (r.error || !r.data) { nv.disabled = false; MFUI.toast('No se ha podido crear la clave' + (r.error ? ': ' + r.error.message : ''), true); return; }
+    voz = { activa: true, usada_at: null }; pintarVoz(); hojaVoz(r.data);
+  });
+  const q = s.querySelector('[data-quita]'); if (q) q.addEventListener('click', async () => {
+    q.disabled = true;
+    const r = await sb.rpc('tareas_clave_quitar');
+    if (r.error) { q.disabled = false; MFUI.toast('No se ha podido anular: ' + r.error.message, true); return; }
+    voz = { activa: false }; pintarVoz(); MFUI.closeSheet(); MFUI.toast('Clave anulada: el atajo ya no puede apuntar nada');
+  });
+}
+
 (async function init(){
   const { data:{ session }, error } = await sb.auth.getSession();
   if (error || !session){ window.location.href = './tesoreria.html'; return; }
@@ -256,6 +309,7 @@ async function tocarAuto(){
   $('rowFiscalColab').addEventListener('click', editarFiscal);
   $('rowBadge').addEventListener('click', tocarBadge); pintarBadge();
   $('rowPushTest').addEventListener('click', probarPush);
+  $('rowVoz').addEventListener('click', () => hojaVoz(null)); cargarVoz();
   // Ya activado de antes (solo tenía el número en el icono): se apunta a las notificaciones sin preguntar de nuevo
   if (badgeEstado() === 'on') suscribirPush().catch(e => console.warn('push', e));
   $('rowLook').addEventListener('click', () => { const b = document.getElementById('uiAcct'); if (b) b.click(); });
