@@ -1,0 +1,4 @@
+-- ruta_panel(fecha) devuelve además, por parada, lo necesario para abrir la ruta en Google Maps o Apple Maps:
+--   cp  → código postal de la tienda
+--   lat, lng → solo si la tienda se colocó a mano en el mapa (geo_src = 'manual'); si no, Maps busca la dirección escrita
+-- Aplicado en producción como migración «ruta_panel_maps». El resto de la función no cambia.

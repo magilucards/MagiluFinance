@@ -128,6 +128,7 @@ h1 { font-size:22px; font-weight:500; flex:1; }
 <script src="./space.js"></script>
 <script src="./fast.js"></script>
 <script src="./ruta-anillos.js"></script>
+<script src="./maps.js"></script>
 <script>
 'use strict';
 
@@ -217,10 +218,19 @@ function personCard(p){
     });
     card.appendChild(ul);
   }
-  if (p.editable) {
-    const acts = el('div', 'acts'), b = el('button', 'btn' + (n.total ? '' : ' pri'), n.total ? 'Editar ruta' : 'Armar ruta'); b.type = 'button';
-    b.addEventListener('click', () => abrirEditor(p)); acts.appendChild(b); card.appendChild(acts);
+  const acts = el('div', 'acts');
+  // Lo que queda por visitar, en su orden, a Google Maps o Apple Maps
+  const faltan = p.paradas.filter(s => !s.hecho_at);
+  if (faltan.length && window.MFMAPS) {
+    const m = el('button', 'btn pri', 'Abrir en Maps'); m.type = 'button';
+    m.addEventListener('click', () => MFMAPS.abrir(faltan, faltan.length === p.paradas.length ? 'Abrir la ruta en Maps' : 'Lo que queda de ruta'));
+    acts.appendChild(m);
   }
+  if (p.editable) {
+    const b = el('button', 'btn' + (n.total ? '' : ' pri'), n.total ? 'Editar ruta' : 'Armar ruta'); b.type = 'button';
+    b.addEventListener('click', () => abrirEditor(p)); acts.appendChild(b);
+  }
+  if (acts.children.length) card.appendChild(acts);
   return card;
 }
 

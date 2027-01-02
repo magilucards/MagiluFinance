@@ -158,6 +158,7 @@ button.mchip { min-height:36px; }
 <script src="./space.js"></script>
 <script src="./fast.js"></script>
 <script src="./vendor/leaflet-1.9.4.js"></script>
+<script src="./maps.js"></script>
 <script>
 'use strict';
 
@@ -463,6 +464,8 @@ function lista(){
   };
   pinta();
   const bt = el('div', 'sh-btns');
+  if (draft.ids.length && window.MFMAPS) { const g = el('button', 'ui-cta', 'Abrir en Maps'); g.type = 'button'; g.style.minHeight = '54px';
+    g.addEventListener('click', () => MFMAPS.abrir(draft.ids.map(id => T[id]).map(t => ({ nombre:t.nombre, direccion:t.direccion, cp:t.cp, ciudad:t.ciudad, lat:t.geo === 'manual' ? t.lat : null, lng:t.geo === 'manual' ? t.lng : null })), draft.nombre || 'Abrir la ruta en Maps')); bt.appendChild(g); }
   const ok = el('button', 'ui-btn2', 'Volver al mapa'); ok.type = 'button'; ok.addEventListener('click', MFUI.closeSheet); bt.appendChild(ok);
   if (draft.id) { const d = el('button', 'ui-btn2 del', 'Borrar esta ruta'); d.type = 'button'; d.addEventListener('click', borrar); bt.appendChild(d); }
   sh.appendChild(bt);
