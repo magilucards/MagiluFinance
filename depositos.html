@@ -199,7 +199,7 @@ html:not(.ui-dep-only) #btnRuta { display:none !important; }
 .client-info-item { display:flex; align-items:center; gap:8px; font-size:14px; min-width:0; }
 .cii-label { font-size:12px; font-weight:600; color:var(--dim); }
 .cii-val { color:var(--ink); overflow-wrap:anywhere; }
-.cii-copy { background:var(--soft); border:0; color:var(--blue); width:44px; height:44px; border-radius:50%; display:inline-grid; place-items:center; }
+.cii-copy { background:var(--soft); border:0; color:var(--blue); min-height:44px; padding:0 16px; border-radius:22px; font:600 15px/1 var(--font); flex:none; }
 .cii-re-toggle { display:flex; align-items:center; gap:10px; cursor:pointer; font-size:15px; color:var(--ink); min-height:44px; }
 .detail-notice { display:none; padding:12px 16px; border-radius:18px; font-size:15px; background:var(--warnbg); color:var(--warn); }
 .detail-notice.active { display:block; }
@@ -455,7 +455,7 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
         <div class="client-info-item">
           <span class="cii-label">Email</span>
           <span class="cii-val mono" id="cibEmail">—</span>
-          <button type="button" class="cii-copy" id="cibCopyEmail" title="Copiar email" aria-label="Copiar email"><span data-ui-icon="lista"></span></button>
+          <button type="button" class="cii-copy" id="cibCopyEmail" aria-label="Copiar el correo de la tienda">Copiar</button>
         </div>
         <div class="client-info-item">
           <span class="cii-label">Tel</span>
@@ -993,6 +993,14 @@ function setClient(clientId, locationId=null){
   uiSync();
 }
 
+// Copia al momento, sin esperas: así no le quita al botón el permiso para abrir «Compartir» justo después
+function copiaRapida(text){
+  try {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch (e) { return false; }
+}
 function copyToClipboard(text){
   if (!text || text === '—'){ showToast('No hay nada que copiar', true); return; }
   navigator.clipboard.writeText(text).then(
@@ -2567,6 +2575,9 @@ const SHARE_TEXT = {
 // Si el navegador no puede compartir archivos (ordenador), se descargan como siempre.
 // Sin await antes de share(): Safari exige que vaya pegado al toque del botón.
 async function sharePdfs(pdfs){
+  // El correo de la tienda se copia solo: en Gmail basta con pegarlo en «Para»
+  const mail = ($('clientInfoBar').style.display !== 'none' ? $('cibEmail').textContent : '').trim();
+  if (mail && mail !== '—' && copiaRapida(mail)) showToast('Correo de la tienda copiado: pégalo en «Para»');
   const files = pdfs.map(p=>new File([p.doc.output('blob')], p.fname, { type:'application/pdf' }));
   const text = pdfs.every(p=>p.tipo==='entrega') ? SHARE_TEXT.entrega : pdfs.every(p=>p.tipo==='factura') ? SHARE_TEXT.factura : SHARE_TEXT.liquidacion;
   if (navigator.canShare && navigator.share && navigator.canShare({ files })){

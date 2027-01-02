@@ -25,7 +25,7 @@ html,body { background:var(--bg); color:var(--ink); font-family:var(--font); fon
 .app-header { padding:calc(10px + env(safe-area-inset-top)) 16px 10px; }
 .header-inner { display:flex; align-items:center; gap:10px; max-width:760px; margin:0 auto; }
 h1 { font-size:22px; font-weight:500; flex:1; }
-.main { max-width:760px; margin:0 auto; padding:6px 14px 60px; display:grid; gap:14px; }
+.main { max-width:760px; margin:0 auto; padding:6px 14px 60px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
 .day-bar { display:flex; align-items:center; gap:8px; }
 .day-bar button { width:44px; height:44px; border-radius:50%; border:0; background:var(--card); color:var(--ink); box-shadow:var(--card-shadow); cursor:pointer; display:grid; place-items:center; }
 .day-bar button svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
@@ -44,7 +44,7 @@ h1 { font-size:22px; font-weight:500; flex:1; }
 .leg i { width:12px; height:12px; border-radius:50%; grid-row:span 2; align-self:start; margin-top:4px; }
 .leg b { font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.2; }
 .leg span { font-size:12px; color:var(--dim); grid-column:2; }
-.stops { list-style:none; margin-top:16px; display:grid; gap:8px; }
+.stops { list-style:none; margin-top:16px; display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
 .stop { display:flex; align-items:center; gap:10px; padding:10px 10px 10px 12px; border-radius:18px; background:var(--elev, var(--soft)); min-height:60px; }
 .stop .n { flex:none; width:26px; height:26px; border-radius:50%; background:var(--card); color:var(--dim); font-size:12px; font-weight:700; display:grid; place-items:center; }
 .stop .go { flex:1; min-width:0; text-align:left; background:none; border:0; color:inherit; font:inherit; cursor:pointer; padding:4px 0; }
@@ -52,6 +52,15 @@ h1 { font-size:22px; font-weight:500; flex:1; }
 .stop .mt { display:block; font-size:12px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .stop .mt .pill { font-weight:650; color:var(--blue); }
 .stop .mt .pill.new { color:var(--warn); }
+.stop .mid { flex:1; min-width:0; }
+.stop .mid .go { display:block; width:100%; }
+.stop .dir { display:block; width:100%; text-align:left; background:none; border:0; color:var(--blue); font:500 13px/1.3 var(--font); padding:2px 0 4px; min-height:0; min-width:0; border-radius:0 !important; cursor:pointer;
+  overflow-wrap:anywhere; }
+.stop .cpy { flex:none; width:44px; height:44px; border-radius:50%; border:0; background:var(--card); color:var(--blue); cursor:pointer; display:grid; place-items:center; }
+.stop .cpy svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.dsheet .big { font-size:20px; font-weight:650; line-height:1.3; padding:6px 6px 0; overflow-wrap:anywhere; -webkit-user-select:text; user-select:text; }
+.dsheet .row { display:grid; gap:8px; margin-top:14px; }
+.dsheet .row > * { display:flex; align-items:center; justify-content:center; min-height:54px; padding:0 16px; text-decoration:none; text-align:center; width:100%; }
 .stop .eur { flex:none; font-size:14px; font-weight:700; color:var(--up); font-variant-numeric:tabular-nums; }
 .stop .chk { flex:none; width:44px; height:44px; border-radius:50%; border:2px solid var(--line, #c7d3e6); background:var(--card); color:transparent; cursor:pointer; display:grid; place-items:center; }
 .stop .chk svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
@@ -69,10 +78,10 @@ h1 { font-size:22px; font-weight:500; flex:1; }
 .ed h3 { font-size:17px; font-weight:700; margin-bottom:4px; }
 .ed .sub { font-size:13px; color:var(--dim); margin-bottom:12px; }
 .ed input[type=search] { width:100%; height:46px; border-radius:14px; border:1px solid var(--line, #c7d3e6); background:var(--card); color:var(--ink); padding:0 14px; font:inherit; font-size:16px; }
-.res { list-style:none; margin-top:8px; display:grid; gap:6px; max-height:260px; overflow:auto; }
+.res { list-style:none; margin-top:8px; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; max-height:260px; overflow:auto; }
 .res button { width:100%; text-align:left; border:0; border-radius:14px; background:var(--soft); color:var(--ink); font:inherit; padding:10px 12px; cursor:pointer; min-height:44px; }
 .res button small { color:var(--dim); }
-.sel { list-style:none; margin-top:14px; display:grid; gap:6px; }
+.sel { list-style:none; margin-top:14px; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
 .sel li { display:flex; align-items:center; gap:6px; padding:6px 6px 6px 12px; border-radius:14px; background:var(--elev, var(--soft)); }
 .sel .t { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
 .sel .t small { color:var(--dim); font-weight:500; }
@@ -104,7 +113,7 @@ h1 { font-size:22px; font-weight:500; flex:1; }
     <div class="day-label" id="dLabel">—</div>
     <button type="button" id="dNext" aria-label="Día siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
-  <div id="people" style="display:grid; gap:14px;"></div>
+  <div id="people" style="display:grid; grid-template-columns:minmax(0,1fr); gap:14px;"></div>
   <section class="ui-card who ed" id="editor" style="display:none;">
     <h3 id="edTitle">Ruta</h3>
     <div class="sub" id="edSub"></div>
@@ -208,7 +217,13 @@ function personCard(p){
       if (s.ciudad) mt.appendChild(document.createTextNode(' · ' + s.ciudad));
       go.appendChild(mt);
       go.addEventListener('click', () => abrir(p, s));
-      li.appendChild(go);
+      const mid = el('div', 'mid'); mid.appendChild(go);
+      const dtxt = dirDe(s);
+      if (dtxt) {
+        const d = el('button', 'dir', dtxt); d.type = 'button'; d.setAttribute('aria-label', 'Ver la dirección de ' + s.nombre); d.addEventListener('click', () => verDir(p, s)); mid.appendChild(d);
+      }
+      li.appendChild(mid);
+      if (dtxt) { const c = el('button', 'cpy'); c.type = 'button'; c.innerHTML = COPY; c.setAttribute('aria-label', 'Copiar la dirección de ' + s.nombre); c.addEventListener('click', () => copiar(dtxt)); li.appendChild(c); }
       if (parseFloat(s.recaudado) > 0) li.appendChild(el('span', 'eur', money(parseFloat(s.recaudado))));
       const chk = el('button', 'chk'); chk.type = 'button'; chk.innerHTML = CHECK;
       chk.setAttribute('aria-label', (s.hecho_at ? 'Desmarcar ' : 'Marcar como hecha ') + s.nombre);
@@ -232,6 +247,34 @@ function personCard(p){
   }
   if (acts.children.length) card.appendChild(acts);
   return card;
+}
+
+// ================= DIRECCIÓN DE LA TIENDA =================
+const COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>';
+function dirDe(s){
+  let cp = String(s.cp || '').replace(/\D/g, ''); if (cp.length === 4) cp = '0' + cp;
+  return [String(s.direccion || '').trim(), [cp, String(s.ciudad || '').trim()].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+}
+async function copiar(txt){
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
+    try { const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length); ok = document.execCommand('copy'); ta.remove(); } catch (e2) { ok = false; }
+  }
+  showToast(ok ? 'Dirección copiada' : 'No se pudo copiar: mantén pulsada la dirección para copiarla');
+}
+// Ficha corta de la parada: la dirección en grande, copiarla o abrirla en Maps, y el depósito
+function verDir(p, s){
+  const txt = dirDe(s), sh = MFUI.sheet('Dirección de ' + s.nombre, '<h2>' + MFUI.esc(s.nombre + (s.tienda ? ' · ' + s.tienda : '')) + '</h2>', 'dsheet');
+  sh.appendChild(el('div', 'big', txt));
+  const row = el('div', 'row');
+  const c = el('button', 'ui-cta', 'Copiar dirección'); c.type = 'button'; c.addEventListener('click', () => copiar(txt)); row.appendChild(c);
+  if (window.MFMAPS) {
+    const g = el('a', 'ui-btn2', 'Abrir en Google Maps'); g.href = MFMAPS.google([s]); g.target = '_blank'; g.rel = 'noopener'; row.appendChild(g);
+    const a = el('a', 'ui-btn2', 'Abrir en Apple Maps'); a.href = MFMAPS.apple([s]); a.target = '_blank'; a.rel = 'noopener'; row.appendChild(a);
+  }
+  const d = el('button', 'ui-btn2', s.deposito ? 'Abrir su depósito' : 'Nuevo depósito'); d.type = 'button'; d.addEventListener('click', () => abrir(p, s)); row.appendChild(d);
+  sh.appendChild(row);
 }
 
 // ================= ACCIONES =================
