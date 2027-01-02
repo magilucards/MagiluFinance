@@ -73,6 +73,12 @@ h1 { font-size:22px; font-weight:500; flex:1; }
 .btn { border:0; border-radius:99px; padding:0 18px; height:44px; font:inherit; font-weight:650; cursor:pointer; background:var(--soft); color:var(--blue); }
 .btn.pri { background:var(--blue); color:#fff; }
 .btn:disabled { opacity:.5; cursor:default; }
+.btn.del { color:var(--bad, #c0392b); }
+.mvsheet .quick { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; margin-top:14px; }
+.mvsheet .quick button { min-height:54px; padding:0 6px; }
+.mvsheet label { display:block; margin:16px 4px 6px; font-size:13px; font-weight:600; color:var(--dim); }
+.mvsheet input[type=date] { width:100%; height:50px; font-size:16px; border-radius:16px; border:1px solid var(--line, rgba(0,0,0,.12)); background:var(--card); color:var(--ink); padding:0 14px; }
+.mvsheet .ui-cta { width:100%; min-height:54px; margin-top:12px; }
 [data-theme="dark"] .btn.pri { color:#06101f; }
 /* Editor */
 .ed h3 { font-size:17px; font-weight:700; margin-bottom:4px; }
@@ -244,9 +250,55 @@ function personCard(p){
   if (p.editable) {
     const b = el('button', 'btn' + (n.total ? '' : ' pri'), n.total ? 'Editar ruta' : 'Armar ruta'); b.type = 'button';
     b.addEventListener('click', () => abrirEditor(p)); acts.appendChild(b);
+    if (n.total) {
+      if (faltan.length) { const mv = el('button', 'btn', 'Cambiar de día'); mv.type = 'button'; mv.addEventListener('click', () => cambiarDia(p)); acts.appendChild(mv); }
+      const q = el('button', 'btn del', 'Quitar ruta'); q.type = 'button'; q.addEventListener('click', () => quitarRuta(p)); acts.appendChild(q);
+    }
   }
   if (acts.children.length) card.appendChild(acts);
   return card;
+}
+
+// ================= QUITAR LA RUTA O PASARLA A OTRO DÍA =================
+function diaTxt(iso){
+  const d = Math.round((new Date(iso + 'T12:00:00Z') - new Date(hoyMadrid() + 'T12:00:00Z')) / 864e5);
+  if (d === 0) return 'hoy'; if (d === 1) return 'mañana'; if (d === -1) return 'ayer';
+  return 'el ' + new Intl.DateTimeFormat('es-ES', { weekday:'long', day:'numeric', month:'long', timeZone:'UTC' }).format(new Date(iso + 'T12:00:00Z'));
+}
+async function quitarRuta(p){
+  const hechas = p.paradas.filter(s => s.hecho_at).length, n = p.paradas.length;
+  const ok = await MFUI.confirm({ title: '¿Quitar ' + (p.mio ? 'tu ruta' : 'la ruta de ' + p.nombre) + ' de ' + diaTxt(fecha) + '?',
+    body: 'Se quita la lista de ' + n + (n === 1 ? ' tienda' : ' tiendas') + ' de ese día' + (hechas ? ', con ' + hechas + (hechas === 1 ? ' visita marcada' : ' visitas marcadas') : '')
+      + '. Los depósitos, los recuentos y lo recaudado no se tocan.' + (p.mio ? '' : ' ' + p.nombre + ' recibirá un aviso.'), ok: 'Quitar ruta', danger: true });
+  if (!ok || busy) return; busy = true;
+  const { error } = await sb.rpc('ruta_quitar', { p_fecha: fecha, p_para: p.persona }); busy = false;
+  if (error) { showToast('No se pudo quitar: ' + error.message); return; }
+  showToast('Ruta quitada'); await load();
+}
+function cambiarDia(p){
+  const hechas = p.paradas.filter(s => s.hecho_at).length, pend = p.paradas.length - hechas;
+  const sh = MFUI.sheet('Cambiar la ruta de día', '<h2>Pasar la ruta a otro día</h2><p class="ui-note">' + (hechas
+    ? (pend === 1 ? 'Se pasa la tienda que queda. ' : 'Se pasan las ' + pend + ' tiendas que quedan. ') + (hechas === 1 ? 'La ya visitada se queda en ' : 'Las ' + hechas + ' ya visitadas se quedan en ') + diaTxt(fecha) + '.'
+    : 'Se pasa la ruta entera, con sus ' + pend + (pend === 1 ? ' tienda' : ' tiendas') + ' en el mismo orden.') + '</p>', 'mvsheet');
+  const quick = el('div', 'quick'), hoy = hoyMadrid();
+  const ops = [['Hoy', hoy], ['Mañana', addDays(hoy, 1)], ['Pasado mañana', addDays(hoy, 2)]].filter(o => o[1] !== fecha);
+  ops.forEach(o => { const b = el('button', 'ui-btn2', o[0]); b.type = 'button'; b.addEventListener('click', () => mover(p, o[1])); quick.appendChild(b); });
+  sh.appendChild(quick);
+  const lb = el('label', '', 'O elige la fecha'); lb.setAttribute('for', 'mvDate'); sh.appendChild(lb);
+  const inp = el('input'); inp.type = 'date'; inp.id = 'mvDate'; inp.value = addDays(fecha, 1); sh.appendChild(inp);
+  const go = el('button', 'ui-cta', 'Pasar a ese día'); go.type = 'button';
+  go.addEventListener('click', () => { if (!inp.value) { showToast('Elige una fecha'); return; } if (inp.value === fecha) { showToast('Es el mismo día'); return; } mover(p, inp.value); });
+  sh.appendChild(go);
+}
+async function mover(p, nueva, reemplazar){
+  if (busy) return; busy = true;
+  const { error } = await sb.rpc('ruta_mover', { p_fecha: fecha, p_para: p.persona, p_nueva: nueva, p_reemplazar: !!reemplazar }); busy = false;
+  if (error && /OCUPADO/.test(error.message)) {
+    const ok = await MFUI.confirm({ title: 'Ya hay una ruta ' + diaTxt(nueva).replace(/^el /, 'para el ').replace(/^(hoy|mañana|ayer)$/, 'para $1'), body: 'Si sigues, esa ruta se sustituye por esta.', ok: 'Sustituirla', danger: true });
+    if (ok) return mover(p, nueva, true); return;
+  }
+  if (error) { showToast('No se pudo cambiar: ' + error.message); return; }
+  MFUI.closeSheet(); fecha = nueva; showToast('Ruta pasada a ' + diaTxt(nueva)); await load();
 }
 
 // ================= DIRECCIÓN DE LA TIENDA =================
