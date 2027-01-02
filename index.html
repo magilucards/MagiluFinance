@@ -24,7 +24,7 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 .loading-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 60; font-size: 16px; }
 .home-hello { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 4px 0; }
 .home-hello .ui-h1 { padding: 0; font-size: 30px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-hello .ui-d { flex: none; font-size: 15px; }
+.home-hello .ui-d { flex: none; font-size: 14px; }
 .home-profit { position: relative; display: block; overflow: hidden; padding: 18px 20px 84px; text-decoration: none; }
 .home-profit > svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 96px; }
 .home-profit .top { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 28px; }
@@ -37,26 +37,26 @@ var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f
 .home-tile .ui-d { display: block; font-size: 13px; }
 .home-tile .ui-d { white-space: nowrap; }
 .home-tile .ui-b { display: block; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.home-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 18px; font-weight: 600; }
-.home-rows { display: flex; flex-direction: column; gap: 8px; }
+.home-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 16px; font-weight: 600; }
 .aviso-nuevo { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--bad); }
 /* Colaborador de depósitos: Inicio sin nada de finanzas */
 html.ui-dep-only .only-full { display: none !important; }
 html:not(.ui-dep-only) .only-dep { display: none !important; }
-.home-pagos { border-radius: 32px; border: 0; }
+.home-hoy { padding: 6px 0; }
+.home-amt { flex: none; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.home-amt:empty { display: none; }
 .home-pagos.warn .ui-d { color: var(--warn); font-weight: 600; }
-.home-rows .ui-li { border-radius: 32px; border: 0; }
 .home-foot { margin: 2px 4px 0; text-align: center; }
 .home-ruta { display: block; padding: 18px 20px 16px; text-decoration: none; color: var(--ink); }
 .home-ruta .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .home-ruta .top .ui-d { font-size: 16px; color: var(--ink); font-weight: 650; }
-.home-ruta .top .more { font-size: 13px; color: var(--blue); font-weight: 650; }
+.home-ruta .top .more { font-size: 14px; color: var(--blue); font-weight: 650; }
 .home-ruta .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 14px; }
 .home-ruta .p { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .home-ruta .p.solo svg { width: 104px; height: 104px; }
 .home-ruta .p .t { min-width: 0; display: grid; gap: 3px; }
-.home-ruta .p .nm { font-size: 15px; font-weight: 700; }
-.home-ruta .p .l { font-size: 12.5px; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.home-ruta .p .nm { font-size: 16px; font-weight: 700; }
+.home-ruta .p .l { font-size: 13px; letter-spacing: -.015em; color: var(--dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .home-ruta .p .l i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 .home-ruta .p .l b { color: var(--ink); font-weight: 650; }
 @media (max-width: 760px) { .home-ruta .people.two .p { flex-direction: column; align-items: flex-start; } }
@@ -68,7 +68,7 @@ html:not(.ui-dep-only) .only-dep { display: none !important; }
 .home-colab .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 28px; }
 .home-colab .top .ui-d { font-size: 16px; color: var(--ink); }
 .home-colab .ui-tag:empty { display: none; }
-.home-colab .big { margin-top: 2px; font-size: clamp(30px, 10vw, 40px); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; white-space: nowrap; }
+.home-colab .big { margin-top: 2px; font-size: clamp(28px, 8.6vw, 34px); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; white-space: nowrap; }
 .home-colab .sub { margin-top: 2px; font-size: 13px; }
 .colab-bar { display: flex; gap: 3px; height: 14px; margin-top: 18px; }
 .colab-bar i { display: block; min-width: 6px; border-radius: 99px; transition: flex-grow .6s ease; }
@@ -76,12 +76,10 @@ html:not(.ui-dep-only) .only-dep { display: none !important; }
 .colab-leg > div { display: grid; grid-template-columns: 10px minmax(0, 1fr); column-gap: 8px; align-items: center; }
 .colab-leg i { width: 10px; height: 10px; border-radius: 50%; }
 .colab-leg .l { font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.colab-leg .v { grid-column: 2; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.colab-leg .v { grid-column: 2; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .colab-leg > div.me .v { color: var(--up); }
 .c-me { background: var(--up); } .c-jp { background: var(--blue); } .c-iva { background: #e8a23a; } .c-cost { background: var(--ic-violet); } .c-irpf { background: var(--bad); }
-.colab-pay { margin-top: 14px; padding: 10px 12px; border-radius: 16px; background: var(--soft); font-size: 13.5px; line-height: 1.4; color: var(--ink); }
-.colab-pay b { font-weight: 700; white-space: nowrap; }
-.colab-more { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; color: var(--blue); font-weight: 600; font-size: 15px; }
+.colab-more { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; color: var(--blue); font-weight: 600; font-size: 14px; }
 main#home { max-width: 760px; margin: 0 auto; }
 </style>
 <link rel="stylesheet" href="./ui.css">
@@ -119,15 +117,39 @@ main#home { max-width: 760px; margin: 0 auto; }
   </div>
 
   <div class="home-tiles only-full">
-    <a class="ui-card home-tile" href="./cobros.html"><span class="ui-ic amber" data-ui-icon="dinero"></span><span><span class="ui-d">Cobros pend.</span><span class="ui-b" id="tileCobros">—</span></span></a>
+    <a class="ui-card home-tile" href="./cobros.html"><span class="ui-ic amber" data-ui-icon="dinero"></span><span><span class="ui-d" id="tileCobrosL">Por cobrar</span><span class="ui-b" id="tileCobros">—</span></span></a>
     <a class="ui-card home-tile" href="./productos.html" id="cardStock"><span class="ui-ic" data-ui-icon="caja"></span><span><span class="ui-d">Stock en calle</span><span class="ui-b"><span id="stockN">—</span> uds</span></span></a>
   </div>
 
-  <a class="ui-card ui-li home-pagos only-full" id="cardPagos" href="./pagos.html" style="display:none">
-    <span class="ui-ic red" data-ui-icon="reloj"></span>
-    <span class="grow"><span class="ui-b" id="pagosTitle">Próximos pagos</span><span class="ui-d" id="pagosSub"></span></span>
-    <span class="ui-chev" data-ui-icon="chev"></span>
-  </a>
+  <section class="ui-card only-full" id="cardAvisos" style="display:none;padding:6px 0;" aria-label="Avisos">
+    <div class="home-row" style="padding:10px 16px 4px;font-size:16px;"><span>Avisos</span><span class="ui-tag neutral" id="avisosN"></span></div>
+    <div id="avisosList"></div>
+  </section>
+
+  <h2 class="ui-h2" id="hoyTitle">Para hoy</h2>
+  <section class="ui-card home-hoy" id="cardHoy" aria-labelledby="hoyTitle">
+    <a class="ui-li" id="rowRec" href="./depositos.html#recontados">
+      <span class="ui-ic amber" data-ui-icon="caja"></span>
+      <span class="grow"><span class="ui-b" id="recTitle">Recuentos sin facturar</span><span class="ui-d" id="recSub">cargando…</span></span>
+      <span class="home-amt only-full" id="recEur"></span>
+      <span class="ui-chev" data-ui-icon="chev"></span>
+    </a>
+    <a class="ui-li" id="rowFirma" href="./depositos.html" style="display:none">
+      <span class="ui-ic violet" data-ui-icon="firma"></span>
+      <span class="grow"><span class="ui-b" id="firmaTitle">Depósitos sin firmar</span><span class="ui-d" id="firmaSub"></span></span>
+      <span class="ui-chev" data-ui-icon="chev"></span>
+    </a>
+    <a class="ui-li home-pagos only-full" id="cardPagos" href="./pagos.html" style="display:none">
+      <span class="ui-ic red" data-ui-icon="reloj"></span>
+      <span class="grow"><span class="ui-b" id="pagosTitle">Pagos en 7 días</span><span class="ui-d" id="pagosSub"></span></span>
+      <span class="home-amt" id="pagosEur"></span>
+      <span class="ui-chev" data-ui-icon="chev"></span>
+    </a>
+    <div class="ui-li" id="rowNada" style="display:none">
+      <span class="ui-ic green" data-ui-icon="ok"></span>
+      <span class="grow"><span class="ui-b">Todo al día</span><span class="ui-d">Nada que facturar ni que firmar</span></span>
+    </div>
+  </section>
 
   <a class="ui-card home-ruta" id="cardRuta" href="./ruta.html" style="display:none" aria-label="Ruta de hoy: ver detalle">
     <div class="top"><span class="ui-d">Ruta de hoy</span><span class="more">Ver ruta ›</span></div>
@@ -144,35 +166,9 @@ main#home { max-width: 760px; margin: 0 auto; }
     <div class="ui-d sub" id="colabSub"></div>
     <div class="colab-bar" id="colabBar" aria-hidden="true"></div>
     <div class="colab-leg" id="colabRows"></div>
-    <div class="colab-pay" id="colabPay" style="display:none"></div>
-    <div class="colab-more"><span>Ver facturas y detalle</span><span class="ui-chev" data-ui-icon="chev"></span></div>
+    <div class="colab-more"><span>Ver el reparto completo</span><span class="ui-chev" data-ui-icon="chev"></span></div>
   </a>
 
-    <section class="ui-card only-full" id="cardAvisos" style="display:none;padding:6px 0;" aria-label="Avisos">
-      <div class="home-row" style="padding:10px 16px 4px;font-size:16px;"><span>Avisos</span><span class="ui-tag neutral" id="avisosN"></span></div>
-      <div id="avisosList"></div>
-    </section>
-
-    <h2 class="ui-h2">Para hoy</h2>
-
-    <div class="ui-card pad" id="cardRec">
-      <div class="home-row"><span id="recTitle">Recuentos sin facturar</span><span id="recEur" class="only-full"></span></div>
-      <div class="ui-d" id="recSub" style="margin-top:4px">cargando…</div>
-      <a class="ui-cta block" id="recCta" href="./depositos.html#recontados" style="margin-top:16px;display:none">Ver recuentos</a>
-    </div>
-
-    <div class="home-rows">
-      <a class="ui-card ui-li" href="./depositos.html" id="rowFirma">
-        <span class="ui-ic violet" data-ui-icon="firma"></span>
-        <span class="grow"><span class="ui-b" id="firmaTitle">Depósitos sin firmar</span><span class="ui-d" id="firmaSub"></span></span>
-        <span class="ui-chev" data-ui-icon="chev"></span>
-      </a>
-      <a class="ui-card ui-li only-full" href="./tesoreria.html#cobros" id="rowCobros">
-        <span class="ui-ic green" data-ui-icon="euro"></span>
-        <span class="grow"><span class="ui-b" id="cobrosTitle">Facturas por cobrar</span><span class="ui-d" id="cobrosSub"></span></span>
-        <span class="ui-chev" data-ui-icon="chev"></span>
-      </a>
-    </div>
 
     <p class="ui-d home-foot" data-version="ok">Datos al momento · v18</p>
 </main>
@@ -251,7 +247,6 @@ async function fetchAll(make, pageSize = 1000) {
 
 // Recaudado por el colaborador este mes y cómo se reparte. Mismos datos y mismo cálculo que la pantalla
 // Colaboradores: facturas con fecha de este mes que cuentan para él; % e IRPF guardados (o los últimos; si no, 30 %).
-const COLAB_IVA = 21, COLAB_RET = 7;   // factura del colaborador autónomo (desde 2027): IVA y retención de IRPF
 // Ruta de hoy: anillos de visitas, objetivo del día y mínimo del mes (los tuyos y los de tu colaborador)
 async function loadRuta() {
   const card = $('cardRuta');
@@ -300,7 +295,7 @@ async function loadColab(mes) {
     $('colabTitle').textContent = 'Recaudado por ' + nombre;
     $('colabTag').textContent = plural(vs.length, 'factura', 'facturas');
     $('colabTotal').textContent = fmtMoney2(total);
-    $('colabSub').textContent = MESES[mes.getMonth()] + ' · IVA incluido' + (g ? '' : ' · % sin fijar: calculado al ' + pc(pct));
+    $('colabSub').textContent = 'En ' + MESES[mes.getMonth()] + ', IVA incluido' + (g ? '' : ' · % sin fijar: calculado al ' + pc(pct));
     const parts = [
       ['me', 'Te queda a ti', queda],
       ['jp', 'Para ' + nombre + ' · ' + pc(pct), pago],
@@ -309,8 +304,10 @@ async function loadColab(mes) {
       irpf > 0 ? ['irpf', 'Tu IRPF por su parte', irpfTu] : null
     ].filter(Boolean);
     const bar = $('colabBar'), box = $('colabRows'); bar.textContent = ''; box.textContent = '';
-    parts.forEach(r => {
+    // La barra lleva el reparto entero; en cifras, solo lo tuyo y lo suyo (el resto está en Colaboradores)
+    parts.forEach((r, i) => {
       if (r[2] > 0 && !window.MF_PRIVACY) { const seg = document.createElement('i'); seg.className = 'c-' + r[0]; seg.style.flex = (Math.round(r[2] * 100) || 1) + ' 0 0'; bar.appendChild(seg); }
+      if (i > 1) return;
       const d = document.createElement('div'); if (r[0] === 'me') d.className = 'me';
       const dot = document.createElement('i'); dot.className = 'c-' + r[0];
       const l = document.createElement('span'); l.className = 'l'; l.textContent = r[1];
@@ -318,19 +315,6 @@ async function loadColab(mes) {
       d.appendChild(dot); d.appendChild(l); d.appendChild(v); box.appendChild(d);
     });
     bar.style.display = bar.children.length ? 'flex' : 'none';
-    // Desde 2027 el colaborador te factura: comisión + 21 % de IVA − 7 % de retención
-    const pay = $('colabPay');
-    if (sinIrpf && pago > 0) {
-      const ivaF = pago * COLAB_IVA / 100, ret = pago * COLAB_RET / 100;
-      pay.textContent = '';
-      const t1 = document.createTextNode('Factura de ' + nombre + ' hasta hoy: '), b1 = document.createElement('b'); b1.textContent = fmtMoney2(pago + ivaF);
-      const t2 = document.createTextNode(' (' + fmtMoney2(pago) + ' + ' + COLAB_IVA + ' % de IVA). Le retienes ' + fmtMoney2(ret) + ' (' + COLAB_RET + ' %) y le transfieres ' + fmtMoney2(pago + ivaF - ret) + '.');
-      pay.appendChild(t1); pay.appendChild(b1); pay.appendChild(t2); pay.style.display = 'block';
-    } else if (pago > 0) {
-      pay.textContent = '';
-      const t1 = document.createTextNode('Le debes a ' + nombre + ' hasta hoy: '), b1 = document.createElement('b'); b1.textContent = fmtMoney2(pago);
-      pay.appendChild(t1); pay.appendChild(b1); pay.style.display = 'block';
-    } else pay.style.display = 'none';
     card.style.display = 'block';
   } catch (e) { console.error(e); card.style.display = 'none'; }
 }
@@ -367,6 +351,12 @@ async function loadLiqs() {
       box.appendChild(b);
     });
   } catch (e) { console.error('liquidaciones', e); }
+}
+
+// «Para hoy» solo enseña lo que hay que hacer; si no queda nada, lo dice en una línea
+function hoyVacio() {
+  const hay = ['rowRec', 'rowFirma', 'cardPagos'].some(id => { const e = $(id); return e.style.display !== 'none' && getComputedStyle(e).display !== 'none'; });
+  $('rowNada').style.display = hay ? 'none' : '';
 }
 
 async function loadMetrics() {
@@ -434,23 +424,20 @@ async function loadMetrics() {
     const nombre = id => { const c = cli.get(id); return c ? (c.commercial_name || c.legal_name || 'cliente') : 'cliente'; };
     const pend = deps.filter(d => d.status === 'recontado' && !d.holded_invoice_id && (d.regime || 'A') !== 'B')
       .sort((a, b) => String(a.dia || '9999-12-31').localeCompare(String(b.dia || '9999-12-31')));
+    $('rowRec').style.display = pend.length ? '' : 'none';
     if (pend.length) {
-      $('recTitle').textContent = plural(pend.length, 'recuento sin facturar', 'recuentos sin facturar');
+      $('recTitle').textContent = soloDep ? plural(pend.length, 'recuento sin facturar', 'recuentos sin facturar') : fmtInt(pend.length) + ' por facturar';
       $('recEur').textContent = fmtMoney2(pend.reduce((s, d) => s + (+d.total || 0), 0));
-      $('recSub').textContent = nombre(pend[0].client_id) + (pend.length > 1 ? ' es el más antiguo.' : '.');
-      const corto = nombre(pend[0].client_id);
-      $('recCta').textContent = 'Empezar por ' + (corto.length > 24 ? corto.slice(0, 23) + '…' : corto);
-      $('recCta').href = './depositos.html?dep=' + encodeURIComponent(pend[0].id);
-      $('recCta').style.display = '';
-    } else {
-      $('recTitle').textContent = 'Nada por facturar'; $('recEur').textContent = '';
-      $('recSub').textContent = 'No hay recuentos esperando factura.'; $('recCta').style.display = 'none';
+      $('recSub').textContent = (pend.length > 1 ? 'Empieza por ' : '') + nombre(pend[0].client_id);
+      $('rowRec').href = './depositos.html?dep=' + encodeURIComponent(pend[0].id);
     }
     // Sin firmar: clientes que exigen firma y no tienen la que toca (entrega si está abierto; recuento si no)
     const firmado = new Set(sigs.filter(s => !s.voided_at).map(s => s.deposit_id + '|' + s.moment));
     const sinFirma = deps.filter(d => { const c = cli.get(d.client_id); return c && c.requires_signature && !firmado.has(d.id + '|' + (d.status === 'abierto' ? 'entrega' : 'recuento')); });
-    $('firmaTitle').textContent = sinFirma.length ? plural(sinFirma.length, 'depósito sin firmar', 'depósitos sin firmar') : 'Ningún depósito sin firmar';
-    $('firmaSub').textContent = sinFirma.length ? 'De clientes que exigen firma' : '';
+    $('rowFirma').style.display = sinFirma.length ? '' : 'none';
+    $('firmaTitle').textContent = plural(sinFirma.length, 'depósito sin firmar', 'depósitos sin firmar');
+    $('firmaSub').textContent = 'De clientes que exigen firma';
+    hoyVacio();
     // Aviso: tiendas con depósito abierto desde hace más de 45 días sin recuento
     const hoyIso = isoDate(new Date()), dias = iso => Math.round((new Date(hoyIso + 'T12:00:00') - new Date(iso + 'T12:00:00')) / 86400000);
     const plazo = d => { const c = cli.get(d.client_id); return (c && +c.visita_dias) || AVISO_VISITA_DIAS; };
@@ -459,7 +446,7 @@ async function loadMetrics() {
       d: nombre(viejos[0].client_id) + ': ' + dias(viejos[0].delivery_date) + ' días desde la entrega (toca cada ' + plazo(viejos[0]) + ')', href: viejos.length === 1 ? './depositos.html?dep=' + encodeURIComponent(viejos[0].id) : './depositos.html#abiertos' });
   } catch (e) {
     console.error(e);
-    $('recSub').textContent = 'No se ha podido cargar'; $('firmaSub').textContent = 'No se ha podido cargar';
+    $('rowRec').style.display = ''; $('recTitle').textContent = 'Recuentos sin facturar'; $('recEur').textContent = ''; $('recSub').textContent = 'No se ha podido cargar'; hoyVacio();
   }
 
   // Próximos pagos (recibos y financiaciones con fecha de cobro): acceso rápido a Pagos
@@ -480,12 +467,13 @@ async function loadMetrics() {
         const pronto = ev.filter(e => e.fecha <= en3);
         pronto.slice(0, 3).forEach(e => avisos.push({ p: 1, ic: 'reloj', col: 'amber', t: 'Vence ' + cuando(e.fecha) + ': ' + e.concepto, d: fmtMoney2(e.importe), href: './pagos.html' }));
         if (pronto.length > 3) avisos.push({ p: 1, ic: 'reloj', col: 'amber', t: 'Y ' + plural(pronto.length - 3, 'recibo más', 'recibos más') + ' en 3 días', d: fmtMoney2(pronto.slice(3).reduce((s, e) => s + e.importe, 0)), href: './pagos.html' });
-        $('cardPagos').style.display = '';
+        $('cardPagos').style.display = ev.length ? '' : 'none';
         $('cardPagos').classList.toggle('warn', faltan.length > 0);
-        $('pagosTitle').textContent = ev.length ? 'Pagos en 7 días: ' + fmtMoney2(t7) : 'Pagos y financiaciones';
-        $('pagosSub').textContent = !ev.length ? 'Apunta las fechas de cobro de tus recibos'
+        $('pagosEur').textContent = ev.length ? fmtMoney2(t7) : '';
+        $('pagosSub').textContent = !ev.length ? ''
           : faltan.length ? 'Falta saldo en ' + ((faltan[0].cuenta && faltan[0].cuenta.label) || 'una cuenta') + ' para el ' + fcorta(faltan[0].falta.fecha)
           : 'Siguiente: ' + ev[0].concepto + ' · ' + fcorta(ev[0].fecha);
+        hoyVacio();
       }
     }
   } catch (e) { console.error(e); }
@@ -498,12 +486,11 @@ async function loadMetrics() {
     const entran = pc.filter(p => p.expected_date && p.expected_date >= hoyC && p.expected_date <= lim), pasados = pc.filter(p => p.expected_date && p.expected_date < hoyC);
     if (pasados.length) avisos.push({ p: 2, ic: 'correo', col: 'red', t: plural(pasados.length, 'cobro con la fecha pasada', 'cobros con la fecha pasada'), d: eur(pasados) + ' sin cobrar', href: './cobros.html' });
     if (entran.length) avisos.push({ p: 2, ic: 'euro', col: 'green', t: plural(entran.length, 'cobro entra', 'cobros entran') + ' en 3 días', d: eur(entran) + ' · márcalos como cobrados cuando lleguen', href: './tesoreria.html#cobros' });
-    $('cobrosTitle').textContent = pc.length ? plural(pc.length, 'factura por cobrar', 'facturas por cobrar') : 'Nada por cobrar';
+    $('tileCobrosL').textContent = pc.length ? fmtInt(pc.length) + ' por cobrar' : 'Nada por cobrar';
     $('tileCobros').textContent = fmtMoney2(pc.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0));
-    $('cobrosSub').textContent = pc.length ? fmtMoney2(pc.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0)) + ' pendientes' : '';
   } catch (e) {
     console.error(e);
-    $('cobrosSub').textContent = 'No se ha podido cargar'; $('tileCobros').textContent = '—';
+    $('tileCobros').textContent = '—';
   }
 
   // Aviso: liquidación del mes pasado de un colaborador sin cerrar o sin pagar
