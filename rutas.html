@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eef3fb">
+<meta name="color-scheme" content="light dark">
+<script>
+/* Tema antes del CSS: sin destello al abrir en oscuro. Clave mf_theme: light | dark (sin clave = automático) */
+(function(){var t=null;try{t=localStorage.getItem('mf_theme')}catch(e){}
+var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),h=document.documentElement;
+h.setAttribute('data-theme',d?'dark':'light');h.style.colorScheme=d?'dark':'light';
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#eef3fb'})();
+</script>
+<title>Rutas fijas · Magilu Finance</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://bgrsjftxwuduvlglfpky.supabase.co wss://bgrsjftxwuduvlglfpky.supabase.co https://nominatim.openstreetmap.org; base-uri 'self'; form-action 'self';">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<script src="./privacy.js"></script>
+<link rel="stylesheet" href="./vendor/leaflet-1.9.4.css">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased; }
+.loading-screen { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:1000; color:var(--dim); font-size:12px; }
+.app-header { padding:calc(10px + env(safe-area-inset-top)) 16px 10px; }
+.header-inner { display:flex; align-items:center; gap:10px; max-width:760px; margin:0 auto; }
+h1 { font-size:22px; font-weight:500; flex:1; }
+.main { max-width:760px; margin:0 auto; padding:6px 16px 60px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.rf-hero { padding:20px 20px 18px; }
+.rf-hero .rf-lab { font-size:15px; color:var(--dim); }
+.rf-hero .rf-big { font-size:40px; font-weight:700; letter-spacing:-.02em; line-height:1.1; margin-top:4px; }
+.rf-hero .rf-sub { margin-top:6px; font-size:14px; color:var(--dim); }
+.duo { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+.duo > div { background:var(--soft); border-radius:18px; padding:12px 14px; min-width:0; }
+.duo .k { font-size:13px; color:var(--dim); }
+.duo .v { font-size:18px; font-weight:700; margin-top:2px; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.row2 .ui-cta, .row2 .ui-btn2 { width:100%; }
+.note { padding:12px 16px; border-radius:18px; font-size:14px; line-height:1.4; }
+.note.warn { background:var(--warnbg); color:var(--warn); }
+.note.soft { background:var(--soft); color:var(--dim); }
+.note button { display:block; margin-top:8px; border:0; background:none; color:inherit; font:700 15px/1 var(--font); text-decoration:underline; padding:0; text-align:left; }
+.grp { padding:6px 0; }
+.ui-li { text-decoration:none; background:none; border:0; text-align:left; font:inherit; cursor:pointer; }
+.rt .dot { flex:none; width:16px; height:16px; border-radius:50%; background:var(--c); box-shadow:0 0 0 3px var(--card), 0 0 0 4px var(--line-strong); }
+.rt .grow { flex:1; min-width:0; }
+.rt .st { flex:none; text-align:right; }
+.rt .st small { display:block; margin-top:4px; font-size:12px; color:var(--dim); }
+.empty { color:var(--dim); font-size:15px; padding:18px 18px; line-height:1.45; }
+
+/* ---------- Mapa a pantalla completa ---------- */
+#mapView { position:fixed; inset:0; z-index:160; background:var(--bg); display:none; }
+#mapView.on { display:block; }
+#map { position:absolute; inset:0; background:var(--elev); }
+[data-theme="dark"] .leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.7); }
+.leaflet-container { font-family:var(--font); background:var(--elev); }
+.leaflet-control-attribution { font-size:10px; background:rgb(255 255 255/.7) !important; }
+.leaflet-bottom.leaflet-right { bottom:env(safe-area-inset-bottom); }
+.mtop { position:absolute; z-index:1000; left:calc(10px + env(safe-area-inset-left)); right:calc(10px + env(safe-area-inset-right)); top:calc(10px + env(safe-area-inset-top)); display:grid; grid-template-columns:minmax(0,1fr); gap:8px; pointer-events:none; }
+.mtop > * { pointer-events:auto; }
+.mbar { display:flex; align-items:center; gap:8px; padding:6px; border-radius:30px; }
+.mbar .rnd { flex:none; width:44px; height:44px; border:0; background:var(--card); color:var(--ink); display:grid; place-items:center; box-shadow:var(--card-shadow); }
+.mbar .rnd svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.3; stroke-linecap:round; stroke-linejoin:round; }
+.mbar .ttl { flex:1; min-width:0; font-size:17px; font-weight:700; padding:0 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mbar input { flex:1; min-width:0; height:44px; border-radius:22px; border:1px solid var(--line-strong); background:var(--card); color:var(--ink); padding:0 14px; font:600 16px/1 var(--font); }
+.mbar .save { flex:none; height:44px; padding:0 18px; border:0; background:var(--cta); color:#fff; font:700 15px/1 var(--font); }
+.mchips { display:flex; gap:8px; flex-wrap:wrap; }
+.mchip { min-height:36px; min-width:0; display:inline-flex; align-items:center; gap:6px; padding:0 13px; border-radius:18px; border:0; font:600 13px/1 var(--font); color:var(--ink); white-space:nowrap; }
+button.mchip { min-height:36px; }
+.mchip.warn { color:var(--warn); } .mchip.bad { color:var(--bad, #b42318); }
+.mchip select { border:0 !important; background:none !important; color:inherit; font:600 13px/1 var(--font) !important; padding:0 2px !important; height:36px; min-height:36px; border-radius:0 !important; outline-offset:-2px; }
+.pin { display:grid; place-items:center; width:26px; height:26px; margin:5px; border-radius:50%; background:var(--c, #64748b); border:2.5px solid #fff; color:#fff; font:700 12px/1 var(--font);
+  box-shadow:0 1px 4px rgb(0 0 0/.45); transition:transform .12s; }
+.pin.aprox { border-style:dashed; }
+.pin.off { opacity:.55; }
+.pin.dim { opacity:.8; transform:scale(.82); }
+.pin.off.dim { opacity:.45; }
+.pin.sel { width:32px; height:32px; margin:2px; font-size:13px; opacity:1; transform:none; box-shadow:0 0 0 3px rgb(255 255 255/.9), 0 2px 8px rgb(0 0 0/.5); }
+.pin.cur { outline:3px solid var(--ink); outline-offset:2px; }
+.ficha { position:absolute; z-index:1000; left:calc(8px + env(safe-area-inset-left)); right:calc(8px + env(safe-area-inset-right)); bottom:calc(8px + env(safe-area-inset-bottom));
+  max-height:62%; overflow-y:auto; border-radius:30px; padding:16px 16px 14px; display:none; -webkit-overflow-scrolling:touch; }
+.ficha.on { display:block; }
+.ficha .fh { display:flex; align-items:flex-start; gap:10px; }
+.ficha h2 { flex:1; min-width:0; font-size:20px; font-weight:700; letter-spacing:-.01em; line-height:1.2; }
+.ficha .x { flex:none; width:44px; height:44px; margin:-6px -6px 0 0; border:0; background:var(--card); color:var(--ink); font-size:18px; box-shadow:var(--card-shadow); }
+.ficha .ad { font-size:14px; color:var(--dim); margin-top:2px; }
+.ficha .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.ficha .tags .ui-tag i { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--c); margin-right:6px; }
+.ficha .add { width:100%; margin-top:12px; height:50px; border:0; font:700 16px/1 var(--font); background:var(--cta); color:#fff; }
+.ficha .add.rm { background:var(--card); color:var(--bad, #b42318); box-shadow:var(--card-shadow); }
+.fgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.fgrid > div { background:var(--card); border-radius:16px; padding:10px 12px; min-width:0; }
+.fgrid .k { font-size:12px; color:var(--dim); }
+.fgrid .v { font-size:16px; font-weight:700; margin-top:1px; }
+.fgrid .s { font-size:12px; color:var(--dim); margin-top:1px; }
+.fgrid .late .v { color:var(--bad, #b42318); }
+.ficha label { display:block; font-size:12px; font-weight:600; color:var(--dim); margin:12px 4px 4px; }
+.ficha select, .ficha textarea { width:100%; border:1px solid var(--line-strong); background:var(--card); color:var(--ink); font:500 16px/1.35 var(--font); }
+.ficha select { height:46px; border-radius:23px; padding:0 14px; }
+.ficha textarea { border-radius:18px; padding:10px 14px; min-height:70px; resize:vertical; }
+.ficha .hint { font-size:12px; color:var(--dim); margin:4px 4px 0; }
+.facts { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.facts a, .facts button { flex:1 1 auto; min-height:44px; padding:0 14px; border:0; border-radius:22px; background:var(--card); color:var(--blue); font:600 14px/1 var(--font); text-decoration:none;
+  display:inline-flex; align-items:center; justify-content:center; box-shadow:var(--card-shadow); white-space:nowrap; }
+.mmsg { position:absolute; z-index:1001; left:50%; transform:translateX(-50%); bottom:calc(16px + env(safe-area-inset-bottom)); max-width:92%; padding:12px 18px; border-radius:24px; font:600 14px/1.3 var(--font);
+  text-align:center; display:none; }
+.mmsg.on { display:block; }
+.mmsg button { margin-left:10px; border:0; background:none; color:var(--blue); font:700 14px/1 var(--font); min-height:0; min-width:0; text-decoration:underline; }
+.lst { list-style:none; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; margin-top:12px; max-height:46vh; overflow:auto; }
+.lst li { display:flex; align-items:center; gap:6px; padding:6px 6px 6px 12px; border-radius:16px; background:var(--card); }
+.lst .t { flex:1; min-width:0; font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lst .t small { color:var(--dim); font-weight:500; }
+.lst button { flex:none; width:40px; height:40px; min-width:40px; min-height:40px; border:0; background:var(--elev); color:var(--ink); font-size:16px; }
+.lst button:disabled { opacity:.3; }
+.lst li.tap { padding:0; background:none; }
+.lst li.tap button { width:100%; height:auto; min-height:52px; text-align:left; padding:8px 14px; border-radius:16px; background:var(--card); font:600 15px/1.25 var(--font); }
+.lst li.tap small { display:block; color:var(--dim); font-weight:500; font-size:13px; }
+.sh-btns { display:grid; gap:8px; margin-top:12px; }
+.sh-btns .ui-btn2 { width:100%; }
+.sh-btns .del { color:var(--bad, #b42318); }
+</style>
+<link rel="stylesheet" href="./ui.css">
+</head>
+<body class="ui-kit">
+<script src="./ui.js"></script>
+
+<div id="loadingScreen" class="loading-screen">cargando rutas…</div>
+
+<div id="app" style="display:none;">
+<header class="app-header">
+  <div class="header-inner">
+    <a href="./ruta.html" class="back-link">← Ruta</a>
+    <h1>Rutas fijas</h1>
+    <div data-privacy-slot></div>
+  </div>
+</header>
+<main class="main" id="listView"></main>
+</div>
+
+<div id="mapView" aria-hidden="true">
+  <div id="map"></div>
+  <div class="mtop">
+    <div class="mbar ui-glass">
+      <button type="button" class="rnd" id="mClose" aria-label="Cerrar el mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <span class="ttl" id="mTitle">Mapa de tiendas</span>
+      <input type="text" id="mName" placeholder="Nombre de la ruta" maxlength="60" autocomplete="off" aria-label="Nombre de la ruta" style="display:none">
+      <button type="button" class="save" id="mSave" style="display:none">Guardar</button>
+      <button type="button" class="save" id="mNew">Nueva ruta</button>
+    </div>
+    <div class="mchips" id="mChips"></div>
+  </div>
+  <section class="ficha ui-glass" id="ficha" aria-live="polite"></section>
+  <div class="mmsg ui-glass" id="mMsg"></div>
+</div>
+
+<script src="./vendor/supabase-js-2.100.1.js"></script>
+<script src="./space.js"></script>
+<script src="./fast.js"></script>
+<script src="./vendor/leaflet-1.9.4.js"></script>
+<script>
+'use strict';
+
+const SUPABASE_URL = 'https://bgrsjftxwuduvlglfpky.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3Uhr0TMJEtq4_9CJc1D19Q_nfrkRq_2';
+if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+  document.getElementById('loadingScreen').textContent = 'No se pudo cargar Supabase SDK. Recarga la página.';
+  throw new Error('Supabase SDK no disponible');
+}
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:false } });
+
+// ================= ESTADO =================
+const PALETA = ['#1558d0', '#c2410c', '#0f766e', '#7c3aed', '#be123c', '#4d7c0f', '#0369a1', '#a16207', '#9d174d', '#0e7490', '#6d28d9', '#b45309'];
+const GRIS = '#64748b';
+const MAX_NORMAL = 10, MAX_TOPE = 12;       // a partir de 10 el día es largo; 12 es el tope
+const PAGOS = [['efectivo', 'Efectivo'], ['remesa_sepa', 'Remesa'], ['transferencia', 'Transferencia'], ['pendiente_revisar', 'Sin revisar']];
+const PAGO_TXT = { remesa: 'remesa', efectivo: 'efectivo', transferencia: 'transferencia', bizum: 'Bizum', tarjeta: 'tarjeta', pagare: 'pagaré' };
+let data = null, T = {}, R = {};            // panel, tiendas por id, rutas por id
+let map = null, marks = {}, pos = {};       // mapa, marcadores y posición pintada de cada tienda
+let draft = null, sucio = false;            // ruta que se está montando: { id, nombre, cada, color, ids:[] }
+let cur = null, moving = null, busy = false;
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function toast(m, err){ if (window.MFUI && MFUI.toast) MFUI.toast(m, err); }
+function money(v){ const s = new Intl.NumberFormat('es-ES', { maximumFractionDigits:0, useGrouping:'always' }).format(Math.round(v || 0)) + ' €'; return window.mfMaskMoney ? mfMaskMoney(s) : s; }
+function dias(iso){ return iso ? Math.round((Date.parse(data.hoy + 'T12:00:00Z') - Date.parse(iso + 'T12:00:00Z')) / 864e5) : null; }
+function fechaTxt(iso, conAnio){ if (!iso) return ''; const d = new Date(iso + 'T12:00:00Z');
+  return new Intl.DateTimeFormat('es-ES', conAnio ? { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' } : { day:'numeric', month:'short', timeZone:'UTC' }).format(d).replace(/\./g, ''); }
+function hace(n){ return n == null ? '' : n === 0 ? 'hoy' : n === 1 ? 'ayer' : 'hace ' + n + ' días'; }
+function plural(n, uno, varios){ return n + ' ' + (n === 1 ? uno : varios); }
+function situada(t){ return typeof t.lat === 'number' && typeof t.lng === 'number'; }
+function esRemesa(t){ return t.pago === 'remesa'; }
+
+// ================= DATOS =================
+async function load(silent){
+  const { data: d, error } = await sb.rpc('rutas_fijas_panel');
+  if (error) { if (!silent) toast('No se pudo cargar: ' + error.message, true); return false; }
+  data = d; T = {}; R = {};
+  (d.tiendas || []).forEach(t => { T[t.id] = t; });
+  (d.rutas || []).forEach(r => { R[r.id] = r; });
+  renderList();
+  if (map && $('mapView').classList.contains('on')) { pintar(); chips(); if (cur && T[cur]) ficha(T[cur]); }
+  return true;
+}
+
+// ================= LISTA =================
+function estado(r){
+  if (!r.ultima) return ['neutral', 'Sin pasadas'];
+  const f = r.faltan;
+  if (f < 0) return ['bad', 'Atrasada ' + plural(-f, 'día', 'días')];
+  if (f === 0) return ['warn', 'Toca hoy'];
+  if (f <= 7) return ['warn', 'Toca en ' + plural(f, 'día', 'días')];
+  return ['blue', 'En ' + f + ' días'];
+}
+function renderList(){
+  const box = $('listView'); box.textContent = '';
+  const ts = data.tiendas || [], rs = data.rutas || [];
+  const conRuta = ts.filter(t => t.ruta).length, sinSitio = ts.filter(t => !situada(t)).length, tocan = rs.filter(r => r.ultima && r.faltan <= 0).length;
+
+  const hero = el('section', 'ui-card rf-hero');
+  hero.appendChild(el('div', 'rf-lab', 'Tus rutas'));
+  hero.appendChild(el('div', 'rf-big', rs.length ? plural(rs.length, 'ruta', 'rutas') : 'Ninguna todavía'));
+  hero.appendChild(el('div', 'rf-sub', conRuta + ' de ' + plural(ts.length, 'tienda', 'tiendas') + ' con ruta'));
+  const duo = el('div', 'duo');
+  const caja = (k, v) => { const d = el('div'); d.appendChild(el('div', 'k', k)); d.appendChild(el('div', 'v', v)); duo.appendChild(d); };
+  caja('Tiendas sin ruta', String(ts.length - conRuta)); caja('Rutas que tocan ya', String(tocan));
+  hero.appendChild(duo); box.appendChild(hero);
+
+  const row = el('div', 'row2');
+  const bN = el('button', 'ui-cta', 'Nueva ruta'); bN.type = 'button'; bN.addEventListener('click', () => abrirMapa({ id:null, nombre:'', cada:90, color:colorLibre(), ids:[] }));
+  const bM = el('button', 'ui-btn2', 'Ver el mapa'); bM.type = 'button'; bM.addEventListener('click', () => abrirMapa(null));
+  row.appendChild(bN); row.appendChild(bM); box.appendChild(row);
+
+  if (sinSitio) {
+    const n = el('div', 'note warn', sinSitio === ts.length ? 'Tus tiendas todavía no están situadas en el mapa.' : plural(sinSitio, 'tienda no está situada', 'tiendas no están situadas') + ' en el mapa.');
+    const b = el('button', '', 'Situarlas por su dirección'); b.type = 'button'; b.addEventListener('click', situarTodas); n.appendChild(b); box.appendChild(n);
+  }
+
+  const grp = el('section', 'ui-card grp');
+  if (!rs.length) grp.appendChild(el('div', 'empty', 'Pulsa «Nueva ruta», acerca el mapa y ve tocando las tiendas que forman la ruta. Queda guardada y la puedes cambiar cuando quieras.'));
+  rs.forEach(r => {
+    const b = el('button', 'ui-li rt'); b.type = 'button';
+    const dot = el('span', 'dot'); dot.style.setProperty('--c', r.color); b.appendChild(dot);
+    const g = el('span', 'grow'); g.appendChild(el('span', 'ui-b', r.nombre));
+    const rem = r.tiendas.filter(id => T[id] && esRemesa(T[id])).length;
+    g.appendChild(el('span', 'ui-d', plural(r.tiendas.length, 'tienda', 'tiendas') + (rem ? ' · ' + rem + ' de remesa' : '') + ' · cada ' + r.cada_dias + ' días'));
+    b.appendChild(g);
+    const st = el('span', 'st'), e = estado(r); st.appendChild(el('span', 'ui-tag ' + e[0], e[1]));
+    if (r.ultima) st.appendChild(el('small', '', 'Última: ' + fechaTxt(r.ultima)));
+    b.appendChild(st);
+    b.addEventListener('click', () => abrirMapa({ id:r.id, nombre:r.nombre, cada:r.cada_dias, color:r.color, ids:r.tiendas.filter(id => T[id]) }));
+    grp.appendChild(b);
+  });
+  box.appendChild(grp);
+  if (rs.length) box.appendChild(el('div', 'note soft', 'Una ruta cuenta como pasada el día que visitas al menos tres de sus tiendas, con recuento o sin él.'));
+}
+function colorLibre(){ const usados = (data.rutas || []).map(r => r.color.toLowerCase()); return PALETA.filter(c => usados.indexOf(c) < 0)[0] || PALETA[(data.rutas || []).length % PALETA.length]; }
+
+// ================= MAPA =================
+function iniciarMapa(){
+  if (map) return;
+  map = L.map('map', { zoomControl:false, attributionControl:true, tap:false, maxZoom:19, minZoom:6 });
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
+  map.attributionControl.setPrefix(false);
+  map.on('click', e => { if (moving) colocar(e.latlng); else cerrarFicha(); });
+}
+// Las tiendas que comparten punto (situadas solo por su población) se abren en abanico para poder tocarlas
+function posiciones(){
+  pos = {}; const g = {};
+  (data.tiendas || []).filter(situada).forEach(t => { const k = t.lat.toFixed(5) + ',' + t.lng.toFixed(5); (g[k] = g[k] || []).push(t); });
+  Object.keys(g).forEach(k => { const a = g[k];
+    if (a.length === 1) { pos[a[0].id] = [a[0].lat, a[0].lng]; return; }
+    const r = 0.0007 * Math.sqrt(a.length);
+    a.forEach((t, i) => { const ang = 2 * Math.PI * i / a.length; pos[t.id] = [t.lat + r * Math.sin(ang), t.lng + r * Math.cos(ang) / Math.cos(t.lat * Math.PI / 180)]; });
+  });
+}
+function icono(t){
+  const i = draft ? draft.ids.indexOf(t.id) : -1, sel = i >= 0;
+  const c = sel ? draft.color : (t.ruta && R[t.ruta] && !(draft && draft.id === t.ruta)) ? R[t.ruta].color : GRIS;
+  const cls = 'pin' + (sel ? ' sel' : '') + (t.geo === 'zona' ? ' aprox' : '') + (!t.abierto ? ' off' : '') + (draft && !sel ? ' dim' : '') + (cur === t.id ? ' cur' : '');
+  return L.divIcon({ className:'', iconSize:[36, 36], iconAnchor:[18, 18], html:'<span class="' + cls + '" style="--c:' + c + '">' + (sel ? (i + 1) : '') + '</span>' });
+}
+function pintar(){
+  posiciones();
+  Object.keys(marks).forEach(id => { if (!pos[id]) { marks[id].remove(); delete marks[id]; } });
+  (data.tiendas || []).forEach(t => {
+    if (!pos[t.id]) return;
+    if (marks[t.id]) { marks[t.id].setLatLng(pos[t.id]); marks[t.id].setIcon(icono(t)); }
+    else { const m = L.marker(pos[t.id], { icon:icono(t), title:t.nombre, keyboard:false }); m.on('click', () => tocar(t.id)); m.addTo(map); marks[t.id] = m; }
+    marks[t.id].setZIndexOffset(draft && draft.ids.indexOf(t.id) >= 0 ? 1000 : 0);
+  });
+}
+function repintar(id){ const t = T[id]; if (t && marks[id]) { marks[id].setIcon(icono(t)); marks[id].setZIndexOffset(draft && draft.ids.indexOf(id) >= 0 ? 1000 : 0); } }
+
+function abrirMapa(d){
+  draft = d; sucio = false; cur = null; moving = null;
+  const v = $('mapView'); v.classList.add('on'); v.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+  $('mTitle').style.display = draft ? 'none' : ''; $('mNew').style.display = draft ? 'none' : '';
+  $('mName').style.display = draft ? '' : 'none'; $('mSave').style.display = draft ? '' : 'none';
+  if (draft) $('mName').value = draft.nombre;
+  iniciarMapa(); map.invalidateSize(); pintar(); chips(); cerrarFicha(); aviso('');
+  const pts = (draft && draft.ids.length ? draft.ids : Object.keys(pos)).map(id => pos[id]).filter(Boolean);
+  if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.15), { maxZoom:15, animate:false }); else map.setView([38.75, -0.45], 8);
+  if (!pts.length && !draft) aviso('Todavía no hay tiendas situadas en el mapa.');
+  if (location.hash !== '#mapa') history.pushState(null, '', '#mapa');
+}
+async function cerrarMapa(sinPreguntar){
+  if (draft && sucio && !sinPreguntar && !await MFUI.confirm({ title:'¿Salir sin guardar?', body:'Los cambios de esta ruta se perderán.', ok:'Salir', danger:true })) { if (location.hash !== '#mapa') history.pushState(null, '', '#mapa'); return; }
+  const v = $('mapView'); v.classList.remove('on'); v.setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+  draft = null; sucio = false; cur = null; moving = null;
+  if (location.hash === '#mapa') history.replaceState(null, '', location.pathname + location.search);
+}
+
+function chips(){
+  const box = $('mChips'); box.textContent = '';
+  const sin = (data.tiendas || []).filter(t => !situada(t));
+  if (draft) {
+    const n = draft.ids.length, rem = draft.ids.filter(id => esRemesa(T[id])).length;
+    const c = el('button', 'mchip ui-glass' + (n > MAX_TOPE ? ' bad' : n > MAX_NORMAL ? ' warn' : ''),
+      plural(n, 'tienda', 'tiendas') + (rem ? ' · ' + rem + ' de remesa' : '') + (n > MAX_TOPE ? ' · demasiadas para un día' : n > MAX_NORMAL ? ' · día largo' : ''));
+    c.type = 'button'; c.id = 'mCount'; c.setAttribute('aria-label', 'Ver la lista de tiendas de la ruta'); c.addEventListener('click', lista); box.appendChild(c);
+    const f = el('label', 'mchip ui-glass', 'Cada '), s = el('select'); s.id = 'mCada'; s.setAttribute('aria-label', 'Cada cuántos días se repite');
+    [30, 45, 60, 90].concat([30, 45, 60, 90].indexOf(draft.cada) < 0 ? [draft.cada] : []).forEach(x => { const o = el('option', '', x + ' días'); o.value = x; if (x === draft.cada) o.selected = true; s.appendChild(o); });
+    s.addEventListener('change', () => { draft.cada = parseInt(s.value, 10); sucio = true; });
+    f.appendChild(s); box.appendChild(f);
+  }
+  if (sin.length) { const b = el('button', 'mchip ui-glass warn', plural(sin.length, 'sin situar', 'sin situar')); b.type = 'button'; b.addEventListener('click', listaSinSitio); box.appendChild(b); }
+}
+function aviso(txt, boton, fn){
+  const m = $('mMsg'); m.textContent = txt || ''; m.classList.toggle('on', !!txt);
+  if (txt && boton) { const b = el('button', '', boton); b.type = 'button'; b.addEventListener('click', fn); m.appendChild(b); }
+}
+
+// Tocar un punto: abre la ficha; si se está montando una ruta, además lo mete o lo saca
+async function tocar(id){
+  const t = T[id]; if (!t || moving) return;
+  if (draft && draft.ids.indexOf(id) < 0) await alternar(t);   // una ya elegida no se quita al tocarla: se quita desde su ficha o desde la lista
+  ficha(t);
+}
+async function alternar(t){
+  const i = draft.ids.indexOf(t.id);
+  if (i >= 0) draft.ids.splice(i, 1);
+  else {
+    if (t.ruta && t.ruta !== draft.id && R[t.ruta] &&
+        !await MFUI.confirm({ title:'Ya está en «' + R[t.ruta].nombre + '»', body:'Una tienda solo puede estar en una ruta. Si la añades aquí, saldrá de la otra al guardar.', ok:'Moverla aquí' })) return;
+    draft.ids.push(t.id);
+  }
+  sucio = true; chips();
+  (data.tiendas || []).forEach(x => { if (marks[x.id] && (x.id === t.id || draft.ids.indexOf(x.id) >= 0)) repintar(x.id); });
+}
+
+// ================= FICHA DE LA TIENDA =================
+function cerrarFicha(){ const p = cur; cur = null; $('ficha').classList.remove('on'); $('ficha').textContent = ''; if (p) repintar(p); }
+function ficha(t){
+  const prev = cur; cur = t.id; if (prev && prev !== t.id) repintar(prev); repintar(t.id);
+  const f = $('ficha'); f.textContent = ''; f.classList.add('on'); f.scrollTop = 0; aviso('');
+  const fh = el('div', 'fh'), h = el('h2', '', t.nombre), x = el('button', 'x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Cerrar la ficha'); x.addEventListener('click', cerrarFicha);
+  fh.appendChild(h); fh.appendChild(x); f.appendChild(fh);
+  const dir = [t.direccion, [t.cp.length === 4 ? '0' + t.cp : t.cp, t.ciudad].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  if (dir) f.appendChild(el('div', 'ad', dir));
+
+  const tags = el('div', 'tags');
+  const enDraft = draft && draft.ids.indexOf(t.id) >= 0, r = t.ruta && R[t.ruta];
+  if (r && enDraft && r.id !== draft.id) tags.appendChild(el('span', 'ui-tag warn', 'Saldrá de «' + r.nombre + '»'));
+  else if (r && enDraft) { /* ya es de esta ruta: no hace falta decirlo */ }
+  else if (r && !(draft && draft.id === r.id)) { const g = el('span', 'ui-tag neutral'), i = el('i'); i.style.setProperty('--c', r.color); g.appendChild(i); g.appendChild(document.createTextNode(r.nombre)); tags.appendChild(g); }
+  else if (!enDraft) tags.appendChild(el('span', 'ui-tag neutral', 'Sin ruta'));
+  if (t.geo === 'zona') tags.appendChild(el('span', 'ui-tag warn', 'Posición aproximada'));
+  if (!t.abierto) tags.appendChild(el('span', 'ui-tag neutral', 'Sin depósito abierto'));
+  if (tags.children.length) f.appendChild(tags);
+
+  if (draft) { const b = el('button', 'add' + (enDraft ? ' rm' : ''), enDraft ? 'Quitar de la ruta' : 'Añadir a la ruta'); b.type = 'button';
+    b.addEventListener('click', async () => { await alternar(t); ficha(t); }); f.appendChild(b); }
+
+  const g = el('div', 'fgrid');
+  const caja = (k, v, s, cls) => { const d = el('div', cls || ''); d.appendChild(el('div', 'k', k)); d.appendChild(el('div', 'v', v)); if (s) d.appendChild(el('div', 's', s)); g.appendChild(d); };
+  const n = dias(t.ult), tope = r ? r.cada_dias : 90;
+  caja('Última visita', t.ult ? hace(n).replace(/^h/, 'H').replace(/^a/, 'A') : 'Nunca', t.ult ? fechaTxt(t.ult, true) : 'Sin entregas ni recuentos', n != null && n > tope ? 'late' : '');
+  caja('Última recaudación', t.rec ? money(t.rec.base) : 'Sin datos', t.rec ? fechaTxt(t.rec.dia, true) + ' · sin IVA' : 'Aún no se ha recontado');
+  caja('En la tienda ahora', t.dep ? money(t.dep.valor) : '—', t.dep ? 'Depósito del ' + fechaTxt(t.dep.dia) : 'Sin depósito abierto');
+  const queda = t.ult ? tope - n : null;
+  caja('Le toca', queda == null ? 'Cuando quieras' : queda < 0 ? 'Hace ' + plural(-queda, 'día', 'días') : queda === 0 ? 'Hoy' : 'En ' + plural(queda, 'día', 'días'), 'Cada ' + tope + ' días' + (r ? '' : ' · sin ruta'), queda != null && queda < 0 ? 'late' : '');
+  f.appendChild(g);
+
+  const lp = el('label', '', 'Forma de pago'); lp.setAttribute('for', 'fPago'); f.appendChild(lp);
+  const sp = el('select'); sp.id = 'fPago';
+  PAGOS.forEach(p => { const o = el('option', '', p[1]); o.value = p[0]; if ((t.pago_ficha || 'pendiente_revisar') === p[0]) o.selected = true; sp.appendChild(o); });
+  f.appendChild(sp);
+  const ph = el('div', 'hint'); ph.id = 'fPagoHint'; f.appendChild(ph);
+  const ln = el('label', '', 'Notas de ruta'); ln.setAttribute('for', 'fNotas'); f.appendChild(ln);
+  const ta = el('textarea'); ta.id = 'fNotas'; ta.maxLength = 1000; ta.placeholder = 'Mercadillo los martes, aparcar en la esquina, cierra a mediodía…'; ta.value = t.notas || ''; f.appendChild(ta);
+  const hint = el('div', 'hint', 'Se guarda solo.'); f.appendChild(hint);
+  const deduce = () => { const h = $('fPagoHint'); if (h) h.textContent = sp.value === 'pendiente_revisar' && t.pago ? 'Su última factura se pagó por ' + (PAGO_TXT[t.pago] || t.pago) + '.' : ''; };
+  const guardar = async () => {
+    if (sp.value === (t.pago_ficha || 'pendiente_revisar') && ta.value.trim() === (t.notas || '')) return;
+    const { error } = await sb.rpc('tienda_ficha_guardar', { p_id: t.id, p_pago: sp.value, p_notas: ta.value });
+    if (error) { toast('No se pudo guardar: ' + error.message, true); return; }
+    t.pago_ficha = sp.value; t.notas = ta.value.trim();
+    if (sp.value === 'remesa_sepa') t.pago = 'remesa'; else if (sp.value !== 'pendiente_revisar') t.pago = sp.value;
+    hint.textContent = 'Guardado.'; deduce(); chips(); renderList();
+  };
+  sp.addEventListener('change', guardar); ta.addEventListener('blur', guardar);
+
+  const acts = el('div', 'facts');
+  const enlace = (txt, href, ext) => { const a = el('a', '', txt); a.href = href; if (ext) { a.target = '_blank'; a.rel = 'noopener'; } acts.appendChild(a); };
+  const destino = dir && t.geo !== 'manual' ? dir : situada(t) ? t.lat + ',' + t.lng : dir;
+  if (destino) enlace('Cómo llegar', 'https://maps.apple.com/?daddr=' + encodeURIComponent(destino), true);
+  if (t.telefono) enlace('Llamar', 'tel:' + t.telefono.replace(/[^\d+]/g, ''));
+  enlace(t.dep ? 'Abrir depósito' : 'Nuevo depósito', t.dep ? './depositos.html?dep=' + encodeURIComponent(t.dep.id) : './depositos.html?nuevo=' + encodeURIComponent(t.id));
+  const mv = el('button', '', situada(t) ? 'Mover el punto' : 'Situar en el mapa'); mv.type = 'button'; mv.addEventListener('click', () => mover(t)); acts.appendChild(mv);
+  f.appendChild(acts);
+  deduce(); centrar(t);
+}
+// Deja el punto tocado a la vista, entre la barra de arriba y la ficha
+function centrar(t){
+  if (!pos[t.id] || !map) return;
+  const p = map.latLngToContainerPoint(pos[t.id]), arriba = $('mChips').getBoundingClientRect().bottom + 24, abajo = $('ficha').getBoundingClientRect().top - 28;
+  if (abajo > arriba && (p.y > abajo || p.y < arriba)) map.panBy([0, p.y - (arriba + abajo) / 2], { animate:true, duration:.25 });
+}
+
+// ================= COLOCAR A MANO =================
+function mover(t){
+  moving = t.id; $('ficha').classList.remove('on');
+  aviso('Toca en el mapa dónde está «' + t.nombre + '».', 'Cancelar', () => { moving = null; aviso(''); ficha(t); });
+}
+async function colocar(ll){
+  const t = T[moving]; moving = null; aviso(''); if (!t) return;
+  const { data: n, error } = await sb.rpc('tiendas_situar', { p: [{ id: t.id, lat: +ll.lat.toFixed(6), lng: +ll.lng.toFixed(6), src: 'manual' }] });
+  if (error || !n) { toast('No se pudo guardar la posición' + (error ? ': ' + error.message : ''), true); return; }
+  t.lat = +ll.lat.toFixed(6); t.lng = +ll.lng.toFixed(6); t.geo = 'manual';
+  pintar(); chips(); renderList(); ficha(t); toast('Posición guardada');
+}
+function listaSinSitio(){
+  const sin = (data.tiendas || []).filter(t => !situada(t));
+  const sh = MFUI.sheet('Tiendas sin situar', '<h2>Sin situar en el mapa</h2><p class="ui-note">Elige una y toca en el mapa dónde está.</p>');
+  const ul = el('ul', 'lst');
+  sin.forEach(t => { const li = el('li', 'tap'), b = el('button'); b.type = 'button'; b.setAttribute('data-ui-square', ''); b.textContent = t.nombre;
+    b.appendChild(el('small', '', [t.direccion, t.ciudad].filter(Boolean).join(', ') || 'Sin dirección'));
+    b.addEventListener('click', () => { MFUI.closeSheet(); mover(t); }); li.appendChild(b); ul.appendChild(li); });
+  sh.appendChild(ul);
+}
+
+// ================= LISTA DE LA RUTA =================
+function lista(){
+  const sh = MFUI.sheet('Tiendas de la ruta', '<h2>Orden de visita</h2>');
+  const ul = el('ul', 'lst'); sh.appendChild(ul);
+  const pinta = () => {
+    ul.textContent = '';
+    if (!draft.ids.length) ul.appendChild(el('li', '', 'Toca las tiendas en el mapa para añadirlas.'));
+    draft.ids.forEach((id, i) => { const t = T[id], li = el('li'), s = el('span', 't', (i + 1) + '. ' + t.nombre + ' ');
+      s.appendChild(el('small', '', '· ' + [t.ciudad, esRemesa(t) ? 'remesa' : ''].filter(Boolean).join(' · '))); li.appendChild(s);
+      const mk = (txt, lab, dis, fn) => { const b = el('button', '', txt); b.type = 'button'; b.disabled = dis; b.setAttribute('aria-label', lab + ' ' + t.nombre); b.addEventListener('click', () => { fn(); sucio = true; pinta(); pintar(); chips(); }); li.appendChild(b); };
+      mk('↑', 'Subir', i === 0, () => draft.ids.splice(i - 1, 0, draft.ids.splice(i, 1)[0]));
+      mk('↓', 'Bajar', i === draft.ids.length - 1, () => draft.ids.splice(i + 1, 0, draft.ids.splice(i, 1)[0]));
+      mk('✕', 'Quitar', false, () => draft.ids.splice(i, 1));
+      ul.appendChild(li); });
+  };
+  pinta();
+  const bt = el('div', 'sh-btns');
+  const ok = el('button', 'ui-btn2', 'Volver al mapa'); ok.type = 'button'; ok.addEventListener('click', MFUI.closeSheet); bt.appendChild(ok);
+  if (draft.id) { const d = el('button', 'ui-btn2 del', 'Borrar esta ruta'); d.type = 'button'; d.addEventListener('click', borrar); bt.appendChild(d); }
+  sh.appendChild(bt);
+}
+
+// ================= GUARDAR / BORRAR =================
+async function guardar(){
+  if (busy || !draft) return;
+  const nombre = $('mName').value.trim(), n = draft.ids.length;
+  if (!nombre) { toast('Ponle nombre a la ruta', true); $('mName').focus(); return; }
+  if (!n) { toast('Toca en el mapa las tiendas de la ruta', true); return; }
+  if (n > MAX_TOPE && !await MFUI.confirm({ title:'Son ' + n + ' tiendas', body:'Pasa del máximo de ' + MAX_TOPE + ' para un día. Puedes guardarla así o partirla en dos rutas.', ok:'Guardar así' })) return;
+  busy = true; $('mSave').disabled = true;
+  const { error } = await sb.rpc('ruta_fija_guardar', { p_id: draft.id, p_nombre: nombre, p_cada: draft.cada, p_color: draft.color, p_tiendas: draft.ids });
+  busy = false; $('mSave').disabled = false;
+  if (error) { toast('No se pudo guardar: ' + error.message, true); return; }
+  await cerrarMapa(true); await load(); toast('Ruta guardada');
+}
+async function borrar(){
+  if (!draft || !draft.id) return;
+  MFUI.closeSheet();
+  if (!await MFUI.confirm({ title:'¿Borrar «' + (draft.nombre || 'esta ruta') + '»?', body:'Las tiendas no se borran: se quedan sin ruta.', ok:'Borrar', danger:true })) return;
+  const { error } = await sb.rpc('ruta_fija_borrar', { p_id: draft.id });
+  if (error) { toast('No se pudo borrar: ' + error.message, true); return; }
+  await cerrarMapa(true); await load(); toast('Ruta borrada');
+}
+
+// ================= SITUAR POR DIRECCIÓN =================
+// Busca cada tienda por su dirección en OpenStreetMap (una por segundo, como pide el servicio). Solo se envían calle, población y código postal.
+function limpiaCiudad(c){ return String(c || '').replace(/\(.*?\)/g, '').split('/').pop().split(' - ').pop().trim(); }
+function cp5(c){ c = String(c || '').replace(/\D/g, ''); return c.length === 4 ? '0' + c : c.length === 5 ? c : ''; }
+async function buscar(params){
+  const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=es&' + Object.keys(params).filter(k => params[k]).map(k => k + '=' + encodeURIComponent(params[k])).join('&');
+  const r = await fetch(u, { headers: { 'Accept-Language': 'es' } });
+  if (!r.ok) throw new Error('El servicio de mapas respondió ' + r.status);
+  const j = await r.json(); return j && j[0] ? { lat: +(+j[0].lat).toFixed(6), lng: +(+j[0].lon).toFixed(6) } : null;
+}
+const espera = ms => new Promise(r => setTimeout(r, ms));
+async function situarTodas(){
+  if (busy) return;
+  const sin = (data.tiendas || []).filter(t => !situada(t));
+  if (!sin.length) return;
+  if (!await MFUI.confirm({ title:'Situar ' + plural(sin.length, 'tienda', 'tiendas'), body:'Se busca cada dirección en OpenStreetMap, una por segundo: tardará unos ' + Math.max(1, Math.ceil(sin.length * 1.6 / 60)) + ' minutos. Deja la pantalla abierta. Solo se envían calle, población y código postal.', ok:'Empezar' })) return;
+  busy = true; let ok = 0, lote = [];
+  const vuelca = async () => { if (!lote.length) return; const l = lote; lote = []; const { error } = await sb.rpc('tiendas_situar', { p: l }); if (error) throw error; };
+  try {
+    for (let i = 0; i < sin.length; i++) {
+      const t = sin[i], ciudad = limpiaCiudad(t.ciudad), cp = cp5(t.cp); let p = null, src = 'direccion';
+      toast('Situando ' + (i + 1) + ' de ' + sin.length + '…');
+      if (t.direccion && (ciudad || cp)) { p = await buscar({ street: t.direccion, city: ciudad, postalcode: cp }); await espera(1100); }
+      if (!p && (ciudad || cp)) { src = 'zona'; p = await buscar({ city: ciudad, postalcode: ciudad ? '' : cp }); await espera(1100); }
+      if (p) { lote.push({ id: t.id, lat: p.lat, lng: p.lng, src: src }); ok++; }
+      if (lote.length >= 10) await vuelca();
+    }
+    await vuelca();
+    toast(ok + ' de ' + plural(sin.length, 'tienda situada', 'tiendas situadas'));
+  } catch (e) { try { await vuelca(); } catch (e2) { /* se reintenta en la siguiente pasada */ } toast('Se ha parado: ' + (e.message || e) + '. Vuelve a pulsar para seguir.', true); }
+  busy = false; await load(true);
+}
+
+// ================= INICIO =================
+(async function init(){
+  const { data:{ session }, error } = await sb.auth.getSession();
+  if (error || !session){ window.location.href = './tesoreria.html'; return; }
+  $('mClose').addEventListener('click', () => cerrarMapa());
+  $('mSave').addEventListener('click', guardar);
+  $('mNew').addEventListener('click', () => abrirMapa({ id:null, nombre:'', cada:90, color:colorLibre(), ids:[] }));
+  $('mName').addEventListener('input', () => { if (draft) { draft.nombre = $('mName').value; sucio = true; } });
+  window.addEventListener('popstate', () => { if (location.hash !== '#mapa' && $('mapView').classList.contains('on')) cerrarMapa(); });
+  if (location.hash === '#mapa') history.replaceState(null, '', location.pathname + location.search);
+  mfFast.start(() => ($('mapView').classList.contains('on') || busy) ? null : load(true));
+  const ok = await load();
+  $('loadingScreen').style.display = 'none';
+  $('app').style.display = 'block';
+  if (ok && /[?&]mapa=1/.test(location.search)) abrirMapa(null);
+})();
+</script>
+</body>
+</html>
