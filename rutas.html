@@ -232,9 +232,11 @@ function renderList(){
   const bM = el('button', 'ui-btn2', 'Ver el mapa'); bM.type = 'button'; bM.addEventListener('click', () => abrirMapa(null));
   row.appendChild(bN); row.appendChild(bM); box.appendChild(row);
 
-  if (sinSitio) {
-    const n = el('div', 'note warn', sinSitio === ts.length ? 'Tus tiendas todavía no están situadas en el mapa.' : plural(sinSitio, 'tienda no está situada', 'tiendas no están situadas') + ' en el mapa.');
-    const b = el('button', '', 'Situarlas por su dirección'); b.type = 'button'; b.addEventListener('click', situarTodas); n.appendChild(b); box.appendChild(n);
+  const aprox = ts.filter(t => situada(t) && t.geo === 'zona').length;
+  if (sinSitio || aprox) {
+    const n = el('div', 'note warn', sinSitio === ts.length ? 'Tus tiendas todavía no están situadas en el mapa.'
+      : [sinSitio ? plural(sinSitio, 'tienda sin situar', 'tiendas sin situar') : '', aprox ? plural(aprox, 'situada solo por su población', 'situadas solo por su población') : ''].filter(Boolean).join(' y ') + '.');
+    const b = el('button', '', sinSitio ? 'Situarlas por su dirección' : 'Volver a buscarlas por su calle'); b.type = 'button'; b.addEventListener('click', situarTodas); n.appendChild(b); box.appendChild(n);
   }
 
   const grp = el('section', 'ui-card grp');
@@ -325,7 +327,9 @@ function chips(){
     s.addEventListener('change', () => { draft.cada = parseInt(s.value, 10); sucio = true; });
     f.appendChild(s); box.appendChild(f);
   }
-  if (sin.length) { const b = el('button', 'mchip ui-glass warn', plural(sin.length, 'sin situar', 'sin situar')); b.type = 'button'; b.addEventListener('click', listaSinSitio); box.appendChild(b); }
+  if (sin.length) { const b = el('button', 'mchip ui-glass warn', plural(sin.length, 'sin situar', 'sin situar')); b.type = 'button'; b.addEventListener('click', () => listaSinSitio(false)); box.appendChild(b); }
+  const apr = (data.tiendas || []).filter(t => situada(t) && t.geo === 'zona').length;
+  if (apr) { const b = el('button', 'mchip ui-glass warn', plural(apr, 'aproximada', 'aproximadas')); b.type = 'button'; b.addEventListener('click', () => listaSinSitio(true)); box.appendChild(b); }
 }
 function aviso(txt, boton, fn){
   const m = $('mMsg'); m.textContent = txt || ''; m.classList.toggle('on', !!txt);
@@ -431,13 +435,14 @@ async function colocar(ll){
   t.lat = +ll.lat.toFixed(6); t.lng = +ll.lng.toFixed(6); t.geo = 'manual';
   pintar(); chips(); renderList(); ficha(t); toast('Posición guardada');
 }
-function listaSinSitio(){
-  const sin = (data.tiendas || []).filter(t => !situada(t));
-  const sh = MFUI.sheet('Tiendas sin situar', '<h2>Sin situar en el mapa</h2><p class="ui-note">Elige una y toca en el mapa dónde está.</p>');
+function listaSinSitio(aprox){
+  const sin = (data.tiendas || []).filter(t => aprox === true ? (situada(t) && t.geo === 'zona') : !situada(t));
+  const sh = MFUI.sheet(aprox === true ? 'Posición aproximada' : 'Tiendas sin situar', aprox === true ? '<h2>Posición aproximada</h2><p class="ui-note">Están puestas en el centro de su población. Elige una y toca en el mapa dónde está de verdad.</p>'
+    : '<h2>Sin situar en el mapa</h2><p class="ui-note">Elige una y toca en el mapa dónde está.</p>');
   const ul = el('ul', 'lst');
   sin.forEach(t => { const li = el('li', 'tap'), b = el('button'); b.type = 'button'; b.setAttribute('data-ui-square', ''); b.textContent = t.nombre;
     b.appendChild(el('small', '', [t.direccion, t.ciudad].filter(Boolean).join(', ') || 'Sin dirección'));
-    b.addEventListener('click', () => { MFUI.closeSheet(); mover(t); }); li.appendChild(b); ul.appendChild(li); });
+    b.addEventListener('click', () => { MFUI.closeSheet(); if (pos[t.id]) map.setView(pos[t.id], Math.max(map.getZoom(), 16), { animate:false }); mover(t); }); li.appendChild(b); ul.appendChild(li); });
   sh.appendChild(ul);
 }
 
@@ -489,31 +494,58 @@ async function borrar(){
 // Busca cada tienda por su dirección en OpenStreetMap (una por segundo, como pide el servicio). Solo se envían calle, población y código postal.
 function limpiaCiudad(c){ return String(c || '').replace(/\(.*?\)/g, '').split('/').pop().split(' - ').pop().trim(); }
 function cp5(c){ c = String(c || '').replace(/\D/g, ''); return c.length === 4 ? '0' + c : c.length === 5 ? c : ''; }
-async function buscar(params){
-  const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=es&' + Object.keys(params).filter(k => params[k]).map(k => k + '=' + encodeURIComponent(params[k])).join('&');
+// «C/. Alcalde Lorenzo Carbonell, 37 LOCAL A Nº15» → «Calle Alcalde Lorenzo Carbonell 37»: el buscador no entiende abreviaturas ni «Local», «Bajo», «Bloque»…
+function limpiaCalle(a){
+  let s = String(a || '').replace(/\s+/g, ' ').trim(); if (!s) return '';
+  s = s.replace(/^c\/\s*\.?\s*/i, 'Calle ').replace(/^(calle|carrer|cl|c)\s*\.\s*|^(calle|carrer)\s+/i, 'Calle ')
+       .replace(/^(avenida|avinguda|avda|avd|av)\s*\.?\s+/i, 'Avenida ').replace(/^(plaza|plaça|pza|plz|pl)\s*\.?\s+/i, 'Plaza ')
+       .replace(/^(paseo|passeig)\s*\.?\s+/i, 'Paseo ').replace(/^(carretera|ctra)\s*\.?\s+/i, 'Carretera ').replace(/^(partida|ptda)\s*\.?\s+/i, 'Partida ');
+  s = s.replace(/^Calle (?=(passeig|paseo|avenida|avinguda|plaza|plaça|parque|gran v[ií]a|ronda|cam[ií]|camino|carretera)\b)/i, '');
+  const ruido = s.search(/[\s,]+(local|locales|bajos?|bloque|urb\.?|urbanizaci[oó]n|edificio|edif\.?|esquina|esq\.?|c\.?c\.?|centro comercial|km|s\/n|n[ºo°]\s*\d)/i);
+  const m = s.match(/^(.*?[^\d\s,])[\s,]+(?:n[ºo°.]*\s*)?(\d{1,4})(?!\d)/i);
+  if (m && (ruido < 0 || m[1].length <= ruido) && !/^\D*\b(nacional|cv|n|a|ap)\s*-?$/i.test(m[1])) s = m[1] + ' ' + m[2];
+  else if (ruido > 0) s = s.slice(0, ruido);
+  return s.replace(/[\s,.]+$/, '').replace(/\s+,/g, ',');
+}
+// Una respuesta vale si cae en la provincia del código postal de la tienda (evita pueblos y calles del mismo nombre en otra parte de España)
+async function buscar(params, cp){
+  const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&addressdetails=1&countrycodes=es&' + Object.keys(params).filter(k => params[k]).map(k => k + '=' + encodeURIComponent(params[k])).join('&');
   const r = await fetch(u, { headers: { 'Accept-Language': 'es' } });
   if (!r.ok) throw new Error('El servicio de mapas respondió ' + r.status);
-  const j = await r.json(); return j && j[0] ? { lat: +(+j[0].lat).toFixed(6), lng: +(+j[0].lon).toFixed(6) } : null;
+  const j = await r.json(); await espera(1100);
+  const ok = (j || []).filter(x => { const pc = x.address && String(x.address.postcode || ''); return !cp || !pc || pc.slice(0, 2) === cp.slice(0, 2); })[0];
+  return ok ? { lat: +(+ok.lat).toFixed(6), lng: +(+ok.lon).toFixed(6) } : null;
 }
 const espera = ms => new Promise(r => setTimeout(r, ms));
+async function situarUna(t){
+  const ciudad = limpiaCiudad(t.ciudad), cp = cp5(t.cp), calle = limpiaCalle(t.direccion); let p = null;
+  if (calle && (ciudad || cp)) {
+    if (cp && ciudad) p = await buscar({ street: calle, city: ciudad, postalcode: cp }, cp);
+    if (!p && cp) p = await buscar({ street: calle, postalcode: cp }, cp);            // la población puede estar escrita de otra forma
+    if (!p && ciudad) p = await buscar({ street: calle, city: ciudad, state: t.provincia }, cp);   // o el código postal, mal
+    if (p) return { lat: p.lat, lng: p.lng, src: 'direccion' };
+  }
+  if (cp) p = await buscar({ postalcode: cp }, cp);
+  if (!p && ciudad) p = await buscar({ city: ciudad, state: t.provincia }, cp);
+  return p ? { lat: p.lat, lng: p.lng, src: 'zona' } : null;
+}
+// Sitúa las que faltan y vuelve a intentar las que quedaron solo por población. Las colocadas a mano no se tocan.
 async function situarTodas(){
   if (busy) return;
-  const sin = (data.tiendas || []).filter(t => !situada(t));
+  const sin = (data.tiendas || []).filter(t => !situada(t) || t.geo === 'zona');
   if (!sin.length) return;
-  if (!await MFUI.confirm({ title:'Situar ' + plural(sin.length, 'tienda', 'tiendas'), body:'Se busca cada dirección en OpenStreetMap, una por segundo: tardará unos ' + Math.max(1, Math.ceil(sin.length * 1.6 / 60)) + ' minutos. Deja la pantalla abierta. Solo se envían calle, población y código postal.', ok:'Empezar' })) return;
+  if (!await MFUI.confirm({ title:'Situar ' + plural(sin.length, 'tienda', 'tiendas'), body:'Se busca cada dirección en OpenStreetMap, una por segundo: tardará entre ' + Math.max(1, Math.ceil(sin.length * 1.5 / 60)) + ' y ' + Math.max(2, Math.ceil(sin.length * 4 / 60)) + ' minutos. Deja la pantalla abierta; si se corta, vuelve a pulsar y sigue. Solo se envían calle, población y código postal.', ok:'Empezar' })) return;
   busy = true; let ok = 0, lote = [];
   const vuelca = async () => { if (!lote.length) return; const l = lote; lote = []; const { error } = await sb.rpc('tiendas_situar', { p: l }); if (error) throw error; };
   try {
     for (let i = 0; i < sin.length; i++) {
-      const t = sin[i], ciudad = limpiaCiudad(t.ciudad), cp = cp5(t.cp); let p = null, src = 'direccion';
-      toast('Situando ' + (i + 1) + ' de ' + sin.length + '…');
-      if (t.direccion && (ciudad || cp)) { p = await buscar({ street: t.direccion, city: ciudad, postalcode: cp }); await espera(1100); }
-      if (!p && (ciudad || cp)) { src = 'zona'; p = await buscar({ city: ciudad, postalcode: ciudad ? '' : cp }); await espera(1100); }
-      if (p) { lote.push({ id: t.id, lat: p.lat, lng: p.lng, src: src }); ok++; }
-      if (lote.length >= 10) await vuelca();
+      const t = sin[i]; toast('Situando ' + (i + 1) + ' de ' + sin.length + ' · ' + ok + ' exactas');
+      const p = await situarUna(t);
+      if (p && !(p.src === 'zona' && t.geo === 'zona' && situada(t) && !cp5(t.cp))) { lote.push({ id: t.id, lat: p.lat, lng: p.lng, src: p.src }); if (p.src === 'direccion') ok++; }
+      if (lote.length >= 5) await vuelca();
     }
     await vuelca();
-    toast(ok + ' de ' + plural(sin.length, 'tienda situada', 'tiendas situadas'));
+    toast(ok + ' de ' + sin.length + ' situadas por su calle. El resto quedan por población.');
   } catch (e) { try { await vuelca(); } catch (e2) { /* se reintenta en la siguiente pasada */ } toast('Se ha parado: ' + (e.message || e) + '. Vuelve a pulsar para seguir.', true); }
   busy = false; await load(true);
 }
