@@ -141,5 +141,39 @@
       else lineas.forEach(function (t, k) { doc.text(String(t), W / 2, H - 12.5 + k * 3.6, { align: 'center', maxWidth: W - 2 * M }); });
     }
   }
-  window.MFPDF = { C: C, M: M, EMISOR: EMISOR, LOGO: LOGO, eur: eur, font: font, nuevo: nuevo, tarjeta: tarjeta, cabecera: cabecera, partes: partes, tabla: tabla, totales: totales, altoTotales: altoTotales, dato: dato, nota: nota, pie: pie };
+  // Liquidación de comisiones del colaborador. l: la liquidación cerrada; o: { nombre, yo, fiscales }. Devuelve { doc, fname }.
+  function comisiones(l, o) {
+    o = o || {}; var p = nuevo(), doc = p.doc, W = p.W, H = p.H, num = function (v) { return Number(v) || 0; };
+    var d = new Date(l.mes + 'T12:00:00'), mesTxt = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(d); mesTxt = mesTxt.charAt(0).toUpperCase() + mesTxt.slice(1);
+    var dia = function (iso) { iso = String(iso || ''); return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; };
+    var pc = function (v) { return String(Math.round(num(v) * 10) / 10).replace('.', ',') + ' %'; };
+    var y = cabecera(doc, { tipo: 'Liquidación de comisiones', numero: mesTxt, lineas: ['Cerrada el ' + dia(String(l.cerrada_at).slice(0, 10)), pc(l.pct) + ' sobre la base facturada (sin IVA)'] });
+    // Quién cobra la comisión y quién la paga, con sus datos fiscales (los que tenga cada uno guardados en Ajustes)
+    var parte = function (titulo, f, alt) { f = f || {}; return { titulo: titulo, nombre: f.nombre || alt || '—',
+      lineas: [f.nif ? 'NIF: ' + f.nif : '', f.direccion || '', [f.cp, f.poblacion].filter(Boolean).join(' ') + (f.provincia && f.provincia !== f.poblacion ? ' (' + f.provincia + ')' : '')].filter(function (t) { return t && t.trim(); }) }; };
+    var fs = o.fiscales || {};
+    y = partes(doc, y + 4, [parte('Colaborador (cobra la comisión)', fs.colab, o.nombre), parte('Paga', fs.dueno, o.yo)]) + 6;
+    y = tabla(doc, {
+      y: y, head: ['Día', 'Tienda', 'Factura', 'Base', 'Comisión'],
+      body: (l.ventas || l.facturas || []).map(function (v) { return [dia(v.dia), v.cliente || '', v.factura || (v.deposito != null ? 'Dep. ' + v.deposito : ''), eur(v.base), eur(v.comision)]; }),
+      cols: { 0: { cellWidth: 24 }, 2: { cellWidth: 30 }, 3: { cellWidth: 28 }, 4: { cellWidth: 28 } }, derecha: [3, 4], abajo: 24,
+      celda: function (h) { if (h.section === 'body' && h.column.index === 4) h.cell.styles.fontStyle = 'bold'; }
+    }) + 7;
+    var filas = [['Base facturada', eur(l.base)], ['Comisión (' + pc(l.pct) + ')', eur(l.comision)]];
+    if (num(l.iva)) filas.push(['+ IVA ' + pc(l.iva_pct), eur(l.iva)]);
+    if (num(l.retencion)) filas.push(['- Retención de IRPF ' + pc(l.ret_pct), eur(l.retencion)]);   // guion normal: la fuente del PDF no tiene el signo menos
+    if (y + altoTotales(filas.length) > H - 24) { doc.addPage(); y = 22; }
+    dato(doc, M, y, W - 2 * M - 88 - 6, 'Estado', l.pagada_el ? 'Pagada el ' + dia(l.pagada_el) : 'Pendiente de pago', l.pagada_el ? 'up' : 'warn');
+    if (l.pagada_el && l.pago_nota) { font(doc, false, 9, C.dim); doc.text(doc.splitTextToSize(String(l.pago_nota), W - 2 * M - 88 - 6), M + 1, y + 25); }
+    totales(doc, y, filas, ['A pagar', eur(l.a_pagar)], 88);
+    pie(doc, ['Liquidación de comisiones · ' + mesTxt + ' · ' + (o.nombre || '')], { paginas: true });
+    return { doc: doc, fname: 'Liquidacion_' + String(o.nombre || 'colaborador').replace(/[^0-9A-Za-z]+/g, '-') + '_' + String(l.mes).slice(0, 7) + '.pdf' };
+  }
+  // Compartir un PDF (o descargarlo si el navegador no comparte archivos). Sin await antes: el iPhone solo deja compartir pegado al toque.
+  function compartir(doc, fname) {
+    var file = new File([doc.output('blob')], fname, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(function (e) { if (!e || e.name !== 'AbortError') doc.save(fname); });
+    else doc.save(fname);
+  }
+  window.MFPDF = { comisiones: comisiones, compartir: compartir,  C: C, M: M, EMISOR: EMISOR, LOGO: LOGO, eur: eur, font: font, nuevo: nuevo, tarjeta: tarjeta, cabecera: cabecera, partes: partes, tabla: tabla, totales: totales, altoTotales: altoTotales, dato: dato, nota: nota, pie: pie };
 })();

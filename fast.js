@@ -22,7 +22,7 @@
   var MAX_AGE = 3 * 24 * 3600 * 1000;      // una copia de más de 3 días no se enseña
   var MAX_FAST_MS = 20000;                 // el modo rápido nunca dura más que esto
   // Funciones del servidor que solo leen (o que da igual pedir una vez, como hoy)
-  var READ_RPC = { cobros_panel: 1, colab_mi_comision: 1, colab_panel: 1, dashboard_resumen: 1, ruta_panel: 1, dep_emisor_nif: 1, colab_liquidaciones_ver: 1, copias_lista: 1, tareas_ver: 1, tareas_clave_estado: 1 };
+  var READ_RPC = { cobros_panel: 1, colab_mi_comision: 1, colab_panel: 1, dashboard_resumen: 1, ruta_panel: 1, dep_emisor_nif: 1, colab_liquidaciones_ver: 1, colab_cuenta: 1, copias_lista: 1, tareas_ver: 1, tareas_clave_estado: 1 };
   var SCOPE = 'https://datos.invalid/' + encodeURIComponent(MF_SPACE.uid) + '/' + encodeURIComponent(MF_SPACE.id || MF_SPACE.uid) + '/';
 
   var mode = 'idle';        // idle → fast → (wait → replay) → off
