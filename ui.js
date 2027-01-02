@@ -110,6 +110,38 @@
     if (inner != null) e.innerHTML = inner;
     return e;
   }
+  // Deslizar una fila hacia la izquierda para borrarla. Pasado el umbral se borra al soltar; si no, vuelve a su sitio.
+  // La fila debe estar ya en la página. onDelete se llama cuando la fila ha salido.
+  function swipe(row, onDelete, label) {
+    var wrap = el('div', { 'class': 'ui-swipe' }), bg = el('div', { 'class': 'ui-swipe-bg', 'aria-hidden': 'true' }, '<span>' + esc(label || 'Borrar') + '</span>' + icon('papelera'));
+    row.parentNode.insertBefore(wrap, row); wrap.appendChild(bg); wrap.appendChild(row); row.classList.add('ui-swipe-row');
+    var x0 = 0, y0 = 0, dx = 0, mode = null, moved = false, gone = false;
+    function thr() { return Math.min(150, wrap.offsetWidth * 0.38); }
+    row.addEventListener('touchstart', function (e) {
+      if (gone || e.touches.length !== 1) { mode = 'v'; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; mode = null; moved = false; row.style.transition = 'none';
+    }, { passive: true });
+    row.addEventListener('touchmove', function (e) {
+      if (mode === 'v' || gone) return;
+      var ax = e.touches[0].clientX - x0, ay = e.touches[0].clientY - y0;
+      if (!mode) { if (Math.abs(ax) < 8 && Math.abs(ay) < 8) return; mode = (ax < 0 && Math.abs(ax) > Math.abs(ay) * 1.3) ? 'h' : 'v'; if (mode === 'v') return; }
+      e.preventDefault(); moved = true; dx = Math.min(0, ax);
+      row.style.transform = 'translateX(' + dx + 'px)'; wrap.classList.toggle('go', -dx > thr());
+    }, { passive: false });
+    function end() {
+      if (mode !== 'h' || gone) return;
+      mode = null; row.style.transition = 'transform .22s cubic-bezier(.2, .9, .3, 1)';
+      if (-dx > thr()) {
+        gone = true; row.style.transform = 'translateX(-105%)';
+        wrap.style.height = wrap.offsetHeight + 'px'; wrap.offsetHeight; wrap.style.transition = 'height .22s ease .12s, opacity .22s ease .12s'; wrap.style.height = '0'; wrap.style.opacity = '0';
+        setTimeout(function () { wrap.remove(); try { onDelete(); } catch (err) { console.error(err); } }, 360);
+      } else { row.style.transform = ''; wrap.classList.remove('go'); }
+    }
+    row.addEventListener('touchend', end); row.addEventListener('touchcancel', function () { dx = 0; end(); });
+    // Tras deslizar, el toque no cuenta como pulsación (no abre el enlace ni marca la tarea)
+    row.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    return wrap;
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   // ------------------------------------------------------------------ páginas y pestañas
@@ -445,7 +477,7 @@
   window.MFUI = {
     icon: icon, icons: I, esc: esc, money: money, int: int,
     theme: { get: getPref, set: setPref, resolved: function () { return html.getAttribute('data-theme'); }, onChange: function (f) { themeListeners.push(f); } },
-    sheet: openSheet, closeSheet: closeSheet, toast: toast,
+    sheet: openSheet, closeSheet: closeSheet, toast: toast, swipe: swipe,
     addAccountRow: function (fn) { accountRows.push(fn); },
     setTitle: function (t) { title.textContent = t; },
     refresh: function () { onScroll(); checkModals(); applyTheme(); },
