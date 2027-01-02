@@ -40,37 +40,43 @@ body.ui-detail-open .app-header { display:none; }
 .list-view { display:flex; flex-direction:column; gap:14px; }
 .list-view.hidden { display:none; }
 .filter-btn.person { display:inline-flex; align-items:center; gap:6px; }
+.filter-btn.person .n { margin-left:0; }
 .filter-btn.person.active { background:var(--warn); color:var(--warnbg); }
 .search-box { display:flex; align-items:center; gap:10px; background:var(--card); box-shadow:var(--card-shadow); border-radius:24px; padding:0 6px 0 16px; height:48px; color:var(--dim); }
 .search-box input { flex:1; min-width:0; background:transparent !important; border:0 !important; outline:0 !important; padding:0 !important; min-height:46px; color:var(--ink); }
-.dep-tools { display:flex; gap:8px; flex-wrap:wrap; }
-.dep-tools button, .dep-tools a { flex:1 1 auto; background:var(--card); box-shadow:var(--card-shadow); }
-.dep-tools a, #factView a.btn-secondary { display:inline-flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; }
+#factView a.btn-secondary { display:inline-flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; }
+.dep-hero { padding:18px 20px; }
+.dep-hero-t { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:28px; }
+.dep-hero-t .ui-d { font-size:16px; color:var(--ink); }
+.dep-hero-t .ui-tag:empty { display:none; }
+.dep-hero-big { margin-top:2px; font-size:clamp(34px, 11.5vw, 46px); font-weight:700; letter-spacing:-.025em; line-height:1.1; color:var(--ink); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.dep-hero > .ui-d { margin-top:2px; font-size:14px; }
+.dep-hero .ui-cta { margin-top:16px; }
+.filter-btn .n { margin-left:6px; margin-right:-2px; font-weight:500; opacity:.62; font-variant-numeric:tabular-nums; }
+.dep-quiet { align-self:center; min-height:44px; padding:0 16px; background:none !important; border:0 !important; box-shadow:none !important; color:var(--dim) !important; font:500 14px/1 var(--font); text-decoration:underline; text-underline-offset:3px; }
+html:not(.ui-dep-only) #btnRuta { display:none !important; }
+.app-header .subtitle:empty { display:none; }
 
 #depList { overflow:hidden; }
-.dep-card { display:flex; align-items:center; gap:12px; padding:13px 16px; cursor:pointer; min-height:64px; }
+.dep-card { display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer; min-height:68px; }
 .dep-card + .dep-card { border-top:1px solid var(--line); }
-/* Lista a dos tonos: una fila blanca y la siguiente azul muy claro */
-.dep-card:nth-child(even) { background:var(--zebra); }
-.dep-card:nth-child(even) .ui-tag.neutral, .dep-card:nth-child(even) .ui-tag.blue { background:var(--card); }
 .dep-card:active { background:var(--soft); }
 .dep-main { flex:1; min-width:0; }
-.dep-client { font-size:16px; font-weight:600; line-height:1.25; color:var(--ink); }
+.dep-client { font-size:16px; font-weight:600; line-height:1.25; color:var(--ink); overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
 .dep-num { color:var(--dim); font-weight:500; }
 .dep-store { color:var(--warn); font-weight:500; }
-.dep-meta { font-size:14px; line-height:1.35; color:var(--dim); margin-top:2px; }
-.dep-tax strong { color:var(--ink); font-weight:600; }
+.dep-meta { font-size:14px; line-height:1.35; color:var(--dim); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .dep-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
 .dep-chips:empty { display:none; }
-.dep-right { flex:none; text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
-.dep-right .dep-eur { font-size:16px; font-weight:600; white-space:nowrap; }
-.dep-right .dep-eur-l { font-size:12px; color:var(--dim); margin-top:-3px; }
+.dep-right { flex:none; text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+.dep-right .dep-eur { font-size:16px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.dep-right .dep-eur.quiet { font-weight:500; color:var(--dim); }
 .empty-state { padding:36px 20px; text-align:center; color:var(--dim); }
 .empty-state-title { font-size:17px; font-weight:600; margin-bottom:6px; color:var(--ink); }
 .empty-state-sub { font-size:14px; }
 
 /* Estado de firma y quién intervino */
-.sig-chip { display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:600; padding:3px 9px; border-radius:99px; white-space:nowrap; }
+.sig-chip { display:inline-flex; align-items:center; gap:4px; font-size:13px; font-weight:600; padding:3px 9px; border-radius:99px; white-space:nowrap; }
 .sig-ok { background:var(--upbg); color:var(--up); }
 .sig-pend { background:var(--line); color:var(--ink); }
 .sig-pend.required { background:var(--badbg); color:var(--bad); }
@@ -373,23 +379,27 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
 
   <!-- ===== VISTA LISTA ===== -->
   <div class="list-view" id="listView">
+    <!-- La cifra de la pantalla: lo que espera factura (o, si no hay nada, lo que tienes en la calle) -->
+    <section class="ui-card dep-hero" id="depHero" aria-live="polite">
+      <div class="dep-hero-t"><span class="ui-d" id="heroL">Por facturar</span><span class="ui-tag warn" id="heroTag"></span></div>
+      <div class="dep-hero-big" id="heroV">—</div>
+      <div class="ui-d" id="heroS"></div>
+      <button class="ui-cta block" id="btnFacturar" title="Depósitos recontados pendientes de crear factura">Facturar a Holded</button>
+    </section>
     <div class="ui-chips filters" role="group" aria-label="Filtrar por estado">
       <button class="filter-btn ui-chip person" id="filterMine" style="display:none;" title="Solo tus clientes y los depósitos en los que has intervenido">Míos</button>
-      <button class="filter-btn ui-chip active" data-status="all">Todos</button>
-      <button class="filter-btn ui-chip" data-status="abierto">Abiertos</button>
-      <button class="filter-btn ui-chip" data-status="recontado">Recontados</button>
-      <button class="filter-btn ui-chip" data-status="facturado">Facturados</button>
+      <button class="filter-btn ui-chip active" data-status="all" data-label="Todos">Todos</button>
+      <button class="filter-btn ui-chip" data-status="abierto" data-label="Abiertos">Abiertos</button>
+      <button class="filter-btn ui-chip" data-status="recontado" data-label="Recontados">Recontados</button>
+      <button class="filter-btn ui-chip" data-status="facturado" data-label="Facturados">Facturados</button>
       <button class="filter-btn ui-chip person" id="filterPeople" style="display:none;" title="Solo los depósitos en los que ha intervenido otra persona"></button>
     </div>
     <label class="search-box">
       <span data-ui-icon="buscar"></span>
       <input type="search" id="searchInput" placeholder="Cliente, NIF, CP, producto, nº…" autocomplete="off" aria-label="Buscar depósitos">
     </label>
-    <div class="dep-tools">
-      <button class="btn-secondary" id="btnFacturar" title="Depósitos recontados pendientes de crear factura">Facturar a Holded</button>
-      <button class="btn-secondary" id="btnSyncCal" title="Crea los cobros pendientes que falten (el calendario A/B lo recalcula el servidor al facturar)">Sincronizar cobros</button>
-    </div>
     <div id="depList" class="ui-card"></div>
+    <button type="button" class="dep-quiet" id="btnSyncCal" data-ui-square title="Crea los cobros pendientes que falten (el calendario A/B lo recalcula el servidor al facturar)">Sincronizar cobros</button>
   </div>
 
   <!-- ===== VISTA DETALLE / CREAR / RECONTAR ===== -->
@@ -940,7 +950,7 @@ function sigChipHtml(d){
   const ok = !!activeSig(d.id, relevantMoment(d));
   const req = clientRequiresSig(d.client_id);
   if (ok) return '<span class="sig-chip sig-ok">' + MFUI.icon('ok') + 'Firmado</span>';
-  if (d.status==='facturado' && !req) return '';  // histórico: no ensuciar la lista
+  if (!req) return '';  // sin obligación de firma: no ensuciar la lista
   return `<span class="sig-chip sig-pend ${req?'required':''}">Pendiente de firma</span>`;
 }
 // ===== QUIÉN HIZO QUÉ (JP) =====
@@ -1067,10 +1077,32 @@ function renderClientResults(term){
   });
 }
 
+// Importes de la lista y de la cifra de arriba: siempre con punto de millar (1.538,00 €)
+function listMoney(n){ return mfMaskMoney(new Intl.NumberFormat('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'}).format(n||0)+' €'); }
 function updateHeaderStats(){
-  const abiertos = allDeposits.filter(d=>d.status==='abierto').length;
-  const total = allDeposits.length;
-  $('headerStats').textContent = `${total} depósitos · ${abiertos} abiertos`;
+  $('headerStats').textContent = '';
+  // Cifra de la pantalla: lo recontado que espera factura; si no hay, lo que está en las tiendas
+  // El colaborador ve la cifra de lo suyo; el botón de facturar sigue ahí mientras quede algo en el espacio
+  const soloDep = !!(window.MFUI && MFUI.depOnly()), mios = soloDep ? allDeposits.filter(depMio) : allDeposits;
+  const porFacturar = d => d.status==='recontado' && !d.holded_invoice_id;
+  const pend = mios.filter(porFacturar);
+  const abiertos = mios.filter(d=>d.status==='abierto');
+  const nom = d => { const c = clients.find(x=>x.id===d.client_id); return c ? (c.commercial_name||c.legal_name) : ''; };
+  const n = (k, uno, varios) => k + ' ' + (k===1 ? uno : varios);
+  if (pend.length){
+    const viejo = pend.slice().sort((a,b)=>(depDayKey(a)||'9999').localeCompare(depDayKey(b)||'9999'))[0];
+    $('heroL').textContent = 'Por facturar';
+    $('heroTag').textContent = n(pend.length, 'recuento', 'recuentos');
+    $('heroV').textContent = listMoney(pend.reduce((s,d)=>s+(parseFloat(d.total)||0),0));
+    $('heroS').textContent = 'Impuestos incluidos' + (pend.length>1 && nom(viejo) ? ' · el más antiguo, ' + nom(viejo) : '');
+    $('btnFacturar').style.display = '';
+  } else {
+    $('heroL').textContent = 'En las tiendas';
+    $('heroTag').textContent = '';
+    $('heroV').textContent = listMoney(abiertos.reduce((s,d)=>s+(parseFloat(d.valor_deposito)||0),0));
+    $('heroS').textContent = abiertos.length ? 'Valor de ' + n(abiertos.length, 'depósito abierto', 'depósitos abiertos') + ' · nada por facturar' : 'No hay depósitos abiertos';
+    $('btnFacturar').style.display = allDeposits.some(porFacturar) ? '' : 'none';
+  }
 }
 
 // ===== LISTA =====
@@ -1095,15 +1127,20 @@ function renderList(){
   if (soloDep){
     const mios = allDeposits.filter(depMio).length;
     if (filterMine===null) filterMine = mios > 0;
-    fm.style.display = ''; fm.textContent = 'Míos (' + mios + ')'; fm.classList.toggle('active', filterMine);
+    fm.style.display = ''; fm.innerHTML = 'Míos<span class="n">' + mios + '</span>'; fm.classList.toggle('active', filterMine);
     if (filterMine) result = result.filter(depMio);
   } else fm.style.display = 'none';
   if (conPersona.length && !soloDep){
     const nombres = [...new Set(conPersona.flatMap(d=>Object.keys(depPeople(d))))];
-    fp.style.display = ''; fp.innerHTML = MFUI.icon('persona') + escapeHtml(nombres.join(', ') + ' (' + conPersona.length + ')');
+    fp.style.display = ''; fp.innerHTML = MFUI.icon('persona') + escapeHtml(nombres.join(', ')) + '<span class="n">' + conPersona.length + '</span>';
   } else { fp.style.display = 'none'; filterPeople = false; }
   fp.classList.toggle('active', filterPeople);
   if (filterPeople) result = result.filter(d=>Object.keys(depPeople(d)).length);
+  // Cada filtro dice cuántos hay
+  document.querySelectorAll('.filter-btn[data-status]').forEach(b=>{
+    const k = b.dataset.status, c = k==='all' ? result.length : result.filter(d=>d.status===k).length;
+    b.innerHTML = escapeHtml(b.dataset.label) + '<span class="n">' + c + '</span>';
+  });
   if (filterStatus!=='all') result = result.filter(d=>d.status===filterStatus);
   if (searchTerm){
     // Varias palabras = todas deben aparecer (p. ej. "46021 MGE": depósitos en ese CP con ese producto)
@@ -1120,48 +1157,29 @@ function renderList(){
   cont.innerHTML = result.map(d=>{
     const c = clients.find(x=>x.id===d.client_id);
     const clientName = c ? (c.commercial_name||c.legal_name) : '(cliente eliminado)';
-    const nif = c ? (c.nif||'') : '';
-    const city = c ? [c.postal_code, c.city].filter(Boolean).join(' ') : '';
     const t = depTotals(d);
-    let dateLabel, dateVal;
-    if (d.status==='abierto'){ dateLabel='entregado'; dateVal=d.delivery_date; }
-    else if (d.status==='recontado'){ dateLabel='recontado'; dateVal=d.recount_date||d.delivery_date; }
-    else { dateLabel='facturado'; dateVal=d.invoice_date||d.delivery_date; }
-
-    // Importe de la derecha y línea de unidades
-    let eur, eurLabel, unitsLine;
+    // Una línea por fila: cuándo y cuánto se movió (el estado ya lo dice la etiqueta). El resto (NIF, impuestos, forma de pago) está al abrirlo.
+    let meta, eur, quiet = false;
+    const corta = iso => { if (!iso) return ''; const x = new Date(String(iso).slice(0,10)+'T12:00:00'); return x.toLocaleDateString('es-ES', x.getFullYear()===new Date().getFullYear() ? {day:'numeric',month:'short'} : {day:'numeric',month:'short',year:'2-digit'}); };
     if (d.status==='abierto'){
-      eur = fmtMoneyP(t.valorDeposito); eurLabel = 'valor (interno)';
-      unitsLine = `${t.nProductos} productos · ${t.entregado} uds entregadas`;
+      const dias = d.delivery_date ? Math.max(0, Math.round((new Date(todayISO()+'T12:00:00') - new Date(String(d.delivery_date).slice(0,10)+'T12:00:00'))/86400000)) : null;
+      meta = `${corta(d.delivery_date)}${dias!=null ? ' · ' + (dias===0 ? 'hoy' : dias===1 ? 'hace 1 día' : 'hace ' + dias + ' días') : ''}`;
+      eur = listMoney(t.valorDeposito); quiet = true;
     } else {
-      eur = fmtMoneyP(t.importe); eurLabel = d.status==='facturado' ? 'facturado' : 'a facturar';
-      unitsLine = `${t.nProductos} productos · vendido ${t.vendido} de ${t.entregado}`;
+      meta = `${corta(d.status==='recontado' ? (d.recount_date||d.delivery_date) : (d.invoice_date||d.delivery_date))} · vendido ${t.vendido} de ${t.entregado}`;
+      eur = listMoney(depTaxTotals(d).total);
     }
-    // Línea de impuestos (solo cuando ya hay recuento)
-    let taxLine = '';
-    if (d.status!=='abierto'){
-      const tx = depTaxTotals(d);
-      if (tx.regime==='B'){
-        taxLine = `<div class="dep-meta dep-tax">Rég. B (sin impuestos) · Base ${fmtMoneyP(tx.base)} · <strong>Total ${fmtMoneyP(tx.total)}</strong></div>`;
-      } else {
-        taxLine = `<div class="dep-meta dep-tax">Base ${fmtMoneyP(tx.base)} · IVA ${fmtMoneyP(tx.iva)}${tx.tieneRE?` · RE ${fmtMoneyP(tx.re)}`:''} · <strong>Total ${fmtMoneyP(tx.total)}</strong></div>`;
-      }
-    }
-    const payChip = d.payment_method ? ` · ${escapeHtml(payLabel(d.payment_method))}` : '';
     const cobrado = d.status==='facturado' && d.collection_status==='cobrado';
     const tag = d.status==='abierto' ? ['blue','Abierto'] : d.status==='recontado' ? ['warn','Recontado'] : cobrado ? ['up','Cobrado'] : ['neutral','Facturado'];
     return `
       <div class="dep-card" data-id="${d.id}" role="button" tabindex="0">
         <div class="dep-main">
           <div class="dep-client">${d.deposit_number!=null?`<span class="dep-num">#${d.deposit_number}</span> `:''}${escapeHtml(clientName)}${d.location_id?` <span class="dep-store">· ${escapeHtml(locName(d.location_id))}</span>`:''}</div>
-          <div class="dep-meta">${escapeHtml(nif)}${city?' · '+escapeHtml(city):''} · ${dateLabel} ${fmtDate(dateVal)}${payChip}</div>
-          <div class="dep-meta">${unitsLine}</div>
-          ${taxLine}
+          <div class="dep-meta">${meta}</div>
           <div class="dep-chips">${sigChipHtml(d)}${peopleChipHtml(d)}</div>
         </div>
         <div class="dep-right">
-          <span class="dep-eur">${eur}</span>
-          <span class="dep-eur-l">${eurLabel}</span>
+          <span class="dep-eur${quiet?' quiet':''}">${eur}</span>
           <span class="ui-tag ${tag[0]}">${tag[1]}</span>
         </div>
       </div>`;
