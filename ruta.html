@@ -250,7 +250,7 @@ function personCard(p){
 }
 
 // ================= DIRECCIÓN DE LA TIENDA =================
-const COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>';
+const COPY = MFUI.icon('copiar');
 function dirDe(s){
   let cp = String(s.cp || '').replace(/\D/g, ''); if (cp.length === 4) cp = '0' + cp;
   return [String(s.direccion || '').trim(), [cp, String(s.ciudad || '').trim()].filter(Boolean).join(' ')].filter(Boolean).join(', ');

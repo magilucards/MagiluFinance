@@ -199,7 +199,7 @@ html:not(.ui-dep-only) #btnRuta { display:none !important; }
 .client-info-item { display:flex; align-items:center; gap:8px; font-size:14px; min-width:0; }
 .cii-label { font-size:12px; font-weight:600; color:var(--dim); }
 .cii-val { color:var(--ink); overflow-wrap:anywhere; }
-.cii-copy { background:var(--soft); border:0; color:var(--blue); min-height:44px; padding:0 16px; border-radius:22px; font:600 15px/1 var(--font); flex:none; }
+.cii-copy { background:var(--soft); border:0; color:var(--blue); width:44px; height:44px; border-radius:50%; display:inline-grid; place-items:center; flex:none; }
 .cii-re-toggle { display:flex; align-items:center; gap:10px; cursor:pointer; font-size:15px; color:var(--ink); min-height:44px; }
 .detail-notice { display:none; padding:12px 16px; border-radius:18px; font-size:15px; background:var(--warnbg); color:var(--warn); }
 .detail-notice.active { display:block; }
@@ -455,7 +455,7 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
         <div class="client-info-item">
           <span class="cii-label">Email</span>
           <span class="cii-val mono" id="cibEmail">—</span>
-          <button type="button" class="cii-copy" id="cibCopyEmail" aria-label="Copiar el correo de la tienda">Copiar</button>
+          <button type="button" class="cii-copy" id="cibCopyEmail" title="Copiar email" aria-label="Copiar el correo de la tienda"><span data-ui-icon="copiar"></span></button>
         </div>
         <div class="client-info-item">
           <span class="cii-label">Tel</span>
@@ -3197,9 +3197,12 @@ function uiSync(){
   const extra = !editing ? '' :
     (st==='abierto' ? `<button type="button" data-ui-square data-act="add" aria-disabled="false" title="Añadir tarjetas a este depósito sin hacer recuento">${MFUI.icon('mas')}<span>Añadir tarjetas</span></button>` : '') +
     `<button type="button" data-ui-square data-act="visit" aria-disabled="false" title="Anotar una visita a la tienda, con o sin recuento">${MFUI.icon('editar')}<span>Nota de visita</span></button>`;
+  // Copiar el correo de la tienda, siempre a mano aunque los datos del cliente estén plegados
+  const mail = $('clientInfoBar').style.display !== 'none' ? $('cibEmail').textContent.trim() : '';
+  const copia = mail && mail !== '—' ? `<button type="button" data-ui-square data-act="mail" aria-disabled="false" title="Copiar el correo de la tienda: ${escapeHtml(mail)}">${MFUI.icon('copiar')}<span>Copiar email</span></button>` : '';
   $('uiTabs').hidden = !editing;
   if (!editing && $('detailView').classList.contains('ui-tab-hist')) uiTab('prod');
-  const html = extra + all.filter(b=>b.style.display!=='none' && !b.classList.contains('ui-proxied') && UI_QUICK[b.id]).map(b=>
+  const html = copia + extra + all.filter(b=>b.style.display!=='none' && !b.classList.contains('ui-proxied') && UI_QUICK[b.id]).map(b=>
     `<button type="button" data-ui-square data-for="${b.id}" aria-disabled="${b.disabled?'true':'false'}" title="${escapeHtml(b.title||b.textContent.trim())}">${MFUI.icon(UI_QUICK[b.id][0])}<span>${UI_QUICK[b.id][1]}</span></button>`).join('');
   if (uiSync._quick !== html){ uiSync._quick = html; $('uiQuick').innerHTML = html; }
 }
@@ -3211,6 +3214,7 @@ function uiInit(){
   $('uiHist').addEventListener('click', e=>{ const b = e.target.closest('button[data-open]'); if (b){ uiTab('prod'); openDeposit(b.dataset.open); window.scrollTo(0,0); } });
   $('uiQuick').addEventListener('click', e=>{
     const x = e.target.closest('button[data-act]');
+    if (x && x.dataset.act==='mail'){ copyToClipboard($('cibEmail').textContent.trim()); return; }
     if (x){ (x.dataset.act==='add' ? openAddStock : openVisitNote)(); return; }
     const t = e.target.closest('button[data-for]'); if (!t) return;
     const b = $(t.dataset.for);
