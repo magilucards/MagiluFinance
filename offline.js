@@ -679,14 +679,16 @@
         var what = op.kind === 'rpc' ? 'función ' + op.fn : (op.t + ' · ' + ((op.chain.find(function (c) { return /insert|upsert|update|delete/.test(c[0]); }) || ['?'])[0]));
         return (i + 1) + '. ' + what + ' (' + (op.at || '').slice(0, 16).replace('T', ' ') + '): ' + op.error;
       }).join('\n');
-      var keep = confirm('Estos cambios hechos sin conexión no se pudieron subir:\n\n' + txt +
-        '\n\nAceptar = descargar una copia para revisarlos y quitarlos de la lista.\nCancelar = dejarlos como están.');
+      var n = list.length, ui = window.MFUI && window.MFUI.confirm;
+      return Promise.resolve(ui ? ui({ title: n === 1 ? 'Un cambio sin conexión no se pudo subir' : n + ' cambios sin conexión no se pudieron subir', body: txt + '\n\nPuedes descargar una copia para revisarlos y quitarlos de la lista.', ok: 'Descargar y quitar', cancel: 'Dejarlos', tone: 'warn' })
+        : confirm('Estos cambios hechos sin conexión no se pudieron subir:\n\n' + txt + '\n\nAceptar = descargar una copia y quitarlos de la lista.')).then(function (keep) {
       if (!keep) return;
       var blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
       a.download = 'magilu-cambios-no-subidos-' + nowIso().slice(0, 10) + '.json';
       document.body.appendChild(a); a.click(); a.remove();
       return Promise.all(list.map(function (op) { return idbDel('failed', op.seq); })).then(function () { failedN = 0; emitStatus(); });
+      });
     });
   }
 

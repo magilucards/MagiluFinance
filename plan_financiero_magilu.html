@@ -716,7 +716,7 @@ function openDebt(d){
     await save('debts', d && d.id, v);
     showToast(d ? 'Deuda actualizada' : 'Deuda añadida');
   }, d ? async () => {
-    if (!confirm('¿Borrar la deuda «' + d.creditor + '»? (queda en el historial de cambios)')) return false;
+    if (!await MFUI.confirm('¿Borrar la deuda «' + d.creditor + '»? (queda en el historial de cambios)')) return false;
     await remove('debts', d.id); showToast('Deuda borrada');
   } : null);
 }
@@ -726,7 +726,7 @@ function openFixed(f){
     await save('fixed_expenses', f && f.id, v);
     showToast(f ? 'Gasto fijo actualizado' : 'Gasto fijo añadido');
   }, f ? async () => {
-    if (!confirm('¿Borrar el gasto fijo «' + f.concept + '»? Si solo ha dejado de pagarse, mejor desmárcalo como activo.')) return false;
+    if (!await MFUI.confirm('¿Borrar el gasto fijo «' + f.concept + '»? Si solo ha dejado de pagarse, mejor desmárcalo como activo.')) return false;
     await remove('fixed_expenses', f.id); showToast('Gasto fijo borrado');
   } : null);
 }

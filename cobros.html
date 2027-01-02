@@ -410,7 +410,7 @@ function detail(d){
     sm.appendChild(el('div', 'ui-d', v.correo.adjuntos >= d.deudas.length ? (d.deudas.length === 1 ? 'Lleva adjunta la factura en PDF.' : 'Lleva adjuntas las ' + d.deudas.length + ' facturas en PDF.') : 'Sale sin adjuntos: falta el PDF de alguna factura.'));
     const a = el('div', 'acts'); a.style.marginTop = '10px';
     a.appendChild(btn(navigator.share ? 'Compartir (WhatsApp, Mail…)' : 'Copiar texto', '', () => compartir(v.correo)));
-    a.appendChild(btn('Lo he enviado yo', '', () => { if (confirm('¿Apuntar que este aviso ya lo has enviado tú? El siguiente se programará a partir de hoy.')) accion(d, 'manual', null, 'Apuntado como enviado'); }));
+    a.appendChild(btn('Lo he enviado yo', '', async () => { if (await MFUI.confirm('¿Apuntar que este aviso ya lo has enviado tú? El siguiente se programará a partir de hoy.')) accion(d, 'manual', null, 'Apuntado como enviado'); }));
     sm.appendChild(a);
   } else sm.appendChild(btn('Ver el correo', '', () => verCorreo(d)));
   box.appendChild(sm);
@@ -576,7 +576,7 @@ async function activar(){
   if (nuevo) {
     if (!panel.conectado) { showToast('Primero conecta tu Gmail'); return; }
     const ya = panel.deudores.filter(d => !d.pausado && d.toca && !d.aprobar && d.email);
-    if (!confirm('¿Encender los avisos automáticos?\n\n' + (ya.length ? 'En la próxima revisión en horario (lunes a viernes, de 9 a 14 h) saldrá el primer recordatorio a ' + plural(ya.length, 'tienda', 'tiendas') + ':\n' + ya.slice(0, 12).map(d => '· ' + d.nombre).join('\n') + (ya.length > 12 ? '\n…' : '') + '\n\nSi no quieres avisar a alguna, ponla antes en pausa.' : 'Ahora mismo no toca enviar ningún aviso.'))) return;
+    if (!await MFUI.confirm('¿Encender los avisos automáticos?\n\n' + (ya.length ? 'En la próxima revisión en horario (lunes a viernes, de 9 a 14 h) saldrá el primer recordatorio a ' + plural(ya.length, 'tienda', 'tiendas') + ':\n' + ya.slice(0, 12).map(d => '· ' + d.nombre).join('\n') + (ya.length > 12 ? '\n…' : '') + '\n\nSi no quieres avisar a alguna, ponla antes en pausa.' : 'Ahora mismo no toca enviar ningún aviso.'))) return;
   }
   const { error } = await sb.rpc('cobros_ajustes', { p_activo: nuevo, p_firma: null });
   if (error) { showToast('No se pudo cambiar: ' + error.message); return; }
@@ -584,7 +584,7 @@ async function activar(){
 }
 
 async function conectar(){
-  if (panel.tiene_clave && !confirm('Se creará una clave nueva y la anterior dejará de funcionar: tendrás que pegar el programa otra vez en Google. ¿Seguir?')) return;
+  if (panel.tiene_clave && !await MFUI.confirm({ title:'¿Crear una clave nueva?', body:'La anterior dejará de funcionar: tendrás que pegar el programa otra vez en Google.', ok:'Crear', tone:'warn' })) return;
   const { data, error } = await sb.rpc('cobros_nueva_clave');
   if (error || !data) { showToast('No se pudo crear la clave' + (error ? ': ' + error.message : '')); return; }
   claveNueva = data; await load(true);

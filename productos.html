@@ -740,7 +740,7 @@ async function deleteProduct(){
   const variants = p ? allProducts.filter(v => v.parent_code === p.code) : [];
   let msg = `¿Eliminar "${name}"?\n\nEsta acción no se puede deshacer.`;
   if (variants.length > 0) msg += `\n\nAtención: este producto tiene ${variants.length} variantes que quedarán huérfanas.`;
-  if (!confirm(msg)) return;
+  if (!await MFUI.confirm(msg)) return;
   const { error } = await sb.from('products').delete().eq('id', currentEditId);
   if (error){ showToast('Error eliminando: '+error.message, true); console.error(error); return; }
   showToast('Producto eliminado');

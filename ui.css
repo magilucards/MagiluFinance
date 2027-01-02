@@ -482,3 +482,24 @@ body:has(#authScreen.active) .ui-nav, body:has(#authScreen[style*="flex"]) .ui-n
 .ui-swipe-bg .ui-i { width: 20px; height: 20px; }
 .ui-swipe.go .ui-swipe-bg { background: #c62f25; color: #fff; }
 @media (prefers-reduced-motion: reduce) { .ui-swipe, .ui-swipe > .ui-swipe-row { transition: none !important; } }
+
+/* Diálogos: preguntas y avisos en una tarjeta de vidrio centrada */
+.ui-dlg-scrim { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: calc(16px + var(--safe-t, 0px)) 22px calc(16px + var(--safe-b, 0px)); background: var(--scrim); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: ui-fade .2s; }
+.ui-dlg { width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; box-sizing: border-box; border-radius: 34px; padding: 22px 18px 16px; color: var(--ink); text-align: center; animation: ui-dlg-in .3s cubic-bezier(.25, 1.25, .4, 1); }
+@keyframes ui-dlg-in { from { transform: scale(.9); opacity: 0; } }
+.ui-dlg:focus { outline: 0; }
+.ui-dlg-ic { width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--blue); }
+.ui-dlg-ic .ui-i { width: 26px; height: 26px; }
+.ui-dlg-ic.warn { background: var(--warnbg); color: var(--warn); }
+.ui-dlg-ic.danger { background: var(--badbg); color: var(--bad); }
+.ui-dlg h2 { margin: 0; padding: 0 4px; font: 700 20px/1.25 var(--font); letter-spacing: -.015em; color: var(--ink); overflow-wrap: anywhere; }
+.ui-dlg-body { margin-top: 8px; padding: 0 4px; max-height: 42vh; overflow-y: auto; font-size: 15px; line-height: 1.45; color: var(--dim); overflow-wrap: anywhere; }
+.ui-dlg-body strong, .ui-dlg-body b { color: var(--ink); font-weight: 600; }
+.ui-dlg .ui-dlg-in { display: block; width: 100%; margin-top: 14px; box-sizing: border-box; text-align: left; resize: none; }
+.ui-dlg-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.ui-dlg-btns .ui-btn2, .ui-dlg-btns .ui-cta { min-height: 52px; height: auto; padding: 8px 12px; border-radius: 26px; font: 600 16px/1.2 var(--font); white-space: normal; }
+.ui-dlg-btns .ui-btn2 { background: var(--card); }
+.ui-dlg-btns.one { grid-template-columns: 1fr; }
+.ui-dlg .liq-options { justify-content: center; margin-top: 4px; }
+.ui-dlg .liq-note { text-align: left; }
+.ui-dlg .ui-cta.danger { background: #c62f25; box-shadow: 0 6px 16px rgba(198, 47, 37, .32); }

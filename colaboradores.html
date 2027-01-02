@@ -445,7 +445,7 @@ function renderLiq(vs, nombre){
 async function cerrarLiq(){
   if (busy) return;
   const auton = sinIrpfTuyo(mes);
-  if (!confirm('¿Cerrar la liquidación de ' + monthName(mes) + ' de ' + colabName() + '?\n\nQuedará fijada con las tiendas facturadas hasta ahora.')) return;
+  if (!await MFUI.confirm('¿Cerrar la liquidación de ' + monthName(mes) + ' de ' + colabName() + '?\n\nQuedará fijada con las tiendas facturadas hasta ahora.')) return;
   busy = true;
   try {
     const { error } = await sb.rpc('colab_liquidar', { p_colab: colabId, p_mes: ym(mes) + '-01', p_iva_pct: auton ? COLAB_IVA : 0, p_ret_pct: auton ? COLAB_RET : 0 });
@@ -465,7 +465,7 @@ function hojaPago(l){
 }
 async function pagarLiq(l, fecha, nota){
   if (busy) return;
-  if (!fecha && !confirm('¿Quitar el pago de esta liquidación?')) return;
+  if (!fecha && !await MFUI.confirm('¿Quitar el pago de esta liquidación?')) return;
   busy = true;
   try {
     const { error } = await sb.rpc('colab_liquidacion_pagar', { p_id: l.id, p_fecha: fecha, p_nota: nota || null });
@@ -474,7 +474,7 @@ async function pagarLiq(l, fecha, nota){
   } finally { busy = false; }
 }
 async function reabrirLiq(l){
-  if (busy || !confirm('¿Reabrir esta liquidación?\n\nSe borra la cuenta cerrada y el mes vuelve a calcularse con lo que haya facturado.')) return;
+  if (busy || !await MFUI.confirm('¿Reabrir esta liquidación?\n\nSe borra la cuenta cerrada y el mes vuelve a calcularse con lo que haya facturado.')) return;
   busy = true;
   try {
     const { error } = await sb.rpc('colab_liquidacion_reabrir', { p_id: l.id });

@@ -267,10 +267,13 @@ function hojaVoz(clave){
   const cuerpo = clave
     ? '<p class="ui-note">Guarda estos tres datos en el atajo. La clave no se vuelve a enseñar: si la pierdes, crea otra.</p>'
       + dato('Dirección', url) + dato('apikey', SUPABASE_KEY) + dato('Clave (p_clave)', clave)
-      + '<ol class="voz-pasos"><li>Abre la app <b>Atajos</b>, toca <b>+</b> y ponle de nombre lo que le dirás a Siri, por ejemplo <b>Apunta Magilu</b>.</li>'
-      + '<li>Añade la acción <b>Dictar texto</b>.</li>'
-      + '<li>Añade <b>Obtener contenido de URL</b> y pega la dirección. Despliégala: método <b>POST</b>; en cabeceras añade <b>apikey</b> con su valor; cuerpo de la solicitud <b>JSON</b> con dos textos: <b>p_clave</b> (la clave) y <b>p_texto</b> (elige la variable «Texto dictado»).</li>'
-      + '<li>Añade <b>Leer texto</b> para que Siri te confirme lo apuntado.</li></ol>'
+      + '<ol class="voz-pasos"><li>Abre la app <b>Atajos</b> y toca <b>+</b>. Si te pregunta «¿Qué quieres que haga el atajo?», toca <b>Editar</b> (arriba a la derecha) para montarlo a mano.</li>'
+      + '<li>Busca y añade la acción <b>Dictar texto</b>.</li>'
+      + '<li>Añade <b>Obtener contenido de URL</b> y pega la dirección. Despliégala y elige método <b>POST</b>.</li>'
+      + '<li>En <b>Cabeceras</b>, añade una: en la casilla gris de la izquierda (la que pone «Clave») escribe <b>apikey</b>; a la derecha pega el valor de apikey de arriba.</li>'
+      + '<li>En <b>Cuerpo de la solicitud</b> (JSON), añade dos campos de tipo Texto. Primero: a la izquierda <b>p_clave</b>, a la derecha la clave de arriba. Segundo: a la izquierda <b>p_texto</b>, a la derecha no escribas nada: elige la variable <b>Texto dictado</b>.</li>'
+      + '<li>Añade <b>Leer texto con voz</b> para que Siri te confirme lo apuntado.</li>'
+      + '<li>Toca el nombre del atajo, arriba, y cámbialo por lo que le dirás a Siri, por ejemplo <b>Apunta Magilú</b>.</li></ol>'
       + '<p class="ui-note">Después: «Oye Siri, Apunta Magilu» y dictas, por ejemplo, «Castell cierra en 15 días». Para tachar: «hecha la factura de Castell».</p>'
     : '<p class="ui-note">' + (voz.activa ? 'Ya tienes una clave activa. Si creas otra, el atajo actual deja de funcionar hasta que le pongas la nueva.' : 'Dicta tareas a Siri mientras conduces y aparecen en Inicio. Hace falta una clave personal y un atajo en tu iPhone; la clave solo sirve para apuntar y tachar tareas.') + '</p>';
   const s = MFUI.sheet('Tareas por voz', '<div class="add-sheet"><h2>Tareas por voz</h2><div class="voz-scroll">' + cuerpo + '</div>'
