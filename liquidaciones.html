@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eef3fb">
+<meta name="color-scheme" content="light dark">
+<script>
+/* Tema antes del CSS: sin destello al abrir en oscuro. Clave mf_theme: light | dark (sin clave = automático) */
+(function(){var t=null;try{t=localStorage.getItem('mf_theme')}catch(e){}
+var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),h=document.documentElement;
+h.setAttribute('data-theme',d?'dark':'light');h.style.colorScheme=d?'dark':'light';
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?'#060f1c':'#eef3fb'})();
+</script>
+<title>Liquidaciones · Magilu Finance</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://bgrsjftxwuduvlglfpky.supabase.co wss://bgrsjftxwuduvlglfpky.supabase.co; base-uri 'self'; form-action 'self';">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<script src="./privacy.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased; }
+.loading-screen { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:1000; color:var(--dim); font-size:12px; }
+.app-header { padding:calc(10px + env(safe-area-inset-top)) 16px 10px; }
+.header-inner { display:flex; align-items:center; gap:10px; max-width:760px; margin:0 auto; }
+h1 { font-size:22px; font-weight:500; flex:1; }
+.main { max-width:760px; margin:0 auto; padding:6px 16px 60px; display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.ui-li { text-decoration:none; background:none; border:0; text-align:left; font:inherit; cursor:pointer; }
+.lq-hero { padding:20px 20px 18px; }
+.lq-hero .lq-lab { font-size:15px; color:var(--dim); }
+.lq-hero .lq-big { font-size:40px; font-weight:700; letter-spacing:-.02em; line-height:1.1; margin-top:4px; font-variant-numeric:tabular-nums; }
+.lq-hero .lq-sub { margin-top:6px; font-size:14px; color:var(--dim); }
+.lq-hero.ok .lq-big { color:var(--up); }
+.duo { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+.duo > div { background:var(--soft); border-radius:18px; padding:12px 14px; min-width:0; }
+.duo .k { font-size:13px; color:var(--dim); }
+.duo .v { font-size:18px; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.yr { font-size:13px; font-weight:600; color:var(--dim); padding:0 6px; margin-bottom:-6px; }
+.grp { padding:6px 0; }
+.mes .amt { text-align:right; flex:none; }
+.mes .amt b { display:block; font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; }
+.mes .amt .ui-tag { margin-top:4px; }
+.back { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px 0 8px; border:0; border-radius:22px; background:var(--card); color:var(--blue); font:600 15px/1 var(--font); box-shadow:var(--card-shadow); justify-self:start; }
+.back .ui-i { width:20px; height:20px; }
+.det-h { padding:0 6px; }
+.det-h h2 { font-size:28px; font-weight:700; letter-spacing:-.02em; line-height:1.15; }
+.det-h .st { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:8px; font-size:14px; color:var(--dim); }
+.sum { padding:8px 18px 14px; }
+.sum .r { display:flex; justify-content:space-between; gap:12px; padding:10px 0; font-size:15px; }
+.sum .r + .r { border-top:1px solid var(--line); }
+.sum .r span:first-child { color:var(--dim); }
+.sum .r span:last-child { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.sum .tot { margin:8px -6px 0; padding:14px 16px; border-radius:18px; background:var(--cta); color:#fff; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.sum .tot span:first-child { font-size:14px; font-weight:600; }
+.sum .tot span:last-child { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.sum .tot.est { background:var(--soft); color:var(--ink); }
+.note { padding:12px 16px; border-radius:18px; font-size:14px; line-height:1.4; }
+.note.warn { background:var(--warnbg); color:var(--warn); }
+.note.soft { background:var(--soft); color:var(--dim); }
+.fac .amt { text-align:right; flex:none; }
+.fac .amt b { display:block; font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; }
+.fac .amt small { display:block; font-size:13px; color:var(--up); font-weight:600; font-variant-numeric:tabular-nums; }
+.sec-t { display:flex; justify-content:space-between; align-items:baseline; padding:0 6px; margin-bottom:-6px; font-size:13px; font-weight:600; color:var(--dim); }
+.acts { display:grid; gap:10px; }
+.acts .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.acts .ui-cta, .acts .ui-btn2 { width:100%; }
+.vacio { padding:26px 20px; text-align:center; color:var(--dim); font-size:15px; }
+.fld { display:block; margin:12px 6px 0; font-size:14px; color:var(--dim); }
+.fld input { display:block; width:100%; margin-top:4px; }
+</style>
+<link rel="stylesheet" href="./ui.css">
+</head>
+<body class="ui-kit">
+<script src="./ui.js"></script>
+
+<div id="loadingScreen" class="loading-screen">cargando liquidaciones…</div>
+
+<div id="app" style="display:none;">
+<header class="app-header">
+  <div class="header-inner">
+    <a href="./index.html" class="back-link">← Inicio</a>
+    <h1>Liquidaciones</h1>
+    <div data-privacy-slot></div>
+  </div>
+</header>
+
+<main class="main" id="listView"></main>
+<main class="main" id="detView" style="display:none;"></main>
+</div>
+
+<script src="./vendor/supabase-js-2.100.1.js"></script>
+<script src="./space.js"></script>
+<script src="./fast.js"></script>
+<script src="./offline.js"></script>
+<script src="./vendor/jspdf-2.5.1.umd.min.js"></script>
+<script src="./vendor/jspdf-autotable-3.8.2.min.js"></script>
+<script src="./pdf.js"></script>
+<script>
+'use strict';
+// Cuenta entre el dueño y su colaborador: cada mes, su estado y las facturas que lo componen. La ven los dos.
+const SUPABASE_URL = 'https://bgrsjftxwuduvlglfpky.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3Uhr0TMJEtq4_9CJc1D19Q_nfrkRq_2';
+if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+  document.getElementById('loadingScreen').textContent = 'No se pudo cargar Supabase SDK. Recarga la página.';
+  throw new Error('Supabase SDK no disponible');
+}
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:false } });
+const $ = id => document.getElementById(id);
+// Factura del colaborador autónomo: IVA y retención de IRPF, desde el mes indicado (los mismos valores que en colaboradores.html)
+const IRPF_FUERA_DESDE = '2027-01', COLAB_IVA = 21, COLAB_RET = 7;
+let cuenta = null, fiscales = null, busy = false, desdeLista = false;
+
+const nf = new Intl.NumberFormat('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2, useGrouping:'always' });
+const money = v => mfMaskMoney(nf.format(Number(v) || 0) + ' €');
+const pct = v => String(Math.round((Number(v) || 0) * 10) / 10).replace('.', ',') + ' %';
+const fdia = iso => { iso = String(iso || ''); return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; };
+const mesTxt = (iso, corto) => { const d = new Date(iso + 'T12:00:00'); const s = new Intl.DateTimeFormat('es-ES', corto ? { month:'long' } : { month:'long', year:'numeric' }).format(d); return s.charAt(0).toUpperCase() + s.slice(1); };
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const dueno = () => cuenta && cuenta.rol === 'dueno';
+const otro = () => cuenta ? (dueno() ? cuenta.colab.nombre : cuenta.dueno.nombre) || '' : '';
+// Lo que se paga en un mes: lo fijado si está cerrado; si no, la comisión que lleva (aún puede cambiar)
+const importe = m => m.id ? Number(m.a_pagar) || 0 : Number(m.comision) || 0;
+const ESTADO = { en_curso:['En curso','blue'], por_cerrar:['Sin cerrar','warn'], cerrada:['Pendiente de pago','warn'], pagada:['Pagada','up'] };
+
+function pintarLista(){
+  const box = $('listView'); box.textContent = '';
+  const ms = cuenta.meses || [], pend = ms.filter(m => m.estado === 'cerrada'), debe = pend.reduce((a, m) => a + importe(m), 0);
+  const anio = new Date().getFullYear(), pagado = ms.filter(m => m.estado === 'pagada' && String(m.pagada_el).slice(0, 4) === String(anio)).reduce((a, m) => a + importe(m), 0);
+  const curso = ms.find(m => m.estado === 'en_curso'), sinCerrar = ms.filter(m => m.estado === 'por_cerrar');
+
+  const hero = el('section', 'ui-card lq-hero' + (debe ? '' : ' ok'));
+  hero.appendChild(el('div', 'lq-lab', dueno() ? 'Le debes a ' + otro() : otro() + ' te debe'));
+  hero.appendChild(el('div', 'lq-big', debe ? money(debe) : 'Al día'));
+  hero.appendChild(el('div', 'lq-sub', debe ? (pend.length === 1 ? 'La liquidación de ' + mesTxt(pend[0].mes, true).toLowerCase() + ', cerrada y sin pagar' : pend.length + ' liquidaciones cerradas y sin pagar')
+    : 'No hay ninguna liquidación cerrada pendiente de pago'));
+  const duo = el('div', 'duo');
+  const caja = (k, v) => { const d = el('div'); d.appendChild(el('div', 'k', k)); d.appendChild(el('div', 'v', v)); duo.appendChild(d); };
+  caja(curso ? mesTxt(curso.mes, true) + ', en curso' : 'Este mes', curso ? money(curso.comision) : '—');
+  caja((dueno() ? 'Pagado en ' : 'Cobrado en ') + anio, money(pagado));
+  hero.appendChild(duo); box.appendChild(hero);
+
+  if (sinCerrar.length){
+    const n = el('div', 'note warn');
+    n.textContent = (sinCerrar.length === 1 ? mesTxt(sinCerrar[0].mes) + ' está sin cerrar' : sinCerrar.length + ' meses están sin cerrar') + (dueno() ? (sinCerrar.length === 1 ? '. Ciérralo' : '. Ciérralos') + ' para fijar la cuenta.' : '. ' + otro() + ' tiene que cerrar' + (sinCerrar.length === 1 ? 'lo' : 'los') + ' para fijar la cuenta.');
+    box.appendChild(n);
+  }
+  if (!ms.some(m => (m.facturas || []).length || m.id)){
+    const v = el('section', 'ui-card vacio'); v.textContent = 'Todavía no hay ninguna factura que cuente para la comisión. Aparecerán aquí, mes a mes, en cuanto se facture la primera tienda.'; box.appendChild(v);
+  }
+  let y = null, grp = null;
+  ms.forEach(m => {
+    const yy = String(m.mes).slice(0, 4);
+    if (yy !== y){ y = yy; box.appendChild(el('div', 'yr', yy)); grp = el('section', 'ui-card grp'); box.appendChild(grp); }
+    const b = el('button', 'ui-li mes'); b.type = 'button';
+    const g = el('span', 'grow'); g.appendChild(el('span', 'ui-b', mesTxt(m.mes, true)));
+    const nF = (m.facturas || []).length;
+    g.appendChild(el('span', 'ui-d', nF ? (nF === 1 ? '1 factura' : nF + ' facturas') : 'Sin facturas todavía'));
+    b.appendChild(g);
+    const a = el('span', 'amt'); a.appendChild(el('b', null, money(importe(m))));
+    const t = el('span', 'ui-tag ' + ESTADO[m.estado][1], ESTADO[m.estado][0]); a.appendChild(t); b.appendChild(a);
+    b.addEventListener('click', () => { desdeLista = true; location.hash = String(m.mes).slice(0, 7); });
+    grp.appendChild(b);
+  });
+  if (dueno()){
+    const g2 = el('section', 'ui-card grp'), a = el('a', 'ui-li'); a.href = './colaboradores.html';
+    a.innerHTML = '<span class="ui-ic amber">' + MFUI.icon('persona') + '</span><span class="grow"><span class="ui-b">Ventas y porcentaje</span><span class="ui-d"></span></span>';
+    a.querySelector('.ui-d').textContent = 'Lo que vende ' + otro() + ' y el % que le pagas' + (cuenta.pct != null ? ' (ahora ' + pct(cuenta.pct) + ')' : '');
+    g2.appendChild(a); box.appendChild(g2);
+  }
+}
+
+function pintarDetalle(m){
+  const box = $('detView'); box.textContent = '';
+  const back = el('button', 'back'); back.type = 'button'; back.innerHTML = MFUI.icon('atras') + '<span>Todos los meses</span>';
+  back.addEventListener('click', () => { if (desdeLista) history.back(); else location.hash = ''; });
+  box.appendChild(back);
+
+  const h = el('div', 'det-h'); h.appendChild(el('h2', null, mesTxt(m.mes)));
+  const st = el('div', 'st'); st.appendChild(el('span', 'ui-tag ' + ESTADO[m.estado][1], ESTADO[m.estado][0]));
+  st.appendChild(el('span', null, m.estado === 'pagada' ? 'el ' + fdia(m.pagada_el) + (m.pago_nota ? ' · ' + m.pago_nota : '')
+    : m.estado === 'cerrada' ? 'Cerrada el ' + fdia(String(m.cerrada_at).slice(0, 10))
+    : m.estado === 'en_curso' ? 'El mes no ha terminado' : 'El mes ha terminado y la cuenta sigue abierta'));
+  h.appendChild(st); box.appendChild(h);
+
+  const sum = el('section', 'ui-card sum');
+  const r = (a, b) => { const x = el('div', 'r'); x.appendChild(el('span', null, a)); x.appendChild(el('span', null, b)); sum.appendChild(x); };
+  r('Base facturada (sin IVA)', money(m.base));
+  r('Comisión' + (m.pct != null ? ' (' + pct(m.pct) + ')' : ''), m.pct != null ? money(m.comision) : 'Sin % fijado');
+  if (Number(m.iva)) r('+ IVA ' + pct(m.iva_pct), money(m.iva));
+  if (Number(m.retencion)) r('− Retención de IRPF ' + pct(m.ret_pct), money(m.retencion));
+  const tot = el('div', 'tot' + (m.id ? '' : ' est'));
+  tot.appendChild(el('span', null, m.estado === 'pagada' ? (dueno() ? 'Pagado' : 'Cobrado') : m.id ? (dueno() ? 'A pagar' : 'A cobrar') : 'Comisión hasta hoy'));
+  tot.appendChild(el('span', null, money(importe(m)))); sum.appendChild(tot); box.appendChild(sum);
+
+  if (!m.id) box.appendChild(el('div', 'note soft', 'Esta cuenta aún no está cerrada: cambia con cada tienda que se factura. Al cerrarla quedan fijadas las facturas, el porcentaje y el total.'));
+  if (Number(m.fuera)) box.appendChild(el('div', 'note warn', (Number(m.fuera) === 1 ? 'Hay 1 factura de este mes emitida' : 'Hay ' + m.fuera + ' facturas de este mes emitidas') + ' después de cerrar la liquidación: no está' + (Number(m.fuera) === 1 ? '' : 'n') + ' en la cuenta.' + (dueno() ? (m.estado === 'pagada' ? ' Para incluirla, quita el pago y reábrela.' : ' Para incluirla, reábrela y vuelve a cerrarla.') : '')));
+
+  const fs = m.facturas || [];
+  const t = el('div', 'sec-t'); t.appendChild(el('span', null, 'Facturas de esta liquidación')); t.appendChild(el('span', null, String(fs.length))); box.appendChild(t);
+  const lst = el('section', 'ui-card grp');
+  if (!fs.length) lst.appendChild(el('div', 'vacio', 'Ninguna factura en este mes.'));
+  fs.forEach(f => {
+    const a = el(f.id ? 'a' : 'div', 'ui-li fac'); if (f.id) a.href = './depositos.html?dep=' + encodeURIComponent(f.id);
+    const g = el('span', 'grow'); g.appendChild(el('span', 'ui-b', f.cliente || '—'));
+    g.appendChild(el('span', 'ui-d', [fdia(f.dia).slice(0, 5), f.factura ? 'Factura ' + f.factura : (f.deposito != null ? 'Depósito ' + f.deposito : 'Sin número')].filter(Boolean).join(' · ')));
+    a.appendChild(g);
+    const am = el('span', 'amt'); am.appendChild(el('b', null, money(f.base))); am.appendChild(el('small', null, '+' + money(f.comision))); a.appendChild(am);
+    lst.appendChild(a);
+  });
+  box.appendChild(lst);
+  if (fs.length) box.appendChild(el('div', 'note soft', 'En cada factura: la base sin IVA y, en verde, la comisión que genera.'));
+
+  const acts = el('div', 'acts');
+  const btn = (txt, fn, cls, into) => { const b = el('button', cls || 'ui-btn2', txt); b.type = 'button'; b.addEventListener('click', fn); (into || acts).appendChild(b); return b; };
+  if (dueno()){
+    if (!m.id){
+      const b = btn('Cerrar la liquidación de ' + mesTxt(m.mes, true).toLowerCase(), () => cerrar(m), 'ui-cta');
+      if (m.pct == null){ b.disabled = true; acts.appendChild(el('div', 'note soft', 'Fija antes el porcentaje en «Ventas y porcentaje».')); }
+    } else {
+      if (m.estado === 'cerrada') btn('Marcar como pagada', () => hojaPago(m), 'ui-cta');
+      const two = el('div', 'two'); acts.appendChild(two);
+      btn('Compartir PDF', () => pdf(m), null, two);
+      if (m.estado === 'cerrada') btn('Reabrir', () => reabrir(m), null, two); else btn('Quitar el pago', () => pagar(m, null), null, two);
+    }
+  }
+  if (acts.children.length) box.appendChild(acts);
+}
+
+function ruta(){
+  const k = (location.hash || '').replace('#', ''), m = cuenta && /^\d{4}-\d{2}$/.test(k) ? (cuenta.meses || []).find(x => String(x.mes).slice(0, 7) === k) : null;
+  $('listView').style.display = m ? 'none' : ''; $('detView').style.display = m ? '' : 'none';
+  if (m) pintarDetalle(m); else pintarLista();
+  window.scrollTo(0, 0);
+}
+
+async function load(){
+  const { data, error } = await sb.rpc('colab_cuenta', { p_colab: null });
+  if (error){ MFUI.toast('No se pudo cargar: ' + error.message, true); return; }
+  cuenta = data || { rol:'ninguno', meses:[] };
+  if (cuenta.rol === 'ninguno'){ $('listView').textContent = ''; const v = el('section', 'ui-card vacio', 'No tienes ningún colaborador. Las liquidaciones aparecen cuando alguien trabaja tus depósitos a comisión.'); $('listView').appendChild(v); return; }
+  if (dueno() && !fiscales){ try { const r = await sb.rpc('colab_datos_fiscales', { p_colab: cuenta.colab.id }); fiscales = r.error ? null : r.data; } catch (e) { fiscales = null; } }
+  const sy = window.scrollY; ruta(); window.scrollTo(0, sy);
+}
+
+async function accion(fn, okMsg){
+  if (busy) return; busy = true;
+  try { const { error } = await fn(); if (error){ MFUI.toast(error.message, true); return; } MFUI.toast(okMsg); await load(); }
+  finally { busy = false; }
+}
+async function cerrar(m){
+  const auton = String(m.mes).slice(0, 7) >= IRPF_FUERA_DESDE, n = (m.facturas || []).length;
+  if (!await MFUI.confirm({ title:'¿Cerrar la liquidación de ' + mesTxt(m.mes, true).toLowerCase() + '?',
+    body:'Quedará fijada con ' + (n === 1 ? '1 factura' : n + ' facturas') + ' al ' + pct(m.pct) + (auton ? ', más ' + COLAB_IVA + ' % de IVA y menos ' + COLAB_RET + ' % de retención' : '') + '. ' + otro() + ' la verá al momento.'
+      + (m.estado === 'en_curso' ? ' El mes no ha terminado: lo que se facture después no entrará.' : ''), ok:'Cerrar' })) return;
+  accion(() => sb.rpc('colab_liquidar', { p_colab: cuenta.colab.id, p_mes: m.mes, p_iva_pct: auton ? COLAB_IVA : 0, p_ret_pct: auton ? COLAB_RET : 0 }), 'Liquidación cerrada');
+}
+function hojaPago(m){
+  const s = MFUI.sheet('Marcar como pagada', '<div class="add-sheet"><h2>Pago de la liquidación</h2><p class="ui-note"></p>'
+    + '<label class="fld">Fecha del pago<input type="date" id="lqFecha"></label>'
+    + '<label class="fld">Cómo (opcional)<input type="text" id="lqNota" placeholder="Transferencia, Bizum…" maxlength="60"></label>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;"><button type="button" class="ui-btn2" data-x>Cancelar</button><button type="button" class="ui-cta" data-ok>Guardar</button></div></div>');
+  s.querySelector('.ui-note').textContent = mesTxt(m.mes) + ' · ' + money(m.a_pagar);
+  const hoy = new Date(); s.querySelector('#lqFecha').value = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0');
+  s.querySelector('[data-x]').addEventListener('click', () => MFUI.closeSheet());
+  s.querySelector('[data-ok]').addEventListener('click', () => { const f = s.querySelector('#lqFecha').value; if (!f){ MFUI.toast('Pon la fecha del pago', true); return; } const nota = s.querySelector('#lqNota').value; MFUI.closeSheet(); pagar(m, f, nota); });
+}
+async function pagar(m, fecha, nota){
+  if (!fecha && !await MFUI.confirm({ title:'¿Quitar el pago de ' + mesTxt(m.mes, true).toLowerCase() + '?', body:'La liquidación volverá a estar pendiente de pago.', ok:'Quitar', danger:true })) return;
+  accion(() => sb.rpc('colab_liquidacion_pagar', { p_id: m.id, p_fecha: fecha, p_nota: nota || null }), fecha ? 'Marcada como pagada' : 'Pago quitado');
+}
+async function reabrir(m){
+  if (!await MFUI.confirm({ title:'¿Reabrir la liquidación de ' + mesTxt(m.mes, true).toLowerCase() + '?', body:'Se borra la cuenta cerrada y el mes vuelve a calcularse con lo que haya facturado.', ok:'Reabrir', tone:'warn' })) return;
+  accion(() => sb.rpc('colab_liquidacion_reabrir', { p_id: m.id }), 'Liquidación reabierta');
+}
+// PDF de la liquidación. Sin await: el iPhone solo deja compartir pegado al toque.
+function pdf(m){
+  const r = MFPDF.comisiones(Object.assign({}, m, { ventas: m.facturas }), { nombre: cuenta.colab.nombre, yo: cuenta.dueno.nombre, fiscales });
+  MFPDF.compartir(r.doc, r.fname);
+}
+
+(async function init(){
+  const { data:{ session }, error } = await sb.auth.getSession();
+  if (error || !session){ window.location.href = './tesoreria.html'; return; }
+  window.addEventListener('hashchange', ruta);
+  mfFast.start(() => document.querySelector('.ui-sheet, .ui-dlg') ? null : load());
+  await load();
+  $('loadingScreen').style.display = 'none';
+  $('app').style.display = 'block';
+})();
+</script>
+</body>
+</html>

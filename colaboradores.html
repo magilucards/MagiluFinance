@@ -485,32 +485,9 @@ async function reabrirLiq(l){
 }
 // PDF de la liquidación. Sin await: el iPhone solo deja compartir pegado al toque.
 function pdfLiq(l, nombre){
-  const P = MFPDF, { doc, W, H, M } = P.nuevo(), d = new Date(l.mes + 'T12:00:00'), eur = P.eur;
   const yo = ((window.mfSpaces ? mfSpaces() : []).find(x => x.propio) || {}).nombre || '';
-  let y = P.cabecera(doc, { tipo: 'Liquidación de comisiones', numero: monthName(d),
-    lineas: ['Cerrada el ' + fdia(String(l.cerrada_at).slice(0, 10)), pctTxt(n(l.pct)) + ' sobre la base facturada (sin IVA)'] });
-  // Quién cobra la comisión y quién la paga, con sus datos fiscales (los que tenga cada uno guardados en Ajustes)
-  const parte = (titulo, f, alt) => { f = f || {}; return { titulo, nombre: f.nombre || alt || '—',
-    lineas: [f.nif ? 'NIF: ' + f.nif : '', f.direccion || '', [f.cp, f.poblacion].filter(Boolean).join(' ') + (f.provincia && f.provincia !== f.poblacion ? ' (' + f.provincia + ')' : '')].filter(t => t && t.trim()) }; };
-  y = P.partes(doc, y + 4, [parte('Colaborador (cobra la comisión)', fiscales && fiscales.colab, nombre), parte('Paga', fiscales && fiscales.dueno, yo)]) + 6;
-  y = P.tabla(doc, {
-    y, head: ['Día', 'Tienda', 'Depósito', 'Base', 'Comisión'],
-    body: (l.ventas || []).map(v => [fdia(v.dia), v.cliente || '', v.deposito != null ? 'N.º ' + v.deposito : '', eur(n(v.base)), eur(n(v.comision))]),
-    cols: { 0: { cellWidth: 26 }, 2: { cellWidth: 26 }, 3: { cellWidth: 30 }, 4: { cellWidth: 30 } }, derecha: [3, 4], abajo: 24,
-    celda: h => { if (h.section === 'body' && h.column.index === 4) h.cell.styles.fontStyle = 'bold'; }
-  }) + 7;
-  const filas = [['Base facturada', eur(n(l.base))], ['Comisión (' + pctTxt(n(l.pct)) + ')', eur(n(l.comision))]];
-  if (n(l.iva)) filas.push(['+ IVA ' + pctTxt(n(l.iva_pct)), eur(n(l.iva))]);
-  if (n(l.retencion)) filas.push(['- Retención de IRPF ' + pctTxt(n(l.ret_pct)), eur(n(l.retencion))]);   // guion normal: la fuente del PDF no tiene el signo menos
-  if (y + P.altoTotales(filas.length) > H - 24) { doc.addPage(); y = 22; }
-  P.dato(doc, M, y, W - 2 * M - 88 - 6, 'Estado', l.pagada_el ? 'Pagada el ' + fdia(l.pagada_el) : 'Pendiente de pago', l.pagada_el ? 'up' : 'warn');
-  if (l.pagada_el && l.pago_nota) { P.font(doc, false, 9, P.C.dim); doc.text(doc.splitTextToSize(String(l.pago_nota), W - 2 * M - 88 - 6), M + 1, y + 25); }
-  P.totales(doc, y, filas, ['A pagar', eur(n(l.a_pagar))], 88);
-  P.pie(doc, ['Liquidación de comisiones · ' + monthName(d) + ' · ' + nombre], { paginas: true });
-  const fname = 'Liquidacion_' + nombre.replace(/[^0-9A-Za-z]+/g, '-') + '_' + l.mes.slice(0, 7) + '.pdf';
-  const file = new File([doc.output('blob')], fname, { type: 'application/pdf' });
-  if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(e => { if (!e || e.name !== 'AbortError') doc.save(fname); });
-  else doc.save(fname);
+  const r = MFPDF.comisiones(l, { nombre, yo, fiscales });
+  MFPDF.compartir(r.doc, r.fname);
 }
 
 function renderHist(){

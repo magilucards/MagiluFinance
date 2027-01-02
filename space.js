@@ -76,7 +76,7 @@
   window.mfHasColabs = function () { return list.some(function (x) { return x.rol === 'completo'; }); };
 
   // En un espacio donde solo tienes Depósitos (más Contactos y Ruta), cualquier otra pantalla lleva a Depósitos
-  if (foreign && active.rol === 'depositos' && page !== 'depositos.html' && page !== 'ruta.html' && page !== 'contactos.html' && page !== 'index.html' && page !== 'facturas.html') {
+  if (foreign && active.rol === 'depositos' && page !== 'depositos.html' && page !== 'ruta.html' && page !== 'contactos.html' && page !== 'index.html' && page !== 'facturas.html' && page !== 'liquidaciones.html') {
     location.replace('./depositos.html');
     return;
   }

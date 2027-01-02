@@ -128,7 +128,7 @@ main#home { max-width: 760px; margin: 0 auto; }
   </a>
 
   <section class="ui-card only-dep" id="cardLiq" style="display:none;padding:6px 0;" aria-label="Tus liquidaciones">
-    <div class="ui-b" style="padding:10px 16px 4px;">Tus liquidaciones</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;padding:10px 16px 4px;"><span class="ui-b">Tus liquidaciones</span><a href="./liquidaciones.html" style="color:var(--blue);font-weight:600;font-size:15px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;">Ver todas</a></div>
     <div id="liqList"></div>
   </section>
 
@@ -182,7 +182,7 @@ main#home { max-width: 760px; margin: 0 auto; }
     <div class="people" id="rutaPeople"></div>
   </a>
 
-  <a class="ui-card home-colab only-full" id="cardColab" href="./colaboradores.html" style="display:none" aria-label="Recaudado por tu colaborador: ver detalle">
+  <a class="ui-card home-colab only-full" id="cardColab" href="./liquidaciones.html" style="display:none" aria-label="Recaudado por tu colaborador: ver detalle">
     <svg viewBox="0 0 390 120" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id="cw" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="var(--ic-violet-bg)"></stop><stop offset="1" stop-color="var(--soft)"></stop></linearGradient></defs>
       <path d="M0 0 H390 V70 C340 96 300 60 250 78 S160 112 110 88 S40 76 0 100Z" fill="url(#cw)"></path>
@@ -361,19 +361,7 @@ async function loadLiqs() {
       const s = document.createElement('span'); s.className = 'ui-d'; s.textContent = (l.ventas || []).length + ' tiendas · ' + fmtMoney2(+l.a_pagar);
       g.appendChild(t); g.appendChild(s); b.appendChild(g);
       const tag = document.createElement('span'); tag.className = 'ui-tag ' + (l.pagada_el ? 'up' : 'warn'); tag.textContent = l.pagada_el ? 'Pagada' : 'Pendiente'; b.appendChild(tag);
-      b.addEventListener('click', () => {
-        const sh = MFUI.sheet('Liquidación de ' + mesTxt(l.mes), '<div class="add-sheet"><h2></h2><p class="ui-note"></p><div data-rows style="margin:10px 6px 0;max-height:38vh;overflow-y:auto;"></div><div data-tot style="margin:8px 6px 0;"></div><button type="button" class="ui-btn2" data-x style="width:100%;margin-top:14px;">Cerrar</button></div>');
-        sh.querySelector('h2').textContent = mesTxt(l.mes);
-        sh.querySelector('.ui-note').textContent = l.pagada_el ? 'Pagada el ' + dia(l.pagada_el) + (l.pago_nota ? ' · ' + l.pago_nota : '') : 'Pendiente de pago';
-        const fila = (box2, a, c, bold) => { const r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px;' + (bold ? 'font-weight:700;' : ''); const x = document.createElement('span'); x.textContent = a; x.style.minWidth = '0'; const y = document.createElement('span'); y.textContent = c; y.style.whiteSpace = 'nowrap'; r.appendChild(x); r.appendChild(y); box2.appendChild(r); };
-        (l.ventas || []).forEach(v => fila(sh.querySelector('[data-rows]'), dia(v.dia).slice(0, 5) + ' · ' + (v.cliente || ''), fmtMoney2(+v.comision)));
-        const tot = sh.querySelector('[data-tot]');
-        fila(tot, 'Comisión (' + String(+l.pct).replace('.', ',') + ' % de ' + fmtMoney2(+l.base) + ')', fmtMoney2(+l.comision));
-        if (+l.iva) fila(tot, '+ IVA ' + String(+l.iva_pct).replace('.', ',') + ' %', fmtMoney2(+l.iva));
-        if (+l.retencion) fila(tot, '− Retención de IRPF ' + String(+l.ret_pct).replace('.', ',') + ' %', fmtMoney2(+l.retencion));
-        fila(tot, l.pagada_el ? 'Cobrado' : 'A cobrar', fmtMoney2(+l.a_pagar), true);
-        sh.querySelector('[data-x]').addEventListener('click', () => MFUI.closeSheet());
-      });
+      b.addEventListener('click', () => { location.href = './liquidaciones.html#' + String(l.mes).slice(0, 7); });
       box.appendChild(b);
     });
   } catch (e) { console.error('liquidaciones', e); }
@@ -599,8 +587,8 @@ async function loadMetrics() {
       const nom = ((pn.data.colabs || []).find(c => c.id === pn.data.colab) || {}).nombre || 'tu colaborador';
       const l = (lq.data || []).find(x => x.mes === k && x.colab === pn.data.colab);
       const vendio = (pn.data.ventas || []).some(v => v.cuenta && v.status === 'facturado' && (v.invoice_date || '').slice(0, 7) === k.slice(0, 7));
-      if (!l && vendio) avisos.push({ p: 4, ic: 'persona', col: 'amber', t: 'Liquidación de ' + MESES[ant.getMonth()] + ' de ' + nom + ' sin cerrar', d: 'Ciérrala para fijar la cuenta del mes', href: './colaboradores.html' });
-      else if (l && !l.pagada_el && +l.a_pagar > 0) avisos.push({ p: 4, ic: 'persona', col: 'amber', t: 'Liquidación de ' + MESES[ant.getMonth()] + ' de ' + nom + ' sin pagar', d: fmtMoney2(+l.a_pagar), href: './colaboradores.html' });
+      if (!l && vendio) avisos.push({ p: 4, ic: 'persona', col: 'amber', t: 'Liquidación de ' + MESES[ant.getMonth()] + ' de ' + nom + ' sin cerrar', d: 'Ciérrala para fijar la cuenta del mes', href: './liquidaciones.html#' + k.slice(0, 7) });
+      else if (l && !l.pagada_el && +l.a_pagar > 0) avisos.push({ p: 4, ic: 'persona', col: 'amber', t: 'Liquidación de ' + MESES[ant.getMonth()] + ' de ' + nom + ' sin pagar', d: fmtMoney2(+l.a_pagar), href: './liquidaciones.html#' + k.slice(0, 7) });
     }
   } catch (e) { console.error('aviso liquidación', e); }
 

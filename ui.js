@@ -219,14 +219,14 @@
     { id: 'cobros', name: 'Cobros', icon: 'correo', href: './cobros.html', pages: ['cobros.html', 'tesoreria.html#cobros', 'tesoreria.html#formas'] }
   ];
   // Ajustes no está en la barra: se abre al tocar tu nombre. Colaboradores y Catálogo cuelgan de ahí.
-  var AJUSTES = { id: 'ajustes', name: 'Ajustes', icon: 'ajustes', href: './ajustes.html', pages: ['ajustes.html', 'colaboradores.html', 'productos.html'] };
+  var AJUSTES = { id: 'ajustes', name: 'Ajustes', icon: 'ajustes', href: './ajustes.html', pages: ['ajustes.html', 'colaboradores.html', 'liquidaciones.html', 'productos.html'] };
   // Secciones de cada pestaña: una fila bajo la barra superior, igual en todas sus pantallas
   var SUBS = {
     operativa: [['Depósitos', './depositos.html', 'depositos.html'], ['Contactos', './contactos.html', 'contactos.html'], ['Ruta', './ruta.html', 'ruta.html'], ['Facturas', './facturas.html', 'facturas.html']],
     finanzas: [['Tesorería', './tesoreria.html', 'tesoreria.html'], ['Pagos', './pagos.html', 'pagos.html'], ['Recaudación', './recaudacion.html', 'recaudacion.html'], ['Análisis', './dashboard.html', 'dashboard.html'], ['Plan', './plan_financiero_magilu.html', 'plan_financiero_magilu.html']],
     cobros: [['Reclamar', './cobros.html', 'cobros.html'], ['Pendientes', './tesoreria.html#cobros', 'tesoreria.html#cobros'], ['Por forma de pago', './tesoreria.html#formas', 'tesoreria.html#formas']]
   };
-  var TITLES = { 'index.html': 'Inicio', 'depositos.html': 'Depósitos', 'contactos.html': 'Contactos', 'colaboradores.html': 'Colaboradores', 'ruta.html': 'Ruta',
+  var TITLES = { 'index.html': 'Inicio', 'depositos.html': 'Depósitos', 'contactos.html': 'Contactos', 'colaboradores.html': 'Colaboradores', 'liquidaciones.html': 'Liquidaciones', 'ruta.html': 'Ruta',
     'tesoreria.html': 'Tesorería', 'cobros.html': 'Cobros', 'pagos.html': 'Pagos', 'recaudacion.html': 'Recaudación', 'dashboard.html': 'Análisis', 'plan_financiero_magilu.html': 'Plan', 'productos.html': 'Catálogo', 'facturas.html': 'Facturas', 'ajustes.html': 'Ajustes' };
   // Colaborador de depósitos: solo lo que necesita para visitar tiendas (la Ruta se abre desde Inicio, Depósitos y «+»)
   var DEP_TABS = [
