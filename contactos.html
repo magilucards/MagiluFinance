@@ -1613,7 +1613,7 @@ async function deleteContact() {
   if (!currentEditId) return;
   const c = allContacts.find(x => x.id === currentEditId);
   const name = c ? (c.legal_name || c.nif || 'este contacto') : 'este contacto';
-  if (!confirm(`¿Eliminar "${name}"?\n\nEsta acción no se puede deshacer.`)) return;
+  if (!await MFUI.confirm(`¿Eliminar "${name}"?\n\nEsta acción no se puede deshacer.`)) return;
 
   const { error } = await sb.from('clients').delete().eq('id', currentEditId);
   if (error) {

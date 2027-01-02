@@ -291,10 +291,6 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
 .liq-note { margin-top:8px; color:var(--warn); font-size:13px; line-height:1.4; }
 .liq-actions { display:flex; gap:10px; padding:8px 20px 20px; }
 .liq-actions button { flex:1; min-height:52px; border-radius:26px; font-size:16px; }
-.ask-modal textarea { width:100%; min-height:80px; margin-top:12px; resize:vertical; }
-.ask-body { font-size:15px; color:var(--dim); line-height:1.5; }
-.ask-body strong { color:var(--ink); }
-#askModal { z-index:350 !important; }
 .pager-tag { font-size:13px; color:var(--dim); text-align:center; padding:16px; }
 
 /* Pantalla de firma (pantalla completa). El recuadro de firma es siempre blanco con tinta oscura. */
@@ -669,24 +665,6 @@ body.ui-detail-open { padding-bottom:calc(112px + var(--safe-b)) !important; }
   </div>
 </div>
 
-<!-- MODAL DE CONFIRMACIÓN PROPIO -->
-<div class="modal-overlay" id="askModal">
-  <div class="liq-modal ask-modal">
-    <div class="liq-header">
-      <div class="liq-title" id="askTitle">¿Seguro?</div>
-      <button class="modal-close" id="askClose" aria-label="Cerrar">×</button>
-    </div>
-    <div class="liq-body">
-      <div class="ask-body" id="askBody"></div>
-      <textarea id="askInput" style="display:none;"></textarea>
-    </div>
-    <div class="liq-actions">
-      <button class="btn-secondary" id="askCancel">Cancelar</button>
-      <button class="btn-primary" id="askOk">Aceptar</button>
-    </div>
-  </div>
-</div>
-
 <div id="toast" class="toast"></div>
 
 <!-- LAB: sin Supabase. Backend de demostración en el navegador -->
@@ -993,34 +971,9 @@ function fmtDateTimeMadrid(iso){
   } catch(e){ return iso; }
 }
 
-// Modal propio de confirmación (los confirm()/prompt() nativos fallan en iPhone en modo app).
-// Devuelve una promesa: { ok, value }.
+// Diálogo de confirmación con cuerpo en HTML (el de vidrio de ui.js). Devuelve una promesa: { ok, value }.
 function askDialog({ title, body, input=null, okLabel='Aceptar', danger=false }){
-  return new Promise(resolve=>{
-    $('askTitle').textContent = title || '¿Seguro?';
-    $('askBody').innerHTML = body || '';
-    const inp = $('askInput');
-    inp.style.display = input ? 'block' : 'none';
-    inp.value = '';
-    inp.placeholder = input && input.placeholder ? input.placeholder : '';
-    const ok = $('askOk');
-    ok.textContent = okLabel;
-    ok.className = danger ? 'btn-danger' : 'btn-primary';
-    $('askModal').classList.add('active');
-    if (input) setTimeout(()=>inp.focus(), 50);
-    const done = (res)=>{
-      $('askModal').classList.remove('active');
-      ok.onclick = $('askCancel').onclick = $('askClose').onclick = null;
-      resolve(res);
-    };
-    ok.onclick = ()=>{
-      const value = inp.value.trim();
-      if (input && input.required && !value){ showToast(input.requiredMsg || 'Este campo es obligatorio', true); inp.focus(); return; }
-      done({ ok:true, value });
-    };
-    $('askCancel').onclick = ()=>done({ ok:false, value:null });
-    $('askClose').onclick = ()=>done({ ok:false, value:null });
-  });
+  return MFUI.ask({ title, html: body || '', input: input ? Object.assign({ multiline:true }, input) : null, ok: okLabel, danger, cancel: okLabel === 'Entendido' ? false : 'Cancelar' });
 }
 
 // Fija el cliente elegido: guarda id en el hidden y muestra el nombre en el input visible
@@ -1242,7 +1195,7 @@ function updateFactCount(){
 }
 
 async function markFacturado(id){
-  if (!confirm('¿Marcar este depósito como FACTURADO? (cambia el estado, NO envía nada a Holded)')) return;
+  if (!await MFUI.confirm({ title:'¿Marcar como facturado?', body:'Solo cambia el estado en la app. No se envía nada a Holded.', ok:'Marcar' })) return;
   const before = depSnapshot(id);
   const patch = { status:'facturado', updated_at: new Date().toISOString() };
   // La fecha de factura se fija solo la primera vez; si ya la tiene, no se toca
@@ -1267,8 +1220,8 @@ async function emitSelectedHolded(){
   ids.sort((a,b)=> fechaDe(a).localeCompare(fechaDe(b)));
   const minSel = fechaDe(ids[0]);
   const olderUnsel = allDeposits.filter(d => d.status==='recontado' && !d.holded_invoice_id && (d.regime||'A')!=='B' && !invoiceBlockedBySig(d) && !ids.includes(d.id) && String(depDayKey(d)||'') < minSel);
-  if (olderUnsel.length && !confirm(`Atención: hay ${olderUnsel.length} depósito(s) MÁS ANTIGUO(s) sin seleccionar. Las facturas se emiten por orden de fecha; si emites estos primero, la numeración quedará descuadrada respecto a la fecha. ¿Continuar igualmente?`)) return;
-  if (!confirm(`Vas a EMITIR ${ids.length} factura(s) REAL(es) en Holded, en ORDEN DE FECHA (de la más antigua a la más nueva). Es irreversible salvo anulación en Holded. ¿Continuar?`)) return;
+  if (olderUnsel.length && !await MFUI.confirm({ title: olderUnsel.length===1 ? 'Hay un depósito más antiguo sin seleccionar' : `Hay ${olderUnsel.length} depósitos más antiguos sin seleccionar`, body:'Las facturas se numeran por orden de fecha. Si emites estas primero, la numeración quedará descuadrada respecto a la fecha.', ok:'Emitir igualmente', tone:'warn' })) return;
+  if (!await MFUI.confirm({ title: ids.length===1 ? '¿Emitir 1 factura en Holded?' : `¿Emitir ${ids.length} facturas en Holded?`, body:'Son facturas reales, con número fiscal. Se emiten de la más antigua a la más nueva y solo se pueden deshacer anulándolas en Holded.', ok:'Emitir' })) return;
   busyHolded = true;
   const log = $('factLog'); log.innerHTML = '';
   let ok=0, fail=0;
@@ -1303,7 +1256,7 @@ async function facturarUnoHolded(id){
   const dep = allDeposits.find(d=>d.id===id);
   if (!dep) return;
   if ((dep.regime||'A')==='B'){
-    if (confirm('Régimen B no se factura en Holded. ¿Marcarlo como facturado solo en la app?')) await markFacturado(id);
+    if (await MFUI.confirm({ title:'El régimen B no se factura en Holded', body:'¿Marcarlo como facturado solo en la app?', ok:'Marcar' })) await markFacturado(id);
     return;
   }
   if (facturaPropia()) return facturarUnoPropia(id);
@@ -1311,10 +1264,10 @@ async function facturarUnoHolded(id){
   if (invoiceBlockedBySig(dep)){ showToast('Este cliente exige el recuento firmado antes de facturar.',true); return; }
   const dia = String(depDayKey(dep)||'9999-12-31');
   const older = allDeposits.filter(d=> d.status==='recontado' && !d.holded_invoice_id && (d.regime||'A')!=='B' && d.id!==id && (depDayKey(d)||'9999-12-31') < dia);
-  if (older.length && !confirm(`Atención: hay ${older.length} depósito(s) MÁS ANTIGUO(s) sin facturar. Las facturas deben ir en orden de fecha; si facturas este antes, la numeración quedará descuadrada. ¿Continuar igualmente?`)) return;
+  if (older.length && !await MFUI.confirm({ title: older.length===1 ? 'Hay un depósito más antiguo sin facturar' : `Hay ${older.length} depósitos más antiguos sin facturar`, body:'Las facturas deben ir en orden de fecha. Si facturas este antes, la numeración quedará descuadrada.', ok:'Facturar igualmente', tone:'warn' })) return;
   const c = clients.find(x=>x.id===dep.client_id);
   const name = c ? (c.commercial_name||c.legal_name) : 'este cliente';
-  if (!confirm(`¿Emitir la factura REAL en Holded de ${name}? (con número fiscal; irreversible salvo anular en Holded)`)) return;
+  if (!await MFUI.confirm({ title:`¿Emitir la factura de ${name} en Holded?`, body:'Es una factura real, con número fiscal. Solo se puede deshacer anulándola en Holded.', ok:'Emitir' })) return;
   busyHolded = true;
   try {
     showToast('Emitiendo factura en Holded…');
@@ -1344,15 +1297,15 @@ async function enviarFacturaEmail(){
   const c = clients.find(x=>x.id===editing.client_id);
   let email = (c && c.email) ? c.email.trim() : '';
   if (!email){
-    email = (prompt('Este cliente no tiene email. Escribe el correo para enviar la factura:')||'').trim();
+    email = (await MFUI.prompt({ title:'Este cliente no tiene correo', body:'Escribe el correo al que enviar la factura. Se guardará en su ficha.', input:{ type:'email', placeholder:'correo@tienda.com' }, ok:'Continuar' })||'').trim();
     if (!email) return;
     if (c){ const { error } = await sb.from('clients').update({ email, updated_at:new Date().toISOString() }).eq('id', c.id); if (!error) c.email = email; }
   } else {
-    if (!confirm(`¿Enviar la factura a este correo?\n\n${email}\n\nAceptar = sí · Cancelar = escribir otro`)){
-      const otro = (prompt('¿A qué correo la envío?', email)||'').trim();
+    if (!await MFUI.confirm({ title:'¿Enviar la factura a este correo?', body: email, ok:'Enviar', cancel:'Usar otro' })){
+      const otro = (await MFUI.prompt({ title:'¿A qué correo la envío?', input:{ type:'email', value: email, placeholder:'correo@tienda.com' }, ok:'Continuar' })||'').trim();
       if (!otro) return;
       email = otro;
-      if (c && confirm('¿Guardar este correo en la ficha del cliente para la próxima vez?')){
+      if (c && await MFUI.confirm({ title:'¿Guardar este correo en la ficha?', body:'Así queda para la próxima vez.', ok:'Guardar', cancel:'No' })){
         const { error } = await sb.from('clients').update({ email, updated_at:new Date().toISOString() }).eq('id', c.id); if (!error) c.email = email;
       }
     }
@@ -1567,7 +1520,7 @@ async function facturarUnoPropia(id){
   if (invoiceBlockedBySig(dep)){ showToast('Este cliente exige el recuento firmado antes de facturar.', true); return; }
   const c = clients.find(x=>x.id===dep.client_id);
   const name = c ? (c.commercial_name||c.legal_name) : 'este cliente';
-  if (!confirm(`¿Emitir la factura de ${name}?\n\nTendrá número fiscal y fecha de hoy, y ya no se podrá modificar (solo rectificar).`)) return;
+  if (!await MFUI.confirm(`¿Emitir la factura de ${name}?\n\nTendrá número fiscal y fecha de hoy, y ya no se podrá modificar (solo rectificar).`)) return;
   busyHolded = true;
   try {
     showToast('Emitiendo factura…');
@@ -1589,7 +1542,7 @@ async function emitSelectedPropia(){
   if (!ids.length){ showToast('No has seleccionado ningún depósito', true); return; }
   const fechaDe = id => { const d = allDeposits.find(x=>x.id===id); return (d && depDayKey(d)) ? depDayKey(d) : '9999-12-31'; };
   ids.sort((a,b)=> fechaDe(a).localeCompare(fechaDe(b)));
-  if (!confirm(`Vas a emitir ${ids.length} factura(s) con fecha de hoy, de la más antigua a la más nueva. No se podrán modificar (solo rectificar). ¿Continuar?`)) return;
+  if (!await MFUI.confirm({ title: ids.length===1 ? '¿Emitir 1 factura?' : `¿Emitir ${ids.length} facturas?`, body:'Llevarán fecha de hoy y se emiten de la más antigua a la más nueva. No se podrán modificar, solo rectificar.', ok:'Emitir' })) return;
   busyHolded = true;
   const log = $('factLog'); log.innerHTML = '';
   let ok = 0, fail = 0;
@@ -1647,9 +1600,9 @@ async function renderInvoiceList(){
 
 async function rectifyInvoiceFlow(id){
   const inv = invCache[id]; if (!inv) return;
-  const motivo = (prompt(`Rectificar la factura ${inv.full_number}\n\nSe emitirá una factura rectificativa por el total (${fmtMoney(Number(inv.total))}) y el depósito volverá a «recontado» para que puedas corregirlo y facturarlo de nuevo.\n\nEscribe el motivo:`) || '').trim();
+  const motivo = (await MFUI.prompt({ title:`Rectificar la factura ${inv.full_number}`, body:`Se emitirá una rectificativa por el total (${fmtMoney(Number(inv.total))}) y el depósito volverá a «recontado» para que puedas corregirlo y facturarlo de nuevo.`, input:{ multiline:true, placeholder:'Motivo de la rectificación' }, ok:'Continuar', tone:'warn' }) || '').trim();
   if (!motivo) return;
-  if (!confirm(`¿Emitir la rectificativa de ${inv.full_number}? No se puede deshacer.`)) return;
+  if (!await MFUI.confirm(`¿Emitir la rectificativa de ${inv.full_number}? No se puede deshacer.`)) return;
   const before = inv.deposit_id ? depSnapshot(inv.deposit_id) : null;
   const { data, error } = await sb.rpc('rectify_invoice', { p_invoice_id: id, p_reason: motivo });
   if (error || !(data && data.ok)){ showToast('No se pudo rectificar: ' + (error ? error.message : 'error'), true); return; }
@@ -1831,7 +1784,7 @@ function renderStoreCount(){
 }
 async function resolveStoreCount(estado){
   const r = storeCount; if (!r) return;
-  if (estado==='descartado' && !confirm('¿Descartar el recuento que envió la tienda? El depósito no cambia.')) return;
+  if (estado==='descartado' && !await MFUI.confirm('¿Descartar el recuento que envió la tienda? El depósito no cambia.')) return;
   const { error } = await sb.from('tienda_recuentos').update({ estado, resuelto_at:new Date().toISOString() }).eq('id', r.id);
   if (error){ showToast('Error: '+error.message, true); return; }
   storeCountDone[r.id] = 1;
@@ -1846,7 +1799,7 @@ async function useStoreCount(){
   const sinDato = lines.filter(l=>by[l.id]==null);
   const deMas = lines.filter(l=>by[l.id]!=null && by[l.id] > (parseFloat(l.qty_delivered)||0));
   if (deMas.length){ showToast('El recuento de la tienda no cuadra con lo entregado ahora ('+deMas.map(l=>l.product_code).join(', ')+'). Recuenta a mano o descártalo.', true); return; }
-  if (sinDato.length && !confirm('La tienda no contó '+sinDato.length+' producto(s) que ahora están en el depósito ('+sinDato.map(l=>l.product_code).join(', ')+'). Se quedarán como «no vendidos». ¿Seguir?')) return;
+  if (sinDato.length && !await MFUI.confirm({ title: sinDato.length===1 ? 'La tienda no contó 1 producto' : 'La tienda no contó '+sinDato.length+' productos', body:'Ahora están en el depósito: '+sinDato.map(l=>l.product_code).join(', ')+'. Se quedarán como «no vendidos».', ok:'Seguir', tone:'warn' })) return;
   lines.forEach(l=>{ l.qty_remaining = by[l.id]!=null ? by[l.id] : (parseFloat(l.qty_delivered)||0); });
   storeCountDone[r.id] = 1;            // que no reaparezca mientras se guarda
   await transitionTo('recontado');
@@ -2392,13 +2345,7 @@ async function confirmLiquidacion(){
 
   // AVISO si el cobro previo ya está marcado como cobrado (opción 3)
   if (cobroPrevio && cobroPrevio.status === 'cobrado'){
-    const ok = confirm(
-      'ATENCIÓN\n\n'+
-      'Este depósito ya tiene un cobro MARCADO COMO COBRADO en Tesorería '+
-      `(${fmtMoney(cobroPrevio.amount)}).\n\n`+
-      'Si continúas, ese cobro se va a modificar o eliminar, lo que puede '+
-      'descuadrar tu caja.\n\n¿Seguro que quieres continuar?'
-    );
+    const ok = await MFUI.confirm({ title:'Este depósito ya tiene un cobro marcado como cobrado', body:`En Tesorería figura cobrado (${fmtMoney(cobroPrevio.amount)}). Si continúas, ese cobro se modificará o eliminará, y puede descuadrar tu caja.`, ok:'Continuar', tone:'warn' });
     if (!ok){ closeLiqModal(); return; }
   }
 
@@ -2569,7 +2516,7 @@ async function deleteDeposit(){
   if (cobros && cobros.length){
     msg += `\n\nAtención: tiene un cobro asociado en Tesorería (${fmtMoney(cobros[0].amount)}, ${cobros[0].status}). También se eliminará.`;
   }
-  if (!confirm(msg)) return;
+  if (!await MFUI.confirm(msg)) return;
   // Estado antes de borrar (para recalcular el día de factura en el calendario)
   const before = depSnapshot(editing.id);
   if (cobros && cobros.length){
@@ -3617,15 +3564,10 @@ function bindEvents(){
 
     // Ha cambiado respecto a la ficha → preguntar si propagar
     const nuevoRegimen = ahoraTieneRE ? 'recargo_equivalencia' : 'general';
-    const txtNuevo = ahoraTieneRE ? 'CON recargo de equivalencia' : 'régimen GENERAL (sin RE)';
-    const txtViejo = fichaTieneRE ? 'CON recargo' : 'régimen general';
+    const txtNuevo = ahoraTieneRE ? 'con recargo de equivalencia' : 'en régimen general (sin recargo)';
+    const txtViejo = fichaTieneRE ? 'con recargo' : 'régimen general';
 
-    const propagar = confirm(
-      `Has marcado este cliente como ${txtNuevo}, pero su ficha dice "${txtViejo}".\n\n`+
-      `¿Quieres corregir también la FICHA DEL CLIENTE para que el sistema lo recuerde la próxima vez?\n\n`+
-      `→ Aceptar: corrige la ficha (mejor para no volver a tocarlo).\n`+
-      `→ Cancelar: aplicar solo a este depósito.`
-    );
+    const propagar = await MFUI.confirm({ title:'¿Corregir también la ficha del cliente?', body:`Has marcado este cliente ${txtNuevo}, pero su ficha dice «${txtViejo}». Si corriges la ficha, la app lo recordará la próxima vez.`, ok:'Corregir la ficha', cancel:'Solo este depósito' });
 
     if (propagar){
       const { error } = await sb.from('clients').update({ vat_regime: nuevoRegimen, updated_at: new Date().toISOString() }).eq('id', clientId);
@@ -3672,7 +3614,7 @@ window.addEventListener('mf:synced', ()=>{
   bindEvents();
   // Arranque rápido: pinta con lo guardado; lo nuevo se repinta cuando no hay nada abierto
   mfFast.start(async () => {
-    const libre = () => !editing && !document.querySelector('#detailView.active, #signOverlay.active, #liqModal.active, #askModal.active');
+    const libre = () => !editing && !document.querySelector('#detailView.active, #signOverlay.active, #liqModal.active, .ui-dlg-scrim');
     for (let i = 0; i < 120 && !libre(); i++) await new Promise(r => setTimeout(r, 500));
     if (libre()) await loadAll();
   });

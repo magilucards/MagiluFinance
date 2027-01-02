@@ -110,6 +110,68 @@
     if (inner != null) e.innerHTML = inner;
     return e;
   }
+  // ------------------------------------------------------------------ diálogos
+  // Preguntas y avisos de la app (sustituyen a los confirm()/prompt() del sistema). Tarjeta de vidrio centrada.
+  // ask({ title, body, html, input, ok, cancel, danger, tone }) → Promise<{ ok, value }>
+  //   input: { type, placeholder, value, multiline, required, requiredMsg }   tone: 'warn' | 'danger' | 'info'
+  var dlgN = 0;
+  function ask(o) {
+    o = o || {};
+    return new Promise(function (resolve) {
+      var tone = o.tone || (o.danger ? 'danger' : 'info'), id = 'uiDlg' + (++dlgN), prev = document.activeElement, inp = o.input;
+      var scrim = el('div', { 'class': 'ui-dlg-scrim' });
+      var box = el('div', { 'class': 'ui-dlg ui-glass', tabindex: '-1', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': id },
+        '<div class="ui-dlg-ic ' + tone + '" aria-hidden="true">' + icon(tone === 'danger' ? (/eliminar|borrar/i.test(o.title || '') ? 'papelera' : 'aviso') : tone === 'warn' ? 'aviso' : inp ? 'editar' : 'info') + '</div>'
+        + '<h2 id="' + id + '">' + esc(o.title || '¿Seguro?') + '</h2>'
+        + (o.html ? '<div class="ui-dlg-body">' + o.html + '</div>' : o.body ? '<div class="ui-dlg-body">' + esc(o.body).replace(/\n/g, '<br>') + '</div>' : '')
+        + (inp ? (inp.multiline ? '<textarea class="ui-dlg-in" rows="3"></textarea>' : '<input class="ui-dlg-in" type="' + esc(inp.type || 'text') + '"' + (inp.type === 'email' ? ' autocapitalize="off" autocorrect="off" inputmode="email"' : '') + '>') : '')
+        + '<div class="ui-dlg-btns' + (o.cancel === false ? ' one' : '') + '">' + (o.cancel === false ? '' : '<button type="button" class="ui-btn2" data-no>' + esc(o.cancel || 'Cancelar') + '</button>')
+        + '<button type="button" class="ui-cta' + (o.danger ? ' danger' : '') + '" data-ok>' + esc(o.ok || 'Aceptar') + '</button></div>');
+      scrim.appendChild(box); document.body.appendChild(scrim);
+      var field = box.querySelector('.ui-dlg-in'), okB = box.querySelector('[data-ok]');
+      if (field) { field.value = inp.value || ''; field.placeholder = inp.placeholder || ''; field.setAttribute('aria-label', inp.placeholder || o.title || ''); }
+      function done(ok) {
+        if (ok && field && inp.required && !field.value.trim()) { toast(inp.requiredMsg || 'Este campo es obligatorio', true); field.focus(); return; }
+        document.removeEventListener('keydown', key, true); scrim.remove();
+        if (prev && prev.focus) { try { prev.focus({ preventScroll: true }); } catch (e) { /* noop */ } }
+        resolve({ ok: ok, value: ok && field ? field.value.trim() : null });
+      }
+      function key(e) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
+        else if (e.key === 'Enter' && field && !inp.multiline && document.activeElement === field) { e.preventDefault(); done(true); }
+      }
+      document.addEventListener('keydown', key, true);
+      okB.addEventListener('click', function () { done(true); });
+      var noB = box.querySelector('[data-no]'); if (noB) noB.addEventListener('click', function () { done(false); });
+      scrim.addEventListener('click', function (e) { if (e.target === scrim) done(false); });
+      setTimeout(function () { try { (field || box).focus({ preventScroll: true }); if (field && field.select && inp.value) field.select(); } catch (e) { /* noop */ } }, 60);
+    });
+  }
+  // Un mensaje de los de antes («¿Eliminar X?\n\nNo se puede deshacer.») repartido en título y texto
+  function parts(msg) {
+    var m = String(msg == null ? '' : msg).replace(/^\s*(ATENCIÓN|Atención)[:\s]*/, '').trim(), t, b = '', i = m.indexOf('\n\n'), q;
+    if (i > 0) { t = m.slice(0, i); b = m.slice(i + 2).replace(/^\s*(ATENCIÓN|Atención):\s*/, ''); }
+    else if (m.charAt(0) === '¿' && (q = m.indexOf('?')) > 0 && q < m.length - 1) { t = m.slice(0, q + 1); b = m.slice(q + 1).trim().replace(/^\((.*)\)$/, '$1'); if (b) b = b.charAt(0).toUpperCase() + b.slice(1); }
+    else if (m.length <= 70) t = m;
+    else { t = 'Confirma'; b = m; }
+    var v = (/^¿\s*(dar de baja|cerrar sesión|[a-záéíóúñ]+(?:ar|er|ir))\b/i.exec(t) || [])[1] || '';
+    var danger = /^(eliminar|borrar|quitar|descartar|dar de baja)$/i.test(v);
+    var ok = !v || /^(volver|querer|poder|seguir)$/i.test(v) ? (/^seguir$/i.test(v) ? 'Seguir' : 'Aceptar') : v.charAt(0).toUpperCase() + v.slice(1).toLowerCase();
+    return { title: t, body: b, ok: ok, danger: danger };
+  }
+  function norm(o) {
+    if (o && typeof o === 'object') return o;
+    return parts(o);
+  }
+  // confirm('texto') o confirm({ title, body, ok, cancel, danger, tone }) → Promise<boolean>
+  function confirmDlg(o) { return ask(norm(o)).then(function (r) { return r.ok; }); }
+  // prompt('texto', valor) o prompt({ title, body, input, ok }) → Promise<string | null>
+  function promptDlg(o, def) {
+    if (!o || typeof o !== 'object') { var p = parts(o); o = { title: p.title.replace(/:\s*$/, ''), body: p.body, ok: 'Aceptar', input: { value: def || '' } }; }
+    if (!o.input) o.input = { value: def || '' };
+    return ask(o).then(function (r) { return r.ok ? r.value : null; });
+  }
+
   // Deslizar una fila hacia la izquierda para borrarla. Pasado el umbral se borra al soltar; si no, vuelve a su sitio.
   // La fila debe estar ya en la página. onDelete se llama cuando la fila ha salido.
   function swipe(row, onDelete, label) {
@@ -477,7 +539,7 @@
   window.MFUI = {
     icon: icon, icons: I, esc: esc, money: money, int: int,
     theme: { get: getPref, set: setPref, resolved: function () { return html.getAttribute('data-theme'); }, onChange: function (f) { themeListeners.push(f); } },
-    sheet: openSheet, closeSheet: closeSheet, toast: toast, swipe: swipe,
+    sheet: openSheet, closeSheet: closeSheet, toast: toast, swipe: swipe, ask: ask, confirm: confirmDlg, prompt: promptDlg,
     addAccountRow: function (fn) { accountRows.push(fn); },
     setTitle: function (t) { title.textContent = t; },
     refresh: function () { onScroll(); checkModals(); applyTheme(); },

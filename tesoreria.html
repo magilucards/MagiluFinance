@@ -1080,7 +1080,7 @@ function showAuthMessage(text, type) {
 }
 
 async function handleLogout() {
-  if (!confirm('¿Cerrar sesión? Tus datos están guardados en la nube.')) return;
+  if (!await MFUI.confirm('¿Cerrar sesión? Tus datos están guardados en la nube.')) return;
   accounts = []; movements = []; currentUser = null;
   await supabaseClient.auth.signOut();
   showAuth();
@@ -1297,7 +1297,7 @@ async function addNewAccount() {
 }
 
 async function deleteAccount(id) {
-  if (!confirm('¿Eliminar esta cuenta? Los movimientos asociados se mantendrán.')) return;
+  if (!await MFUI.confirm('¿Eliminar esta cuenta? Los movimientos asociados se mantendrán.')) return;
   const { error } = await supabaseClient.from('accounts').delete().eq('id', id);
   if (error) { showToast(friendlyErrorMessage(error), true); return; }
   accounts = accounts.filter(a => a.id !== id);
@@ -1514,7 +1514,7 @@ function renderMovements() {
 }
 
 async function deleteMovement(id) {
-  if (!confirm('¿Eliminar este movimiento? Los saldos NO se revierten automáticamente.')) return;
+  if (!await MFUI.confirm('¿Eliminar este movimiento? Los saldos NO se revierten automáticamente.')) return;
   const { error } = await supabaseClient.from('movements').delete().eq('id', id);
   if (error) { showToast(friendlyErrorMessage(error), true); return; }
   movements = movements.filter(m => m.id !== id);
@@ -2424,7 +2424,7 @@ async function saveDayRecord() {
   if (invA < 0 || invB < 0 || cashA < 0 || cashB < 0) { showToast('Importes inválidos', true); return; }
   if (invA > 9999999 || invB > 9999999) { showToast('Importes fuera de rango', true); return; }
   if (cashA + cashB > invA + invB && (invA + invB) > 0) { 
-    if (!confirm('Has cobrado más en efectivo de lo facturado hoy. ¿Es correcto? (puede ser cobro de días anteriores)')) return; 
+    if (!await MFUI.confirm({ title:'Has cobrado más en efectivo de lo facturado hoy', body:'¿Es correcto? Puede ser un cobro de días anteriores.', ok:'Sí, es correcto', tone:'warn' })) return; 
   }
   
   let dayRow;
@@ -2517,7 +2517,7 @@ async function saveDayRecord() {
 async function deleteDayRecord() {
   const recordId = document.getElementById('dayRecordId').value;
   if (!recordId) return;
-  if (!confirm('¿Eliminar este día? Se borrarán los pendientes asociados (los cobros efectivos ya registrados como movimientos NO se revierten).')) return;
+  if (!await MFUI.confirm('¿Eliminar este día? Se borrarán los pendientes asociados (los cobros efectivos ya registrados como movimientos NO se revierten).')) return;
   
   // Borrar pendientes asociados
   await supabaseClient.from('pending_collections').delete().eq('daily_record_id', recordId);
@@ -2832,7 +2832,7 @@ async function confirmCollect() {
 }
 
 async function markIncidencia(id) {
-  const notas = prompt('Describe la incidencia (impago, devolución, etc):');
+  const notas = await MFUI.prompt({ title:'Incidencia en el cobro', body:'Describe qué ha pasado: impago, devolución…', input:{ multiline:true, placeholder:'Qué ha pasado' }, ok:'Guardar', tone:'warn' });
   if (notas === null) return;
   await supabaseClient.from('pending_collections').update({ status: 'incidencia', notes: notas }).eq('id', id);
   await loadPendingCollections();
@@ -2841,7 +2841,7 @@ async function markIncidencia(id) {
 }
 
 async function undoStatus(p) {
-  if (!confirm('¿Volver a marcar como pendiente?\n\nNota: si era cobrado, el movimiento y saldo NO se revierten automáticamente, y si la factura estaba pagada en Holded tendrás que quitar el pago allí a mano.')) return;
+  if (!await MFUI.confirm('¿Volver a marcar como pendiente?\n\nNota: si era cobrado, el movimiento y saldo NO se revierten automáticamente, y si la factura estaba pagada en Holded tendrás que quitar el pago allí a mano.')) return;
   await supabaseClient.from('pending_collections').update({
     status: 'pendiente',
     collected_date: null,

@@ -781,7 +781,7 @@ async function addGasto(ev){
 
 async function deleteGasto(g){
   if (writeBusy) return;
-  if (!confirm(`¿Borrar el gasto «${g.concept}» del ${g.expense_date.split('-').reverse().join('/')}?`)) return;
+  if (!await MFUI.confirm(`¿Borrar el gasto «${g.concept}» del ${g.expense_date.split('-').reverse().join('/')}?`)) return;
   writeBusy = true;
   try {
     const { error } = await sb.from('expenses').delete().eq('id', g.id);

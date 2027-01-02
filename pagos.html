@@ -452,7 +452,7 @@ function editRec(x){
   const a = el('div', 'acts');
   const ok = el('button', 'btn pri', 'Guardar'); ok.type = 'button'; a.appendChild(ok);
   const no = el('button', 'btn', 'Cancelar'); no.type = 'button'; no.addEventListener('click', closeEditor); a.appendChild(no);
-  if (x.id) { const baja = el('button', 'btn bad', 'Dar de baja'); baja.type = 'button'; baja.addEventListener('click', async () => { if (!confirm('¿Dar de baja «' + x.concept + '»? Dejará de salir en Pagos y en el Plan. No se borra: se puede reactivar desde el Plan.')) return; await guardar('fixed_expenses', x.id, { is_active: false }); }); a.appendChild(baja); }
+  if (x.id) { const baja = el('button', 'btn bad', 'Dar de baja'); baja.type = 'button'; baja.addEventListener('click', async () => { if (!await MFUI.confirm('¿Dar de baja «' + x.concept + '»? Dejará de salir en Pagos y en el Plan. No se borra: se puede reactivar desde el Plan.')) return; await guardar('fixed_expenses', x.id, { is_active: false }); }); a.appendChild(baja); }
   e.appendChild(a);
   ok.addEventListener('click', async () => {
     const m = pe.value === 'mensual', day = intOrNull(di.value), v = numOrNull(imp.value);
