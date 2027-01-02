@@ -224,6 +224,7 @@ function pintarDetalle(m){
       if (m.estado === 'cerrada') btn('Reabrir', () => reabrir(m), null, two); else btn('Quitar el pago', () => pagar(m, null), null, two);
     }
   }
+  else if (m.id) btn('Descargar PDF', () => pdf(m));   // el colaborador: su liquidación cerrada, para guardarla o hacer su factura
   if (acts.children.length) box.appendChild(acts);
 }
 
@@ -239,7 +240,7 @@ async function load(){
   if (error){ MFUI.toast('No se pudo cargar: ' + error.message, true); return; }
   cuenta = data || { rol:'ninguno', meses:[] };
   if (cuenta.rol === 'ninguno'){ $('listView').textContent = ''; const v = el('section', 'ui-card vacio', 'No tienes ningún colaborador. Las liquidaciones aparecen cuando alguien trabaja tus depósitos a comisión.'); $('listView').appendChild(v); return; }
-  if (dueno() && !fiscales){ try { const r = await sb.rpc('colab_datos_fiscales', { p_colab: cuenta.colab.id }); fiscales = r.error ? null : r.data; } catch (e) { fiscales = null; } }
+  if (!fiscales){ try { const r = await sb.rpc('colab_datos_fiscales', { p_colab: dueno() ? cuenta.colab.id : null }); fiscales = r.error ? null : r.data; } catch (e) { fiscales = null; } }
   const sy = window.scrollY; ruta(); window.scrollTo(0, sy);
 }
 
