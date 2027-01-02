@@ -473,3 +473,12 @@ input[type="date"]::-webkit-date-and-time-value, input[type="month"]::-webkit-da
 /* (Tesorería la muestra con style="display:flex"; Recaudación, con la clase .active) */
 body:has(#authScreen.active) .ui-top, body:has(#authScreen[style*="flex"]) .ui-top,
 body:has(#authScreen.active) .ui-nav, body:has(#authScreen[style*="flex"]) .ui-nav { display: none !important; }
+
+/* Deslizar para borrar */
+.ui-swipe { position: relative; overflow: hidden; }
+.ui-swipe + .ui-swipe { border-top: 1px solid var(--line); }
+.ui-swipe > .ui-swipe-row { position: relative; background: var(--card); border-top: 0 !important; touch-action: pan-y; }
+.ui-swipe-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 20px; background: var(--badbg); color: var(--bad); font: 600 14px/1 var(--font); }
+.ui-swipe-bg .ui-i { width: 20px; height: 20px; }
+.ui-swipe.go .ui-swipe-bg { background: #c62f25; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .ui-swipe, .ui-swipe > .ui-swipe-row { transition: none !important; } }

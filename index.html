@@ -45,7 +45,9 @@ html:not(.ui-dep-only) .only-dep { display: none !important; }
 .home-hoy { padding: 6px 0; }
 .home-tareas { padding: 6px 0; }
 .tarea-add { min-height: 44px; padding: 0 12px; background: none; border: 0; color: var(--blue); font: 600 14px/1 var(--font); }
-.tarea { display: flex; align-items: flex-start; gap: 4px; padding: 4px 16px 4px 6px; border-top: 1px solid var(--line); }
+.tarea { display: flex; align-items: flex-start; gap: 4px; padding: 4px 16px 4px 6px; }
+#tareasList > .ui-swipe:first-child { border-top: 1px solid var(--line); }
+.aviso-ocultos { min-height: 44px; margin-left: auto; padding: 0 8px; background: none; border: 0; color: var(--blue); font: 600 14px/1 var(--font); }
 .tarea-chk { flex: none; width: 44px; height: 44px; padding: 0; background: none; border: 0; display: grid; place-items: center; }
 .tarea-chk i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--dim); display: grid; place-items: center; color: #fff; box-sizing: border-box; }
 .tarea-chk i svg { width: 14px; height: 14px; stroke-width: 3; opacity: 0; }
@@ -143,7 +145,7 @@ main#home { max-width: 760px; margin: 0 auto; }
   </section>
 
   <section class="ui-card only-full" id="cardAvisos" style="display:none;padding:6px 0;" aria-label="Avisos">
-    <div class="home-row" style="padding:10px 16px 4px;font-size:16px;"><span>Avisos</span><span class="ui-tag neutral" id="avisosN"></span></div>
+    <div class="home-row" style="padding:10px 16px 4px;font-size:16px;"><span>Avisos</span><button type="button" class="aviso-ocultos" id="avisosOcultos" data-ui-square style="display:none"></button><span class="ui-tag neutral" id="avisosN"></span></div>
     <div id="avisosList"></div>
   </section>
 
@@ -411,6 +413,10 @@ async function loadTareas() {
       }
       if (partes.length) { const s = document.createElement('span'); s.className = 'ui-d' + (urge ? ' urge' : ''); s.textContent = partes.join(' · '); g.appendChild(s); }
       r.appendChild(b); r.appendChild(g); box.appendChild(r);
+      MFUI.swipe(r, async () => {
+        const x = await sb.rpc('tarea_borrar', { p_id: t.id });
+        if (x.error) { MFUI.toast('No se ha podido borrar: ' + x.error.message, true); loadTareas(); }
+      });
     });
   } catch (e) { console.error('tareas', e); $('tareasList').innerHTML = '<div class="tarea-vacio">No se han podido cargar las tareas.</div>'; }
 }
@@ -587,7 +593,18 @@ async function loadMetrics() {
   if (!soloDep) {
     const box = $('avisosList'); box.textContent = '';
     avisos.sort((a, b) => a.p - b.p);
-    $('cardAvisos').style.display = avisos.length ? '' : 'none';
+    // Avisos descartados (deslizando): se guardan en este móvil y vuelven si el aviso cambia. «Mostrar» los recupera.
+    const claveA = a => a.t + '|' + a.d;
+    let ocultos = []; try { ocultos = JSON.parse(localStorage.getItem('mf_avisos_ocultos') || '[]'); } catch (e) {}
+    ocultos = ocultos.filter(k => avisos.some(a => claveA(a) === k));
+    try { localStorage.setItem('mf_avisos_ocultos', JSON.stringify(ocultos)); } catch (e) {}
+    const totalAvisos = avisos.length;
+    for (let i = avisos.length - 1; i >= 0; i--) if (ocultos.indexOf(claveA(avisos[i])) >= 0) avisos.splice(i, 1);
+    const bo = $('avisosOcultos');
+    bo.style.display = ocultos.length ? '' : 'none';
+    bo.textContent = ocultos.length ? (ocultos.length === 1 ? '1 oculto' : ocultos.length + ' ocultos') + ' · Mostrar' : '';
+    bo.onclick = () => { try { localStorage.removeItem('mf_avisos_ocultos'); } catch (e) {} loadMetrics(); };
+    $('cardAvisos').style.display = totalAvisos ? '' : 'none';
     $('avisosN').textContent = avisos.length;
     // Número en el icono de la app (globo rojo): solo los avisos que aún no has visto. Al ver la tarjeta se dan por leídos
     // y el globo se quita; los avisos siguen aquí hasta que se resuelvan. Solo si el móvil lo permite y está activado en Ajustes.
@@ -621,6 +638,11 @@ async function loadMetrics() {
       if (nuevos.indexOf(a) >= 0) { const nv = document.createElement('span'); nv.className = 'aviso-nuevo'; nv.setAttribute('aria-label', 'Nuevo'); r.appendChild(nv); }
       const ch = document.createElement('span'); ch.className = 'ui-chev'; ch.innerHTML = MFUI.icon('chev'); r.appendChild(ch);
       box.appendChild(r);
+      MFUI.swipe(r, () => {
+        let o = []; try { o = JSON.parse(localStorage.getItem('mf_avisos_ocultos') || '[]'); } catch (e) {}
+        o.push(claveA(a)); try { localStorage.setItem('mf_avisos_ocultos', JSON.stringify(o)); } catch (e) {}
+        loadMetrics();
+      }, 'Ocultar');
     });
   }
 }
