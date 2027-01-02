@@ -214,7 +214,7 @@
   var view = page === 'tesoreria.html' && (hash0 === 'cobros' || hash0 === 'formas') ? page + '#' + hash0 : page;
   var TABS = [
     { id: 'inicio', name: 'Inicio', icon: 'casa', href: './index.html', pages: ['index.html'] },
-    { id: 'operativa', name: 'Tiendas', icon: 'tienda', href: './depositos.html', pages: ['depositos.html', 'contactos.html', 'ruta.html', 'facturas.html'] },
+    { id: 'operativa', name: 'Tiendas', icon: 'tienda', href: './depositos.html', pages: ['depositos.html', 'contactos.html', 'ruta.html', 'rutas.html', 'facturas.html'] },
     { id: 'finanzas', name: 'Dinero', icon: 'barras', href: './tesoreria.html', pages: ['tesoreria.html', 'pagos.html', 'recaudacion.html', 'dashboard.html', 'plan_financiero_magilu.html'] },
     { id: 'cobros', name: 'Cobros', icon: 'correo', href: './cobros.html', pages: ['cobros.html', 'tesoreria.html#cobros', 'tesoreria.html#formas'] }
   ];
@@ -226,7 +226,7 @@
     finanzas: [['Tesorería', './tesoreria.html', 'tesoreria.html'], ['Pagos', './pagos.html', 'pagos.html'], ['Recaudación', './recaudacion.html', 'recaudacion.html'], ['Análisis', './dashboard.html', 'dashboard.html'], ['Plan', './plan_financiero_magilu.html', 'plan_financiero_magilu.html']],
     cobros: [['Reclamar', './cobros.html', 'cobros.html'], ['Pendientes', './tesoreria.html#cobros', 'tesoreria.html#cobros'], ['Por forma de pago', './tesoreria.html#formas', 'tesoreria.html#formas']]
   };
-  var TITLES = { 'index.html': 'Inicio', 'depositos.html': 'Depósitos', 'contactos.html': 'Contactos', 'colaboradores.html': 'Colaboradores', 'liquidaciones.html': 'Liquidaciones', 'ruta.html': 'Ruta',
+  var TITLES = { 'index.html': 'Inicio', 'depositos.html': 'Depósitos', 'contactos.html': 'Contactos', 'colaboradores.html': 'Colaboradores', 'liquidaciones.html': 'Liquidaciones', 'ruta.html': 'Ruta', 'rutas.html': 'Rutas fijas',
     'tesoreria.html': 'Tesorería', 'cobros.html': 'Cobros', 'pagos.html': 'Pagos', 'recaudacion.html': 'Recaudación', 'dashboard.html': 'Análisis', 'plan_financiero_magilu.html': 'Plan', 'productos.html': 'Catálogo', 'facturas.html': 'Facturas', 'ajustes.html': 'Ajustes' };
   // Colaborador de depósitos: solo lo que necesita para visitar tiendas (la Ruta se abre desde Inicio, Depósitos y «+»)
   var DEP_TABS = [

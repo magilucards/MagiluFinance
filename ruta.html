@@ -108,6 +108,7 @@ h1 { font-size:22px; font-weight:500; flex:1; }
   <section class="ui-card who ed" id="editor" style="display:none;">
     <h3 id="edTitle">Ruta</h3>
     <div class="sub" id="edSub"></div>
+    <select id="edFija" aria-label="Cargar una ruta fija" style="display:none; width:100%; height:46px; margin-bottom:8px; font-size:16px;"></select>
     <input type="search" id="edSearch" placeholder="Buscar tienda o ciudad…" autocomplete="off">
     <ul class="res" id="edRes"></ul>
     <ul class="sel" id="edSel"></ul>
@@ -116,6 +117,7 @@ h1 { font-size:22px; font-weight:500; flex:1; }
       <button class="btn" id="edCancel" type="button">Cancelar</button>
     </div>
   </section>
+  <a class="btn" id="goFijas" href="./rutas.html" style="display:none; justify-self:center; text-decoration:none; align-items:center;">Rutas fijas y mapa</a>
   <div class="note" id="note"></div>
 </main>
 </div>
@@ -171,6 +173,7 @@ function render(){
   const box = $('people'); box.textContent = '';
   if (!panel) return;
   (panel.personas || []).forEach(p => box.appendChild(personCard(p)));
+  $('goFijas').style.display = (panel.personas || []).some(p => p.mio && p.editable) ? 'inline-flex' : 'none';
   $('note').textContent = 'Recaudado = base sin IVA de lo recontado ese día. Se actualiza solo cada 30 segundos.';
 }
 
@@ -267,6 +270,7 @@ async function abrirEditor(p){
   $('edTitle').textContent = edit.mio ? 'Tu ruta' : 'Ruta de ' + edit.nombre;
   $('edSub').textContent = 'Busca cada tienda y púlsala para añadirla. El orden de la lista es el orden de visita.';
   $('edSearch').value = '';
+  cargarFijas();
   $('people').style.display = 'none'; $('editor').style.display = 'block';
   renderEditor(); $('edSearch').focus();
 }
@@ -298,14 +302,35 @@ function renderEditor(){
   });
 }
 
+// Rutas fijas guardadas: al elegir una se añaden sus tiendas, en su orden, y la ruta del día queda apuntada como pasada de esa ruta
+let fijas = null;
+async function cargarFijas(){
+  const s = $('edFija'); s.style.display = 'none';
+  if (!fijas) { const { data, error } = await sb.rpc('rutas_fijas_panel'); if (error || !data) return; fijas = data.rutas || []; }
+  if (!fijas.length || !edit) return;
+  s.textContent = ''; const o0 = el('option', '', 'Cargar una ruta fija…'); o0.value = ''; s.appendChild(o0);
+  fijas.forEach(r => { const o = el('option', '', r.nombre + ' · ' + r.tiendas.length + (r.tiendas.length === 1 ? ' tienda' : ' tiendas') + (r.ultima ? (r.faltan < 0 ? ' · atrasada ' + (-r.faltan) + ' d' : r.faltan === 0 ? ' · toca hoy' : ' · toca en ' + r.faltan + ' d') : '')); o.value = r.id; s.appendChild(o); });
+  s.value = ''; s.style.display = 'block';
+}
+function usarFija(){
+  const r = (fijas || []).filter(x => x.id === $('edFija').value)[0]; if (!r || !edit) return;
+  const ya = new Set(edit.paradas.map(s => s.client_id)); let n = 0;
+  r.tiendas.forEach(id => { if (ya.has(id)) return; const t = tiendas.filter(x => x.client_id === id)[0]; if (!t) return;
+    edit.paradas.push({ client_id: t.client_id, location_id: t.location_id, nombre: t.nombre, ciudad: t.ciudad }); n++; });
+  edit.fija = r.id; $('edFija').value = '';
+  showToast(n ? 'Añadidas ' + n + (n === 1 ? ' tienda' : ' tiendas') + ' de «' + r.nombre + '»' : 'Esas tiendas ya estaban en la ruta'); renderEditor();
+}
+
 function cerrarEditor(){ edit = null; $('editor').style.display = 'none'; $('people').style.display = 'grid'; }
 
 async function guardar(){
   if (busy || !edit) return; busy = true; $('edSave').disabled = true;
-  const { error } = await sb.rpc('ruta_guardar', { p_fecha: fecha, p_para: edit.persona,
+  const fija = edit.fija || null;
+  const { data: res, error } = await sb.rpc('ruta_guardar', { p_fecha: fecha, p_para: edit.persona,
     p_paradas: edit.paradas.map(s => ({ client_id: s.client_id, location_id: s.location_id || '' })) });
   busy = false; $('edSave').disabled = false;
   if (error) { showToast('No se pudo guardar: ' + error.message); return; }
+  if (fija && res && res.ruta_id) await sb.rpc('ruta_vincular_fija', { p_ruta: res.ruta_id, p_fija: fija });
   showToast('Ruta guardada'); cerrarEditor(); await load();
 }
 
@@ -317,6 +342,7 @@ async function guardar(){
   $('dPrev').addEventListener('click', () => { if (edit) return; fecha = addDays(fecha, -1); load(); });
   $('dNext').addEventListener('click', () => { if (edit) return; fecha = addDays(fecha, 1); load(); });
   $('edSearch').addEventListener('input', renderEditor);
+  $('edFija').addEventListener('change', usarFija);
   $('edSave').addEventListener('click', guardar);
   $('edCancel').addEventListener('click', cerrarEditor);
   mfFast.start(() => edit ? null : load(true));   // pinta con lo guardado y refresca por detrás
