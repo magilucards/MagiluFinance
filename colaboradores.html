@@ -221,6 +221,7 @@ body.ui-kit .actions .btn-primary.ghost, body.ui-kit .actions button.btn-primary
 <script src="./offline.js"></script>
 <script src="./vendor/jspdf-2.5.1.umd.min.js"></script>
 <script src="./vendor/jspdf-autotable-3.8.2.min.js"></script>
+<script src="./pdf.js"></script>
 <script>
 'use strict';
 
@@ -484,42 +485,28 @@ async function reabrirLiq(l){
 }
 // PDF de la liquidación. Sin await: el iPhone solo deja compartir pegado al toque.
 function pdfLiq(l, nombre){
-  const { jsPDF } = window.jspdf, doc = new jsPDF({ unit:'mm', format:'a4', compress:true });
-  const W = doc.internal.pageSize.getWidth(), M = 16, d = new Date(l.mes + 'T12:00:00');
-  const eur = v => new Intl.NumberFormat('es-ES', { minimumFractionDigits:2, maximumFractionDigits:2 }).format(v || 0) + ' €';
+  const P = MFPDF, { doc, W, H, M } = P.nuevo(), d = new Date(l.mes + 'T12:00:00'), eur = P.eur;
   const yo = ((window.mfSpaces ? mfSpaces() : []).find(x => x.propio) || {}).nombre || '';
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(26, 77, 110); doc.text('Liquidación de comisiones', M, 22);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(40, 40, 40);
-  doc.text(monthName(d), M, 30);
-  doc.setFontSize(9.5); doc.setTextColor(90, 90, 90);
-  doc.text('Cerrada el ' + fdia(String(l.cerrada_at).slice(0, 10)) + '   ·   ' + pctTxt(n(l.pct)) + ' sobre la base facturada (sin IVA)', M, 36);
+  let y = P.cabecera(doc, { tipo: 'Liquidación de comisiones', numero: monthName(d),
+    lineas: ['Cerrada el ' + fdia(String(l.cerrada_at).slice(0, 10)), pctTxt(n(l.pct)) + ' sobre la base facturada (sin IVA)'] });
   // Quién cobra la comisión y quién la paga, con sus datos fiscales (los que tenga cada uno guardados en Ajustes)
-  const bloque = (x, titulo, f, alt) => {
-    f = f || {};
-    const lineas = [f.nombre || alt, f.nif ? 'NIF ' + f.nif : '', f.direccion || '', [f.cp, f.poblacion].filter(Boolean).join(' ') + (f.provincia ? ' (' + f.provincia + ')' : '')].filter(t => t && t.trim());
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(26, 77, 110); doc.text(titulo, x, 45);
-    doc.setFontSize(10); doc.setTextColor(40, 40, 40); doc.text(lineas[0] || '', x, 50.5);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(70, 70, 70);
-    lineas.slice(1).forEach((t, i) => doc.text(doc.splitTextToSize(t, (W - 2 * M) / 2 - 6)[0], x, 55.5 + i * 4.6));
-  };
-  bloque(M, 'COLABORADOR (COBRA LA COMISIÓN)', fiscales && fiscales.colab, nombre);
-  bloque(W / 2 + 3, 'PAGA', fiscales && fiscales.dueno, yo);
-  doc.setDrawColor(26, 77, 110); doc.setLineWidth(0.5); doc.line(M, 72, W - M, 72);
-  doc.autoTable({
-    startY: 77, head: [['Día', 'Tienda', 'Depósito', 'Base', 'Comisión']],
-    body: (l.ventas || []).map(v => [fdia(v.dia), v.cliente || '', v.deposito != null ? '#' + v.deposito : '', eur(n(v.base)), eur(n(v.comision))]),
-    theme: 'striped', headStyles: { fillColor: [26, 77, 110], textColor: [255, 255, 255], fontSize: 8, fontStyle: 'bold' }, bodyStyles: { fontSize: 9, textColor: [40, 40, 40] },
-    columnStyles: { 0: { cellWidth: 24 }, 2: { cellWidth: 24 }, 3: { halign: 'right', cellWidth: 28 }, 4: { halign: 'right', cellWidth: 28 } },
-    didParseCell: h => { if (h.section === 'head' && h.column.index >= 3) h.cell.styles.halign = 'right'; }, margin: { left: M, right: M, bottom: 20 }
-  });
-  let y = doc.lastAutoTable.finalY + 9; const xL = W - M - 86, xR = W - M;
-  const fila = (t, v, b) => { doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.setFontSize(b ? 12 : 9.5); doc.setTextColor(b ? 26 : 40, b ? 77 : 40, b ? 110 : 40); doc.text(t, xL, y); doc.text(v, xR, y, { align: 'right' }); y += b ? 8 : 5.5; };
-  fila('Base facturada', eur(n(l.base))); fila('Comisión (' + pctTxt(n(l.pct)) + ')', eur(n(l.comision)));
-  if (n(l.iva)) fila('+ IVA ' + pctTxt(n(l.iva_pct)), eur(n(l.iva)));
-  if (n(l.retencion)) fila('- Retención de IRPF ' + pctTxt(n(l.ret_pct)), eur(n(l.retencion)));   // guion normal: la fuente del PDF no tiene el signo menos
-  doc.line(xL, y - 2, xR, y - 2); y += 4; fila('A PAGAR', eur(n(l.a_pagar)), true);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(60, 60, 60);
-  doc.text(l.pagada_el ? 'Pagada el ' + fdia(l.pagada_el) + (l.pago_nota ? ' · ' + l.pago_nota : '') : 'Pendiente de pago', M, y);
+  const parte = (titulo, f, alt) => { f = f || {}; return { titulo, nombre: f.nombre || alt || '—',
+    lineas: [f.nif ? 'NIF: ' + f.nif : '', f.direccion || '', [f.cp, f.poblacion].filter(Boolean).join(' ') + (f.provincia && f.provincia !== f.poblacion ? ' (' + f.provincia + ')' : '')].filter(t => t && t.trim()) }; };
+  y = P.partes(doc, y + 4, [parte('Colaborador (cobra la comisión)', fiscales && fiscales.colab, nombre), parte('Paga', fiscales && fiscales.dueno, yo)]) + 6;
+  y = P.tabla(doc, {
+    y, head: ['Día', 'Tienda', 'Depósito', 'Base', 'Comisión'],
+    body: (l.ventas || []).map(v => [fdia(v.dia), v.cliente || '', v.deposito != null ? 'N.º ' + v.deposito : '', eur(n(v.base)), eur(n(v.comision))]),
+    cols: { 0: { cellWidth: 26 }, 2: { cellWidth: 26 }, 3: { cellWidth: 30 }, 4: { cellWidth: 30 } }, derecha: [3, 4], abajo: 24,
+    celda: h => { if (h.section === 'body' && h.column.index === 4) h.cell.styles.fontStyle = 'bold'; }
+  }) + 7;
+  const filas = [['Base facturada', eur(n(l.base))], ['Comisión (' + pctTxt(n(l.pct)) + ')', eur(n(l.comision))]];
+  if (n(l.iva)) filas.push(['+ IVA ' + pctTxt(n(l.iva_pct)), eur(n(l.iva))]);
+  if (n(l.retencion)) filas.push(['- Retención de IRPF ' + pctTxt(n(l.ret_pct)), eur(n(l.retencion))]);   // guion normal: la fuente del PDF no tiene el signo menos
+  if (y + P.altoTotales(filas.length) > H - 24) { doc.addPage(); y = 22; }
+  P.dato(doc, M, y, W - 2 * M - 88 - 6, 'Estado', l.pagada_el ? 'Pagada el ' + fdia(l.pagada_el) : 'Pendiente de pago', l.pagada_el ? 'up' : 'warn');
+  if (l.pagada_el && l.pago_nota) { P.font(doc, false, 9, P.C.dim); doc.text(doc.splitTextToSize(String(l.pago_nota), W - 2 * M - 88 - 6), M + 1, y + 25); }
+  P.totales(doc, y, filas, ['A pagar', eur(n(l.a_pagar))], 88);
+  P.pie(doc, ['Liquidación de comisiones · ' + monthName(d) + ' · ' + nombre], { paginas: true });
   const fname = 'Liquidacion_' + nombre.replace(/[^0-9A-Za-z]+/g, '-') + '_' + l.mes.slice(0, 7) + '.pdf';
   const file = new File([doc.output('blob')], fname, { type: 'application/pdf' });
   if (navigator.canShare && navigator.share && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(e => { if (!e || e.name !== 'AbortError') doc.save(fname); });
