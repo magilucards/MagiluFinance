@@ -41,12 +41,15 @@
     font(doc, false, 7.5, C.mute);
     doc.text(EMISOR.persona + '  ·  ' + EMISOR.tel, x, 28);
     doc.text(EMISOR.email + '  ·  ' + EMISOR.web, x, 31.5);
-    font(doc, true, 8, o.color || C.blue); var tp = String(o.tipo || '').toUpperCase();   // el espaciado no cuenta al alinear: se coloca a mano
-    doc.text(tp, W - M - doc.getTextWidth(tp) - 0.35 * (tp.length - 1), 15.5, { charSpace: 0.35 });
-    font(doc, true, o.tamNumero || 20, C.ink); doc.text(String(o.numero || ''), W - M, 24.5, { align: 'right' });
+    // El tipo de documento, grande y en color: es lo primero que se tiene que leer
+    var tp = String(o.tipo || '').toUpperCase(), tam = 18;
+    font(doc, true, tam, o.color || C.blue);
+    while (tam > 12 && doc.getTextWidth(tp) > W - M - 104) { tam -= 0.5; doc.setFontSize(tam); }
+    doc.text(tp, W - M, 19.5, { align: 'right' });
+    font(doc, true, 12.5, C.ink); doc.text(String(o.numero || ''), W - M, 26, { align: 'right' });
     font(doc, false, 9, C.dim);
-    (o.lineas || []).forEach(function (t, i) { doc.text(String(t), W - M, 30.5 + i * 4.4, { align: 'right' }); });
-    return Math.max(38, 30.5 + (o.lineas || []).length * 4.4 + 3);
+    (o.lineas || []).forEach(function (t, i) { doc.text(String(t), W - M, 31.2 + i * 4.4, { align: 'right' }); });
+    return Math.max(38, 31.2 + (o.lineas || []).length * 4.4 + 3);
   }
   // Tarjetas lado a lado (emisor/cliente, cliente/fechas…), todas con la misma altura. Cada una: { titulo, nombre, lineas, w }
   // Una línea puede ser texto o { t, fuerte, titulo }.

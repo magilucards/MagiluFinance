@@ -487,7 +487,7 @@ async function reabrirLiq(l){
 function pdfLiq(l, nombre){
   const P = MFPDF, { doc, W, H, M } = P.nuevo(), d = new Date(l.mes + 'T12:00:00'), eur = P.eur;
   const yo = ((window.mfSpaces ? mfSpaces() : []).find(x => x.propio) || {}).nombre || '';
-  let y = P.cabecera(doc, { tipo: 'Liquidación de comisiones', numero: monthName(d), tamNumero: 17,
+  let y = P.cabecera(doc, { tipo: 'Liquidación de comisiones', numero: monthName(d),
     lineas: ['Cerrada el ' + fdia(String(l.cerrada_at).slice(0, 10)), pctTxt(n(l.pct)) + ' sobre la base facturada (sin IVA)'] });
   // Quién cobra la comisión y quién la paga, con sus datos fiscales (los que tenga cada uno guardados en Ajustes)
   const parte = (titulo, f, alt) => { f = f || {}; return { titulo, nombre: f.nombre || alt || '—',
